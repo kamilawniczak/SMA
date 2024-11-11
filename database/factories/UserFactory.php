@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Enums\UserSex;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -23,14 +25,37 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $role = $this->faker->randomElement(UserRole::toArray());
+        
+
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'name' => $this->faker->firstName,
+            'surname' => $this->faker->lastName,
+            'email' => $this->faker->unique()->safeEmail,
+            'phone' => $this->faker->unique()->phoneNumber,
+            'address' => $this->faker->address,
+            'sex' => $this->faker->randomElement(UserSex::toArray()),
+            'role' => $role,
+            'password' => bcrypt('password'),
             'remember_token' => Str::random(10),
+            'email_verified_at' => now(),
         ];
     }
+
+    public function admin()
+    {
+        return $this->state([
+            'role' => UserRole::ADMIN,
+        ]);
+    }
+
+    public function user(){
+        return $this->state([
+            'role' => UserRole::USER,
+        ]);
+    }
+   
 
     /**
      * Indicate that the model's email address should be unverified.

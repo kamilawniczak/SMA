@@ -1,0 +1,28 @@
+{
+    "name": "Existing Docker Compose (Extend)",
+    "dockerComposeFile": ["../docker-compose.yml"],
+    "service": "laravel.test",
+    "workspaceFolder": "/var/www/html",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "mhutchie.git-graph",
+                "streetsidesoftware.code-spell-checker",
+                "streetsidesoftware.code-spell-checker-polish",
+                "bmewburn.vscode-intelephense-client",
+                "jaguadoromero.vscode-php-create-class",
+                "neilbrayfield.php-docblocker",
+                "MehediDracula.php-namespace-resolver",
+                "MrChetan.phpstorm-parameter-hints-in-vscode",
+                "mohamedbenhida.laravel-intellisense",
+                "onecentlin.laravel-blade",
+                "shufo.vscode-blade-formatter"
+            ]
+        }
+    },
+    "remoteUser": "sail",
+    "postCreateCommand": "chown -R 1000:1000 /var/www/html 2>/dev/null || true"
+    // "forwardPorts": [],
+    // "runServices": [],
+    // "shutdownAction": "none",
+}
