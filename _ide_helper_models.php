@@ -13,7 +13,6 @@
 
 namespace App\Models{
 
-    use Barryvdh\LaravelIdeHelper\Eloquent;
 
 /**
  * 
@@ -37,7 +36,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Conversation whereUserOneId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Conversation whereUserTwoId($value)
  */
-	class Conversation extends Eloquent {}
+	class Conversation extends \Eloquent {}
 }
 
 namespace App\Models{
