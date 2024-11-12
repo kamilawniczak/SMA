@@ -17,6 +17,7 @@ help:
 .PHONY: up
 up:
 	$(DOCKER_COMPOSE) up -d
+	npm run dev
 
 # Stop the Docker services
 .PHONY: down

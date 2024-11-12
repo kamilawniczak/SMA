@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Message;
 
+/** @typescript **/
 class Group extends Model
 {
     use HasFactory;

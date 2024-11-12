@@ -4,6 +4,7 @@ namespace App\Enums;
 
 use App\Traits\EnumToArray;
 
+/** @typescript **/
 enum FileType: string
 {
     use EnumToArray;
