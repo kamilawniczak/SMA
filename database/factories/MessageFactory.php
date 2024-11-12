@@ -2,15 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Message;
-use App\Models\User;
 use App\Models\Conversation;
 use App\Models\Group;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class MessageFactory extends Factory
 {
-
     /**
      * Define the model's default state.
      */
@@ -25,10 +23,10 @@ class MessageFactory extends Factory
         }
 
         return [
-            'content'           => $this->faker->sentence,
-            'sender_id'         => User::inRandomOrder()->value('id') ?? User::factory()->create()->id,
-            'messageable_id'    => $messageable->id,
-            'messageable_type'  => $messageableType,
+            'content' => $this->faker->sentence,
+            'sender_id' => User::inRandomOrder()->value('id') ?? User::factory()->create()->id,
+            'messageable_id' => $messageable->id,
+            'messageable_type' => $messageableType,
         ];
     }
 }

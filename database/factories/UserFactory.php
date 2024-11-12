@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Enums\UserRole;
 use App\Enums\UserSex;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -26,8 +25,6 @@ class UserFactory extends Factory
     public function definition(): array
     {
         $role = $this->faker->randomElement(UserRole::toArray());
-        
-
 
         return [
             'name' => $this->faker->firstName,
@@ -50,12 +47,12 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function user(){
+    public function user()
+    {
         return $this->state([
             'role' => UserRole::USER,
         ]);
     }
-   
 
     /**
      * Indicate that the model's email address should be unverified.

@@ -38,3 +38,13 @@ queue-work:
 .PHONY: reverb-work
 reverb-work:
 	$(DOCKER_COMPOSE) exec laravel.test php artisan reverb:start
+
+.PHONY: typegen
+
+typegen:
+	$(DOCKER_COMPOSE) npm run typegen
+
+.PHONY: lint
+
+lint:
+	./vendor/bin/pint

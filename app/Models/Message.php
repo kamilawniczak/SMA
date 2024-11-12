@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Enums\MessageStatus;
 use App\Traits\HasFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-/** @typescript **/
 class Message extends Model
 {
-    use HasFactory, SoftDeletes, HasFiles;
+    use HasFactory, HasFiles, SoftDeletes;
 
     protected $fillable = [
         'content',
@@ -20,6 +20,13 @@ class Message extends Model
         'messageable_id',
         'messageable_type',
     ];
+
+    protected function cast(): array
+    {
+        return [
+            'status' => MessageStatus::class,
+        ];
+    }
 
     /**
      * Get the user who sent the message.
@@ -32,7 +39,7 @@ class Message extends Model
     /**
      * Get the parent messageable model (Conversation or Group).
      */
-    public function messageable(): MorphTo  
+    public function messageable(): MorphTo
     {
         return $this->morphTo();
     }

@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Message;
 use App\Models\Conversation;
 use App\Models\Group;
+use App\Models\Message;
+use Illuminate\Database\Seeder;
 
 class MessageSeeder extends Seeder
 {
@@ -18,9 +18,9 @@ class MessageSeeder extends Seeder
 
         foreach ($conversations as $conversation) {
             Message::factory()->count(rand(5, 15))->create([
-                'messageable_id'   => $conversation->id,
+                'messageable_id' => $conversation->id,
                 'messageable_type' => Conversation::class,
-                'sender_id'        => $this->getRandomParticipant($conversation),
+                'sender_id' => $this->getRandomParticipant($conversation),
             ]);
         }
 
@@ -28,9 +28,9 @@ class MessageSeeder extends Seeder
 
         foreach ($groups as $group) {
             Message::factory()->count(rand(5, 20))->create([
-                'messageable_id'   => $group->id,
+                'messageable_id' => $group->id,
                 'messageable_type' => Group::class,
-                'sender_id'        => $this->getRandomGroupMember($group),
+                'sender_id' => $this->getRandomGroupMember($group),
             ]);
         }
     }

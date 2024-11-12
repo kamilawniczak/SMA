@@ -17,9 +17,6 @@ trait HasFiles
 
     /**
      * Attach a file to the model.
-     *
-     * @param  array  $fileData
-     * @return \App\Models\File
      */
     public function attachFile(array $fileData): File
     {

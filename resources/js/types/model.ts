@@ -35,6 +35,7 @@ export type Group = {
 export type Message = {
     id: number;
     content?: string;
+    status: MessageStatus;
     sender_id: number;
     messageable_id?: number;
     messageable_type?: string;
@@ -66,13 +67,17 @@ export enum FileType {
     VIDEO = "video",
     AUDIO = "audio",
     DOCUMENT = "document",
-    OTHER = "other"
+    OTHER = "other",
+}
+export enum MessageStatus {
+    SENT = "sent",
+    DELIVERED = "delivered",
 }
 export enum UserRole {
     ADMIN = "admin",
-    USER = "user"
+    USER = "user",
 }
 export enum UserSex {
     MALE = "male",
-    FEMALE = "female"
+    FEMALE = "female",
 }

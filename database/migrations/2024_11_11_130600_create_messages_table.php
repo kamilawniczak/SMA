@@ -1,15 +1,16 @@
 <?php
 
-use App\Models\Conversation;
+use App\Enums\MessageStatus;
+use App\Models\User;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use App\Models\User;
 
 class CreateMessagesTable extends Migration
 {
     use SoftDeletes;
+
     /**
      * Run the migrations.
      */
@@ -17,7 +18,8 @@ class CreateMessagesTable extends Migration
     {
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
-            $table->text('content')->nullable();         
+            $table->text('content')->nullable();
+            $table->enum('status', MessageStatus::toArray())->default(MessageStatus::SENT);
             $table->foreignIdFor(User::class, 'sender_id')->constrained('users')->cascadeOnDelete();
 
             $table->unsignedBigInteger('messageable_id')->nullable();

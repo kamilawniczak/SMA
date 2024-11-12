@@ -4,7 +4,6 @@ namespace App\Enums;
 
 use App\Traits\EnumToArray;
 
-/** @typescript **/
 enum UserRole: string
 {
     use EnumToArray;
