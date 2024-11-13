@@ -72,6 +72,7 @@ export enum FileType {
 export enum MessageStatus {
     SENT = "sent",
     DELIVERED = "delivered",
+    READ = "read",
 }
 export enum UserRole {
     ADMIN = "admin",

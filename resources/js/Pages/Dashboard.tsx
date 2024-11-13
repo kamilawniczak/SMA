@@ -1,5 +1,4 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Head } from "@inertiajs/react";
 import ChatArea from "./Home/partials/ChatArea";
 
 const messages = [
@@ -53,11 +52,7 @@ const messages = [
 ];
 
 export default function Dashboard() {
-    return (
-        <>
-            <ChatArea messages={messages} />
-        </>
-    );
+    return <ChatArea messages={messages} />;
 }
 
 Dashboard.layout = (page: React.ReactNode) => (
