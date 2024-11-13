@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/Components/ui/button";
 
-export default function ChatArea({ messages, isCollapsed }: ChatAreaProps) {
+export default function ChatArea({ messages = [] }: ChatAreaProps) {
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -148,5 +148,4 @@ type Message = {
 
 interface ChatAreaProps {
     messages: Message[];
-    isCollapsed: boolean;
 }

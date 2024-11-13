@@ -17,7 +17,7 @@ export default function MessageInput({
 }: MessageInputProps) {
     return (
         <div
-            className="border-t  bg-background"
+            className="border-t bg-background"
             style={{ left: isCollapsed ? "80px" : "320px" }}
         >
             <div className="p-4">

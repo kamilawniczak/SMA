@@ -1,7 +1,8 @@
 import Navbar from "@/Components/AuthenticatedLayout/Navbar";
 import Sidebar from "@/Components/AuthenticatedLayout/Sidebar";
-import MessageInput from "@/Pages/Home/partials/MessageInput";
+import MessageInput from "@/Components/AuthenticatedLayout/MessageInput";
 import React, { useState } from "react";
+import { Head } from "@inertiajs/react";
 
 const conversations = [
     {
@@ -56,26 +57,33 @@ const conversations = [
     },
 ];
 
-export default function AuthenticatedLayout({ children }: AuthenticatedLayout) {
+export default function AuthenticatedLayout({
+    children,
+    title,
+}: AuthenticatedLayout) {
     const [isCollapsed, setIsCollapsed] = React.useState(false);
     const [theme, setTheme] = useState("system");
 
     return (
-        <div className="flex bg-background">
-            <Sidebar
-                isCollapsed={isCollapsed}
-                setIsCollapsed={setIsCollapsed}
-                conversations={conversations}
-            />
-            <div className={"flex-1"}>
-                <Navbar isCollapsed={isCollapsed} setTheme={setTheme} />
-                <div className="flex-1 h-full mx-auto">{children}</div>
-                <MessageInput />
+        <>
+            <Head title={title} />
+            <div className="flex size-full bg-background">
+                <Sidebar
+                    isCollapsed={isCollapsed}
+                    setIsCollapsed={setIsCollapsed}
+                    conversations={conversations}
+                />
+                <div className={"flex-1 flex flex-col"}>
+                    <Navbar isCollapsed={isCollapsed} setTheme={setTheme} />
+                    <div className="flex-1 ">{children}</div>
+                    <MessageInput />
+                </div>
             </div>
-        </div>
+        </>
     );
 }
 
 interface AuthenticatedLayout {
     children: React.ReactNode;
+    title: string;
 }

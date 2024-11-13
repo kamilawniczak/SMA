@@ -1,6 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin-bottom: 0 !important;
+    font-family: "Open Sans", sans-serif !important;
+    scroll-behavior: smooth;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+}
+
 @layer base {
     :root {
         --background: 0 0% 100%;
