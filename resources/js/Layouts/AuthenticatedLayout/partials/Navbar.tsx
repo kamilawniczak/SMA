@@ -1,7 +1,7 @@
 import { Button } from "@/Components/ui/button";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
-import DropdownMenu from "../DropdownMenu";
+import DropdownMenu from "../../../Components/DropdownMenu";
 import SwitchButton from "./SwitchButton";
 
 export default function Navbar() {

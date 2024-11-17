@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import SidebarToggleButton from "./SidebarToggleButton";
 import SidebarHeader from "./SidebarHeader";
 import ConversationList from "./ConversationList";
-import { Input } from "../ui/input";
+import { Input } from "../../../Components/ui/input";
 import { SearchIcon } from "lucide-react";
 
 export default function Sidebar({ conversations = [] }: SidebarProps) {

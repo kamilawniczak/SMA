@@ -50,7 +50,7 @@ const messages = [
         ],
     },
     {
-        id: 3,
+        id: 6,
         content:
             "I'm great! Just working on some new features for our chat app.",
         sender: "Ashtyn Bashirian",
@@ -59,7 +59,7 @@ const messages = [
         isOwn: false,
     },
     {
-        id: 4,
+        id: 47,
         content:
             "That sounds exciting! Can't wait to see what you come up with.",
         sender: "You",
@@ -68,7 +68,7 @@ const messages = [
         isOwn: true,
     },
     {
-        id: 5,
+        id: 57,
         content:
             "Thanks! Here are some screenshots of what I've been working on.",
         sender: "Ashtyn Bashirian",
@@ -81,7 +81,7 @@ const messages = [
         ],
     },
     {
-        id: 3,
+        id: 35,
         content:
             "I'm great! Just working on some new features for our chat app.",
         sender: "Ashtyn Bashirian",
@@ -90,7 +90,7 @@ const messages = [
         isOwn: false,
     },
     {
-        id: 4,
+        id: 45,
         content:
             "That sounds exciting! Can't wait to see what you come up with.",
         sender: "You",
@@ -99,7 +99,7 @@ const messages = [
         isOwn: true,
     },
     {
-        id: 5,
+        id: 512,
         content:
             "Thanks! Here are some screenshots of what I've been working on.",
         sender: "Ashtyn Bashirian",
@@ -108,7 +108,7 @@ const messages = [
         isOwn: false,
     },
     {
-        id: 3,
+        id: 35646,
         content:
             "I'm great! Just working on some new features for our chat app.",
         sender: "Ashtyn Bashirian",
@@ -117,7 +117,7 @@ const messages = [
         isOwn: false,
     },
     {
-        id: 3,
+        id: 454563,
         content:
             "I'm great! Just working on some new features for our chat app.",
         sender: "Ashtyn Bashirian",
@@ -126,7 +126,7 @@ const messages = [
         isOwn: false,
     },
     {
-        id: 3,
+        id: 89783,
         content:
             "I'm great! Just working on some new features for our chat app.",
         sender: "Ashtyn Bashirian",

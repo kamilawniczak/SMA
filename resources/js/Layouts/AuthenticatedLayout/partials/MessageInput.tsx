@@ -1,7 +1,7 @@
 import React from "react";
 import { Paperclip, AtSign, Hash, Smile, Send } from "lucide-react";
 import { Input } from "@/Components/ui/input";
-import TooltipWithButton from "../TooltipWithButton";
+import TooltipWithButton from "../../../Components/TooltipWithButton";
 
 export default function MessageInput({
     inputValue,

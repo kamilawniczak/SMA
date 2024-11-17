@@ -1,6 +1,6 @@
-import Navbar from "@/Components/AuthenticatedLayout/Navbar";
-import Sidebar from "@/Components/AuthenticatedLayout/Sidebar";
-import MessageInput from "@/Components/AuthenticatedLayout/MessageInput";
+import Navbar from "@/Layouts/AuthenticatedLayout/partials/Navbar";
+import Sidebar from "@/Layouts/AuthenticatedLayout/partials/Sidebar";
+import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
 import React from "react";
 import { Head } from "@inertiajs/react";
 
@@ -140,7 +140,7 @@ const conversations = [
 export default function AuthenticatedLayout({
     children,
     title,
-}: AuthenticatedLayout) {
+}: AuthenticatedLayoutProps) {
     return (
         <>
             <Head title={title} />
@@ -156,7 +156,7 @@ export default function AuthenticatedLayout({
     );
 }
 
-interface AuthenticatedLayout {
+interface AuthenticatedLayoutProps {
     children: React.ReactNode;
     title: string;
 }

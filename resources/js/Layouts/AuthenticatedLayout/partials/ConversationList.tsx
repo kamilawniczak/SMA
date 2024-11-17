@@ -1,8 +1,12 @@
 import { Link } from "@inertiajs/react";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Badge } from "../ui/badge";
+import {
+    Avatar,
+    AvatarFallback,
+    AvatarImage,
+} from "../../../Components/ui/avatar";
+import { Badge } from "../../../Components/ui/badge";
 import { Users } from "lucide-react";
-import { ScrollArea } from "../ui/scroll-area";
+import { ScrollArea } from "../../../Components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 export default function ConversationList({
