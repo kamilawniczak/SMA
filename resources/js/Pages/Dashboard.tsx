@@ -49,6 +49,91 @@ const messages = [
             "/placeholder.svg?height=200&width=300",
         ],
     },
+    {
+        id: 3,
+        content:
+            "I'm great! Just working on some new features for our chat app.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:33 AM",
+        status: "read",
+        isOwn: false,
+    },
+    {
+        id: 4,
+        content:
+            "That sounds exciting! Can't wait to see what you come up with.",
+        sender: "You",
+        timestamp: "10:35 AM",
+        status: "delivered",
+        isOwn: true,
+    },
+    {
+        id: 5,
+        content:
+            "Thanks! Here are some screenshots of what I've been working on.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:36 AM",
+        status: "sent",
+        isOwn: false,
+        images: [
+            "/placeholder.svg?height=200&width=300",
+            "/placeholder.svg?height=200&width=300",
+        ],
+    },
+    {
+        id: 3,
+        content:
+            "I'm great! Just working on some new features for our chat app.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:33 AM",
+        status: "read",
+        isOwn: false,
+    },
+    {
+        id: 4,
+        content:
+            "That sounds exciting! Can't wait to see what you come up with.",
+        sender: "You",
+        timestamp: "10:35 AM",
+        status: "delivered",
+        isOwn: true,
+    },
+    {
+        id: 5,
+        content:
+            "Thanks! Here are some screenshots of what I've been working on.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:36 AM",
+        status: "sent",
+        isOwn: false,
+    },
+    {
+        id: 3,
+        content:
+            "I'm great! Just working on some new features for our chat app.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:33 AM",
+        status: "read",
+        isOwn: false,
+    },
+    {
+        id: 3,
+        content:
+            "I'm great! Just working on some new features for our chat app.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:33 AM",
+        status: "read",
+        isOwn: false,
+    },
+    {
+        id: 3,
+        content:
+            "I'm great! Just working on some new features for our chat app.",
+        sender: "Ashtyn Bashirian",
+        timestamp: "10:33 AM",
+        status: "read",
+        isOwn: false,
+    },
 ];
 
 export default function Dashboard() {

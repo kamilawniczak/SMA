@@ -148,7 +148,7 @@ export default function AuthenticatedLayout({
                 <Sidebar conversations={conversations} />
                 <div className="flex flex-col flex-1 ">
                     <Navbar />
-                    <div className="flex-1 ">{children}</div>
+                    {children}
                     <MessageInput />
                 </div>
             </div>
