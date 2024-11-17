@@ -27,29 +27,29 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // const { conversationId } = useConversation();
     const conversationId = 1;
-    useEffect(() => {
-        if (!conversationId) return;
+    // useEffect(() => {
+    //     if (!conversationId) return;
 
-        const channelName = `conversation.${conversationId}`;
-        const channel = window.Echo.private(channelName);
+    //     const channelName = `conversation.${conversationId}`;
+    //     const channel = window.Echo.private(channelName);
 
-        channel.listen(
-            "MessageStatusUpdated",
-            (event: { message: Message }) => {
-                const updatedMessage = event.message;
+    //     channel.listen(
+    //         "MessageStatusUpdated",
+    //         (event: { message: Message }) => {
+    //             const updatedMessage = event.message;
 
-                setMessages((prevMessages) =>
-                    prevMessages.map((msg) =>
-                        msg.id === updatedMessage.id ? updatedMessage : msg
-                    )
-                );
-            }
-        );
+    //             setMessages((prevMessages) =>
+    //                 prevMessages.map((msg) =>
+    //                     msg.id === updatedMessage.id ? updatedMessage : msg
+    //                 )
+    //             );
+    //         }
+    //     );
 
-        return () => {
-            window.Echo.leaveChannel(channelName);
-        };
-    }, [conversationId]);
+    //     return () => {
+    //         window.Echo.leaveChannel(channelName);
+    //     };
+    // }, [conversationId]);
 
     return (
         <ChatContext.Provider

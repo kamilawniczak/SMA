@@ -14,7 +14,7 @@ export default function MessageInput({
             className="border-t bg-background"
             style={{ left: isCollapsed ? "80px" : "320px" }}
         >
-            <div className="p-4">
+            <div className="p-2">
                 <div className="flex items-center gap-2 p-2 rounded-lg bg-muted">
                     <TooltipWithButton
                         icon={<Paperclip className="size-5" />}

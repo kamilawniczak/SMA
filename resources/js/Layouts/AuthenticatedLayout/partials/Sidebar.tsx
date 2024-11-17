@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import SidebarToggleButton from "./SidebarToggleButton";
-import SidebarHeader from "./SidebarHeader";
+
 import ConversationList from "./ConversationList";
 import { Input } from "../../../Components/ui/input";
-import { SearchIcon } from "lucide-react";
+import { LogOut, SearchIcon } from "lucide-react";
+import { Button } from "@/Components/ui/button";
+import { Link } from "@inertiajs/react";
+import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
+import SidebarHeader from "@/Layouts/Components/SidebarHeader";
 
 export default function Sidebar({ conversations = [] }: SidebarProps) {
     const [isCollapsed, setIsCollapsed] = useState(false);
@@ -36,6 +39,18 @@ export default function Sidebar({ conversations = [] }: SidebarProps) {
             </div>
 
             <ConversationList conversations={conversations} />
+            <div className="p-4 mt-auto border-t">
+                <Button
+                    asChild
+                    variant="ghost"
+                    className="justify-start w-full"
+                >
+                    <Link href={route("logout")} method="post">
+                        <LogOut className="w-4 h-4 mr-2" />
+                        {!isCollapsed && <span>Logout</span>}
+                    </Link>
+                </Button>
+            </div>
         </div>
     );
 }

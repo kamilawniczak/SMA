@@ -4,6 +4,11 @@ import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
 import React from "react";
 import { Head } from "@inertiajs/react";
 
+interface AuthenticatedLayoutProps {
+    children: React.ReactNode;
+    title: string;
+}
+
 const conversations = [
     {
         id: 1,
@@ -14,86 +19,6 @@ const conversations = [
         unreadCount: 0,
         isOnline: false,
         isGroup: false,
-    },
-    {
-        id: 2,
-        name: "Jane Doe",
-        message: "Hello there!",
-        date: "Yesterday",
-        avatar: "/placeholder.svg",
-        unreadCount: 2,
-        isOnline: true,
-        isGroup: false,
-    },
-    {
-        id: 3,
-        name: "Ashtyn Bashirian",
-        message: "Check out these photos!",
-        date: "Apr 14",
-        avatar: "/placeholder.svg",
-        unreadCount: 0,
-        isOnline: true,
-        isGroup: false,
-    },
-    {
-        id: 4,
-        name: "Project Alpha Team",
-        message: "Meeting at 3 PM",
-        date: "Today",
-        avatar: "/placeholder.svg",
-        unreadCount: 5,
-        isOnline: true,
-        isGroup: true,
-    },
-    {
-        id: 5,
-        name: "Family Group",
-        message: "Mom: Don't forget the picnic forget the",
-        date: "2h ago",
-        avatar: "/placeholder.svg",
-        unreadCount: 1,
-        isOnline: true,
-        isGroup: true,
-    },
-    {
-        id: 2,
-        name: "Jane Doe",
-        message: "Hello there!",
-        date: "Yesterday",
-        avatar: "/placeholder.svg",
-        unreadCount: 2,
-        isOnline: true,
-        isGroup: false,
-    },
-    {
-        id: 3,
-        name: "Ashtyn Bashirian",
-        message: "Check out these photos!",
-        date: "Apr 14",
-        avatar: "/placeholder.svg",
-        unreadCount: 0,
-        isOnline: true,
-        isGroup: false,
-    },
-    {
-        id: 4,
-        name: "Project Alpha Team",
-        message: "Meeting at 3 PM",
-        date: "Today",
-        avatar: "/placeholder.svg",
-        unreadCount: 5,
-        isOnline: true,
-        isGroup: true,
-    },
-    {
-        id: 5,
-        name: "Family Group",
-        message: "Mom: Don't forget the picnic forget the",
-        date: "2h ago",
-        avatar: "/placeholder.svg",
-        unreadCount: 1,
-        isOnline: true,
-        isGroup: true,
     },
     {
         id: 2,
@@ -154,9 +79,4 @@ export default function AuthenticatedLayout({
             </div>
         </>
     );
-}
-
-interface AuthenticatedLayoutProps {
-    children: React.ReactNode;
-    title: string;
 }
