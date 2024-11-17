@@ -15,7 +15,7 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
                 <Sidebar />
                 <div className="flex flex-col flex-1 ">
                     <Navbar />
-                    {children}
+                    <div className="p-4">{children}</div>
                 </div>
             </div>
         </>
