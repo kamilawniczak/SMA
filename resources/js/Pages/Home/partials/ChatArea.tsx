@@ -1,11 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { ScrollArea } from "@/Components/ui/scroll-area";
-
-import { cn } from "@/lib/utils";
-import DropdownMenu from "@/Components/DropdownMenu";
-import { options } from "../constants";
-import MessageStatus from "./MessageStatus";
 import Message from "./Message";
 
 export default function ChatArea({ messages = [] }: ChatAreaProps) {
