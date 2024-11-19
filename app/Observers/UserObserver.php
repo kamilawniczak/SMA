@@ -11,9 +11,7 @@ class UserObserver
      */
     public function created(User $user)
     {
-        // Assign the role to the user upon creation
             $user->syncRoles($user->role);
-
     }
     /**
      * Handle the User "updated" event.
