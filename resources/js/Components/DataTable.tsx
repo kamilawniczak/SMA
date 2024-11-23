@@ -293,9 +293,9 @@ export function DataTable<TData>({
 
             <div className="flex items-center justify-between py-4">
                 <div className="text-sm text-muted-foreground">
-                    Showing <span className="font-semibold">{data.from}</span>{" "}
-                    to <span className="font-semibold">{data.to}</span> of{" "}
-                    <span className="font-semibold">{data.total}</span> rows.
+                    Showing <span className="font-bold">{data.from}</span> to{" "}
+                    <span className="font-bold">{data.to}</span> of{" "}
+                    <span className="font-bold">{data.total}</span> rows.
                 </div>
 
                 <div className="space-x-2">

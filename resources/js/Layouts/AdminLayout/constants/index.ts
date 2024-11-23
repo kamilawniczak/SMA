@@ -64,7 +64,9 @@ export const usersDataTableRowMenu = (row: Row<any>): Option[] => [
     {
         type: "item",
         label: "Delete",
-        onSelect: () => {},
+        onSelect: () => {
+            toast.success("User deleted");
+        },
         icon: Trash,
     },
 ];
