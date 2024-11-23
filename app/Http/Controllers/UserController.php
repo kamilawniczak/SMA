@@ -10,8 +10,8 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $allowedFilters = ['name', 'email'];
-        $allowedSorts = ['name', 'surname', 'email', 'role', 'created_at'];
+        $allowedFilters = ['name','surname' ,'email'];
+        $allowedSorts = ['id','name', 'surname', 'email', 'phone','role', 'created_at'];
         $users = User::query()
             ->filterAndSort($request, $allowedFilters, $allowedSorts)
             ->paginate($request->input('per_page', 10));

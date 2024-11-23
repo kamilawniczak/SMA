@@ -1,57 +1,23 @@
 import { DataTable } from "@/Components/DataTable";
 import AdminLayout from "@/Layouts/AdminLayout";
+import { cn } from "@/lib/utils";
 import { PaginatedData } from "@/types";
 import { User } from "@/types/model";
 import { ColumnDef } from "@tanstack/react-table";
 import React, { useState } from "react";
+import { userColumns } from "./constants";
+import { ScrollArea } from "@/Components/ui/scroll-area";
 
 interface UsersProps {
     users: PaginatedData<User>;
     totalPages: number;
 }
 
-const userColumns: ColumnDef<User>[] = [
-    {
-        accessorKey: "id",
-        header: "ID",
-    },
-    {
-        accessorKey: "name",
-        header: "Name",
-    },
-    {
-        accessorKey: "surname",
-        header: "Surname",
-    },
-    {
-        accessorKey: "email",
-        header: "Email",
-    },
-    {
-        accessorKey: "phone",
-        header: "Phone",
-    },
-    {
-        accessorKey: "role",
-        header: "Role",
-    },
-    {
-        accessorKey: "created_at",
-        header: "Created At",
-        cell: ({ row }) => (
-            <span>
-                {new Date(row.getValue("created_at")).toLocaleDateString()}
-            </span>
-        ),
-    },
-];
-
 export default function Users({ users }: UsersProps) {
     return (
-        <div className="">
+        <div>
             <h1 className="mb-4 text-2xl font-bold">Users List</h1>
-
-            <DataTable<User>
+            <DataTable
                 data={users}
                 columns={userColumns}
                 itemsPerPageOptions={[10, 20, 50]}

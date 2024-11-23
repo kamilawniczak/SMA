@@ -33,21 +33,21 @@ import DropdownMenu from "./DropdownMenu";
 import { usersDataTableRowMenu } from "@/Layouts/AdminLayout/constants";
 import { PaginatedData } from "@/types";
 
-interface DataTableProps<TData> {
-    data: PaginatedData<TData>;
-    columns: ColumnDef<TData, any>[];
+interface DataTableProps {
+    data: PaginatedData<any>;
+    columns: ColumnDef<any>[];
     itemsPerPageOptions?: number[];
     url?: string;
     params?: Record<string, any>;
 }
 
-export function DataTable<TData>({
+export function DataTable({
     data,
     columns,
     itemsPerPageOptions = [10, 20, 50],
     url,
     params = {},
-}: DataTableProps<TData>) {
+}: DataTableProps) {
     const [sorting, setSorting] = useState<SortingState>([]);
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
