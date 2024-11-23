@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import {
     ColumnDef,
@@ -11,10 +9,9 @@ import {
     getCoreRowModel,
     RowSelectionState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, MoreHorizontal } from "lucide-react";
+import { ChevronDown, MoreHorizontal } from "lucide-react";
 
 import { Button } from "@/Components/ui/button";
-import { Checkbox } from "@/Components/ui/checkbox";
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -39,7 +36,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "./ui/select";
+} from "@/Components/ui/select";
 
 interface DataTableProps<TData> {
     data: TData[];
