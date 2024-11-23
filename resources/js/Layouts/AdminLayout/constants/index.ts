@@ -9,6 +9,7 @@ import {
     Trash,
     Copy,
 } from "lucide-react";
+import { toast } from "react-toastify";
 
 export const sidebarItems = [
     {
@@ -41,7 +42,10 @@ export const usersDataTableRowMenu = (row: Row<any>): Option[] => [
     {
         type: "item",
         label: "Copy email",
-        onSelect: () => navigator.clipboard.writeText(row.original.email),
+        onSelect: () => {
+            navigator.clipboard.writeText(row.original.email);
+            toast.success("Email copied to clipboard");
+        },
         icon: Copy,
     },
     { type: "separator" },
