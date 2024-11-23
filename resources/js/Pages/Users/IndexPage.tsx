@@ -1,11 +1,13 @@
 import { DataTable } from "@/Components/DataTable";
 import AdminLayout from "@/Layouts/AdminLayout";
+import { PaginatedData } from "@/types";
 import { User } from "@/types/model";
 import { ColumnDef } from "@tanstack/react-table";
 import React, { useState } from "react";
 
 interface UsersProps {
-    users: User[];
+    users: PaginatedData<User>;
+    totalPages: number;
 }
 
 const userColumns: ColumnDef<User>[] = [
@@ -44,14 +46,7 @@ const userColumns: ColumnDef<User>[] = [
     },
 ];
 
-export default function Users({ users = [] }: UsersProps) {
-    const [totalPages, setTotalPages] = useState(1);
-    const [currentPage, setCurrentPage] = useState(1);
-    console.log(users);
-
-    const handlePageChange = (page: number) => {
-        setCurrentPage(page);
-    };
+export default function Users({ users }: UsersProps) {
     return (
         <div className="">
             <h1 className="mb-4 text-2xl font-bold">Users List</h1>
@@ -59,9 +54,7 @@ export default function Users({ users = [] }: UsersProps) {
             <DataTable<User>
                 data={users}
                 columns={userColumns}
-                totalPages={totalPages}
-                currentPage={currentPage}
-                onPageChange={handlePageChange}
+                itemsPerPageOptions={[10, 20, 50]}
             />
         </div>
     );

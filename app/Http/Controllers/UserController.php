@@ -8,9 +8,13 @@ use Inertia\Inertia;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::all();
+        $allowedFilters = ['name', 'email'];
+        $allowedSorts = ['name', 'surname', 'email', 'role', 'created_at'];
+        $users = User::query()
+            ->filterAndSort($request, $allowedFilters, $allowedSorts)
+            ->paginate($request->input('per_page', 10));
 
         return Inertia::render('Users/IndexPage', [
             'users' => $users,

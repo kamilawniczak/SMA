@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class HomeController extends Controller
 {
-  public function index(){
+    public function index()
+    {
 
-    return Inertia::render('Home/IndexPage');
-  }
+        return Inertia::render('Home/IndexPage');
+    }
 
-//   public function show(){
-//     return Inertia::render('Home/ShowPage');
-//   }
+    //   public function show(){
+    //     return Inertia::render('Home/ShowPage');
+    //   }
 }

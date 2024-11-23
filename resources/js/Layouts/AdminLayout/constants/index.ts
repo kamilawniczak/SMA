@@ -1,4 +1,14 @@
-import { Home, Users, Settings, LayoutDashboard } from "lucide-react";
+import { Option } from "@/Components/DropdownMenu";
+import { User } from "@/types/model";
+import { Row } from "@tanstack/react-table";
+import {
+    Home,
+    Users,
+    Settings,
+    LayoutDashboard,
+    Trash,
+    Copy,
+} from "lucide-react";
 
 export const sidebarItems = [
     {
@@ -20,5 +30,37 @@ export const sidebarItems = [
         title: "Settings",
         icon: Settings,
         route: "/settings",
+    },
+];
+
+export const usersDataTableRowMenu = (row: Row<any>): Option[] => [
+    {
+        type: "label",
+        label: "Actions",
+    },
+    {
+        type: "item",
+        label: "Copy email",
+        onSelect: () => navigator.clipboard.writeText(row.original.email),
+        icon: Copy,
+    },
+    { type: "separator" },
+    {
+        type: "item",
+        label: "View details",
+        onSelect: () => {},
+        icon: Home,
+    },
+    {
+        type: "item",
+        label: "Edit",
+        onSelect: () => {},
+        icon: Settings,
+    },
+    {
+        type: "item",
+        label: "Delete",
+        onSelect: () => {},
+        icon: Trash,
     },
 ];

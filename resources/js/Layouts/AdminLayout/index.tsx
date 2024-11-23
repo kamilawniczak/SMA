@@ -2,6 +2,7 @@ import { Head } from "@inertiajs/react";
 import React from "react";
 import Navbar from "../AuthenticatedLayout/partials/Navbar";
 import Sidebar from "./partials/Sidebar";
+import { ScrollArea } from "@/Components/ui/scroll-area";
 
 interface AdminLayoutProps {
     children: React.ReactNode;
@@ -15,7 +16,9 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
                 <Sidebar />
                 <div className="flex flex-col flex-1 ">
                     <Navbar />
-                    <div className="p-4">{children}</div>
+                    <ScrollArea>
+                        <div className="p-4 ">{children}</div>
+                    </ScrollArea>
                 </div>
             </div>
         </>
