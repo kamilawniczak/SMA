@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ScrollArea } from "@/Components/ui/scroll-area";
 import Message from "./Message";
+import { User } from "@/types/model";
 
 export default function ChatArea({ messages = [] }: ChatAreaProps) {
     const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -26,7 +27,7 @@ export default function ChatArea({ messages = [] }: ChatAreaProps) {
 type Message = {
     id: number;
     content: string;
-    sender: string;
+    sender: User;
     timestamp: string;
     status: "sent" | "delivered" | "read";
     isOwn: boolean;

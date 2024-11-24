@@ -19,7 +19,9 @@ export default function Message({ message }: MessageProps) {
                     isOwn && "items-end"
                 )}
             >
-                {!isOwn && <SenderInfo sender={sender} timestamp={timestamp} />}
+                {!isOwn && (
+                    <SenderInfo sender={sender.name} timestamp={timestamp} />
+                )}
                 <MessageContent
                     content={content}
                     images={images}

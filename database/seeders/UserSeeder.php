@@ -22,6 +22,14 @@ class UserSeeder extends Seeder
             'sex' => UserSex::MALE,
             'password' => bcrypt('password'),
         ]);
+        User::factory()->create([
+            'name' => 'Admin2',
+            'surname' => 'User2',
+            'email' => 'admin2@example.com',
+            'role' => UserRole::ADMIN,
+            'sex' => UserSex::MALE,
+            'password' => bcrypt('password'),
+        ]);
 
         User::factory()->count(2)->admin()->create();
 

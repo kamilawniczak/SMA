@@ -16,7 +16,10 @@ export default function ConversationList({
         <ScrollArea>
             <div className="py-2">
                 {conversations.map((conversation) => (
-                    <Link href="/" key={conversation.id}>
+                    <Link
+                        href={route("conversation.show", conversation.id)}
+                        key={conversation.id}
+                    >
                         <button className="relative flex items-center w-full gap-3 px-4 py-2 transition-colors duration-200 rounded-none hover:bg-accent">
                             <div className="relative flex-shrink-0">
                                 <Avatar className="w-12 h-12">

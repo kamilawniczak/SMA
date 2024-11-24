@@ -39,4 +39,11 @@ class Conversation extends Model
     {
         return $this->morphMany(Message::class, 'messageable');
     }
+
+    public function isParticipant(User $user): bool
+    {
+        $userId = $user->id;
+
+        return $this->user_one_id === $userId || $this->user_two_id === $userId;
+    }
 }

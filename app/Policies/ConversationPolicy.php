@@ -20,7 +20,7 @@ class ConversationPolicy
      */
     public function view(User $user, Conversation $conversation): bool
     {
-        //
+        return $conversation->isParticipant($user);
     }
 
     /**
