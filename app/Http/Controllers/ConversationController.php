@@ -19,10 +19,17 @@ class ConversationController extends Controller
             'messages.sender',
             'messages.files',
         ]);
+        // $messages = $conversation->messages()
+        // ->with(['sender', 'files'])
+        // ->orderBy('created_at', 'desc')
+        // ->simplePaginate(2)
+        // ->withQueryString();
 
         $conversationResource = ConversationResource::make($conversation)->resolve();
 
         return Inertia::render('Conversation/ShowPage', [
-            'conversation' => $conversationResource]);
+            'conversation' => $conversationResource,
+            // 'messages' => Inertia::merge($messages),
+        ]);
     }
 }

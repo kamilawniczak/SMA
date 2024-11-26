@@ -22,4 +22,8 @@ trait HasFiles
     {
         return $this->files()->create($fileData);
     }
+    public function hasFiles(): bool
+    {
+        return $this->files()->exists();
+    }
 }

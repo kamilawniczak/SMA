@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
+use App\Http\Resources\ConversationResource;
+use App\Http\Resources\GroupResource;
+use App\Models\Conversation;
+use App\Models\Group;
 use Inertia\Inertia;
 
 class HomeController extends Controller
 {
     public function index()
     {
+        $conversations = Conversation::with(['userOne', 'userTwo'])
+            ->forParticipant(auth()->user())
+            ->get();
 
-        return Inertia::render('Home/IndexPage');
-    }
+        $groups = Group::forParticipant(auth()->user())->get();
 
-    public function show(Request $request, User $home)
-    {
-        dd($home);
+        return Inertia::render('Home/IndexPage', [
+            'conversations' => ConversationResource::collection($conversations)->resolve(),
+            'groups' => GroupResource::collection($groups)->resolve(),
+        ]);
 
-        if ($user) {
-            return Inertia::render('Home/ShowPage', ['user' => $user]);
-        } else {
-            return redirect()->back()->withErrors(['Użytkownik nie został znaleziony.']);
-        }
     }
 }

@@ -17,7 +17,7 @@ class MessageResource extends JsonResource
         return [
             'id' => $this->id,
             'content' => $this->content,
-            'sender' => new UserResource($this->sender),
+            'sender' => $this->sender->id,
             'timestamp' => $this->created_at->format('H:i'),
             'status' => $this->status,
             'isOwn' => $this->sender_id === auth()->id(),

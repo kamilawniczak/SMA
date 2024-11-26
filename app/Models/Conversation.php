@@ -40,6 +40,20 @@ class Conversation extends Model
         return $this->morphMany(Message::class, 'messageable');
     }
 
+    /**
+     * Scope a query to only include conversations where the user is a participant.
+     */
+    public function scopeForParticipant($query, User $user)
+    {
+        $userId = $user->id;
+
+        return $query->where('user_one_id', $userId)
+            ->orWhere('user_two_id', $userId);
+    }
+
+    /**
+     * Determine if a given user is a participant of the conversation.
+     */
     public function isParticipant(User $user): bool
     {
         $userId = $user->id;

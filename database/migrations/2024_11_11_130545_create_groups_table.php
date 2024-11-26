@@ -16,7 +16,9 @@ class CreateGroupsTable extends Migration
         Schema::create('groups', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->text('description')->nullable();
+            $table->text('description')
+                ->nullable();
+            $table->string('avatar')->nullable();
             $table->foreignIdFor(User::class, 'owner_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
         });

@@ -14,6 +14,8 @@ class Message extends Model
 {
     use HasFactory, HasFiles, SoftDeletes;
 
+    protected $with = ['files'];
+
     protected $fillable = [
         'content',
         'sender_id',

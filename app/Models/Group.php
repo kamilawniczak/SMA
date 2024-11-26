@@ -40,4 +40,24 @@ class Group extends Model
     {
         return $this->morphMany(Message::class, 'messageable');
     }
+
+    /**
+     * Scope a query to only include conversations where the user is a participant.
+     */
+    public function scopeForParticipant($query, User $user)
+    {
+        return $query->whereHas('users', function ($q) use ($user) {
+            $q->where('user_id', $user->id);
+        });
+    }
+
+    /**
+     * Determine if a given user is a participant of the conversation.
+     */
+    public function isParticipant(User $user): bool
+    {
+        $userId = $user->id;
+
+        return $this->users()->where('user_id', $userId)->exists();
+    }
 }
