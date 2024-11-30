@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,15 +19,14 @@ class ConversationResource extends JsonResource
         $currentUserId = auth()->id();
         $otherUser = $this->getOtherUser($currentUserId);
 
-        $lastMessage = $this->messages()->latest()->first();
-        $lastMessageContent = $this->getLastMessageContent($lastMessage);
 
         return [
             'id' => $this->id,
             'name' => "{$this->name} {$this->surname}",
             'avatar' => $otherUser->avatar,
-            'last_message' => $lastMessageContent,
+            'last_message' => $this->getLastMessageContent(),
             'unread_count' => $this->getUnreadMessageCount(),
+            'last_seen' => $this->getLastSeen($otherUser),
         ];
     }
  /**
@@ -46,8 +46,10 @@ class ConversationResource extends JsonResource
      * @param  \App\Models\Message|null  $lastMessage
      * @return string|null
      */
-    protected function getLastMessageContent($lastMessage)
+    protected function getLastMessageContent()
     {
+        $lastMessage =  $this->messages()->latest()->first();
+
         if (!$lastMessage) {
             return null;
         }
@@ -63,5 +65,9 @@ class ConversationResource extends JsonResource
     protected function getUnreadMessageCount()
     {
         return $this->messages()->where('status', 'DELIVERED')->count();
+    }
+
+    protected function getLastSeen(User $user){
+        return  $user->last_seen?->toIso8601String() ?: null;
     }
 }

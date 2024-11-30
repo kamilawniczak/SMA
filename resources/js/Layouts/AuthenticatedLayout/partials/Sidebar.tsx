@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+import { Conversation } from "@/types/model";
 import ConversationList from "./ConversationList";
 import { Input } from "../../../Components/ui/input";
 import { LogOut, SearchIcon } from "lucide-react";
@@ -9,7 +10,7 @@ import { Link } from "@inertiajs/react";
 import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
 import SidebarHeader from "@/Layouts/Components/SidebarHeader";
 
-export default function Sidebar({ conversations = [] }: SidebarProps) {
+export default function Sidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     return (
@@ -38,7 +39,7 @@ export default function Sidebar({ conversations = [] }: SidebarProps) {
                 </div>
             </div>
 
-            <ConversationList conversations={conversations} />
+            <ConversationList conversations={[]} />
             <div className="p-4 mt-auto border-t">
                 <Button
                     asChild
@@ -54,17 +55,6 @@ export default function Sidebar({ conversations = [] }: SidebarProps) {
         </div>
     );
 }
-
-type Conversation = {
-    id: number;
-    name: string;
-    message: string;
-    date: string;
-    avatar: string;
-    unreadCount: number;
-    isOnline: boolean;
-    isGroup: boolean;
-};
 
 interface SidebarProps {
     conversations: Conversation[];

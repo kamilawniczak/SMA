@@ -1,13 +1,14 @@
 export type Conversation = {
     id: number;
-    user_one_id: number;
-    user_two_id: number;
-    created_at?: string;
-    updated_at?: string;
-    user_one?: User;
-    user_two?: User;
-    messages?: Message[];
+    name: string;
+    avatar: string;
+    last_message: string;
+    unread_count: number;
+    is_online: boolean;
+    is_group: boolean;
+    last_seen: string | null;
 };
+
 export type File = {
     id: number;
     name: string;

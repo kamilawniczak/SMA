@@ -24,6 +24,7 @@ class GroupResource extends JsonResource
             'avatar' => $this->avatar,
             'last_message' => $lastMessageContent,
             'delivered_count' => $this->getDeliveredMessageCount(),
+            'is_group' => true,
         ];
     }
 
