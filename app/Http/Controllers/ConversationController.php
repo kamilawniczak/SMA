@@ -14,13 +14,9 @@ class ConversationController extends Controller
         $this->authorize('view', $conversation);
 
         $conversation->load([
-            'userOne',
-            'userTwo',
-            'messages.sender',
-            'messages.files',
+         'messages'
         ]);
         // $messages = $conversation->messages()
-        // ->with(['sender', 'files'])
         // ->orderBy('created_at', 'desc')
         // ->simplePaginate(2)
         // ->withQueryString();

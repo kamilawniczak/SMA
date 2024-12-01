@@ -2,42 +2,57 @@
 
 namespace App\Models;
 
+use App\Enums\ConversationType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Conversation extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'user_one_id',
-        'user_two_id',
+    protected $with = [
+        'participants',
     ];
 
-    /**
-     * The first user in the conversation.
-     */
-    public function userOne(): BelongsTo
+    protected $fillable = [
+        'type',
+        'name',
+        'description',
+        'avatar',
+        'created_by',
+    ];
+
+    protected function cast(): array
     {
-        return $this->belongsTo(User::class, 'user_one_id');
+        return [
+            'type' => ConversationType::class,
+        ];
     }
 
     /**
-     * The second user in the conversation.
+     * The user who created the conversation.
      */
-    public function userTwo(): BelongsTo
+    public function creator()
     {
-        return $this->belongsTo(User::class, 'user_two_id');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /**
-     * Get all of the messages for the conversation.
+     * The users participating in the conversation.
      */
-    public function messages(): MorphMany
+    public function participants(): BelongsToMany
     {
-        return $this->morphMany(Message::class, 'messageable');
+        return $this->belongsToMany(User::class, 'conversation_participants')->withTimestamps();
+    }
+
+    /**
+     * Get all messages in this conversation.
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
     }
 
     /**
@@ -45,19 +60,28 @@ class Conversation extends Model
      */
     public function scopeForParticipant($query, User $user)
     {
-        $userId = $user->id;
-
-        return $query->where('user_one_id', $userId)
-            ->orWhere('user_two_id', $userId);
+        return $query->whereHas('participants', function ($q) use ($user) {
+            $q->where('user_id', $user->id);
+        });
     }
 
     /**
-     * Determine if a given user is a participant of the conversation.
+     * Determine if the user is a participant of the conversation.
      */
     public function isParticipant(User $user): bool
     {
-        $userId = $user->id;
+        return $this->participants()->where('user_id', $user->id)->exists();
+    }
 
-        return $this->user_one_id === $userId || $this->user_two_id === $userId;
+    /**
+     * Determine if the given user is the creator of the conversation.
+     */
+    public function isCreator(User $user): bool
+    {
+        if ($this->created_by === true) {
+            return true;
+        }
+
+        return $this->created_by === $user->id;
     }
 }

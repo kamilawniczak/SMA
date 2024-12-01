@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\ConversationType;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -11,45 +12,58 @@ class ConversationResource extends JsonResource
     /**
      * Transform the resource into an array for JSON representation.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return array<string, mixed>
      */
-    public function toArray(Request $request): array
+    public function toArray($request): array
     {
         $currentUserId = auth()->id();
-        $otherUser = $this->getOtherUser($currentUserId);
+        $otherParticipant = $this->getOtherParticipant($currentUserId);
+
+        if ($this->type === ConversationType::ONE_TO_ONE->value) {
+
+            $name = $otherParticipant ? "{$otherParticipant->name} {$otherParticipant->surname}" : 'Unknown User';
+            $avatar = $otherParticipant ? $otherParticipant->avatar : null;
+        } else {
+            $name = $this->name;
+            $avatar = $this->avatar;
+        }
+
+        $participants = UserResource::collection($this->participants)->resolve();
+        $creator = ! $this->creator ?: UserResource::make($this->creator)->resolve();
 
         return [
             'id' => $this->id,
-            'name' => "{$otherUser->name} {$otherUser->surname}",
-            'avatar' => $otherUser->avatar,
+            'name' => $name,
+            'avatar' => $avatar,
+            'description' => $this->description,
             'last_message' => $this->getLastMessageContent(),
             'unread_count' => $this->getUnreadMessageCount(),
-            'last_seen' => $this->getLastSeen($otherUser),
+            'last_seen' => $this->getLastSeen($otherParticipant),
+            'is_group' => $this->type === ConversationType::ONE_TO_MANY->value,
+            'participants' => $participants,
+            'created_by' => $creator,
         ];
     }
 
     /**
-     * Get the other user involved in the conversation.
-     *
-     * @param  int  $currentUserId
-     * @return \App\Models\User
+     * Get the other participant in a one-to-one conversation.
      */
-    protected function getOtherUser(int $currentUserId)
+    protected function getOtherParticipant(int $currentUserId): ?User
     {
-        return $this->user_one_id === $currentUserId ? $this->userTwo : $this->userOne;
+        return $this->participants()
+            ->where('users.id', '!=', $currentUserId)
+            ->first();
     }
 
     /**
      * Get the content of the last message in the conversation.
-     *
-     * @return string|null
      */
-    protected function getLastMessageContent()
+    protected function getLastMessageContent(): ?string
     {
         $lastMessage = $this->messages()->latest()->first();
 
-        if (!$lastMessage) {
+        if (! $lastMessage) {
             return null;
         }
 
@@ -58,21 +72,23 @@ class ConversationResource extends JsonResource
 
     /**
      * Get the count of unread messages for the user.
-     *
-     * @return int
      */
-    protected function getUnreadMessageCount()
+    protected function getUnreadMessageCount(): int
     {
-        return $this->messages()->where('status', 'DELIVERED')->count();
+        $currentUserId = auth()->id();
+
+        return $this->messages()
+            ->where('status', 'DELIVERED')
+            ->where('sender_id', '!=', $currentUserId)
+            ->count();
     }
 
     /**
      * Get the last seen timestamp of the specified user in ISO 8601 format.
      *
-     * @param  \App\Models\User  $user
-     * @return string|null
+     * @param  User  $name
      */
-    protected function getLastSeen(User $user)
+    protected function getLastSeen(User $user): ?string
     {
         return $user->last_seen?->toIso8601String() ?: null;
     }

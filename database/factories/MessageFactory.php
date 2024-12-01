@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\MessageStatus;
 use App\Models\Conversation;
-use App\Models\Group;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,19 +14,51 @@ class MessageFactory extends Factory
      */
     public function definition(): array
     {
-        $messageableType = $this->faker->randomElement([Conversation::class, Group::class]);
-
-        if ($messageableType === Conversation::class) {
-            $messageable = Conversation::inRandomOrder()->first() ?? Conversation::factory()->create();
-        } else {
-            $messageable = Group::inRandomOrder()->first() ?? Group::factory()->create();
-        }
+        $sender_id = User::inRandomOrder()->value('id') ?? User::factory()->create()->id;
+        $conversation_id = Conversation::inRandomOrder()->value('id') ?? Conversation::factory()->create()->id;
 
         return [
-            'content' => $this->faker->sentence,
-            'sender_id' => User::inRandomOrder()->value('id') ?? User::factory()->create()->id,
-            'messageable_id' => $messageable->id,
-            'messageable_type' => $messageableType,
+            'content' => $this->faker->realTextBetween(20, 200),
+            'status' => $this->faker->randomElement(MessageStatus::toArray()),
+            'sender_id' => $sender_id,
+            'conversation_id' => $conversation_id,
+            'created_at' => $this->faker->dateTimeBetween('-1 years', 'now'),
         ];
+    }
+
+    /**
+     * Define a state where the message status is set to "sent".
+     *
+     * This state can be applied when creating messages that have been sent but not yet delivered or read.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    public function sent()
+    {
+        return $this->state(fn () => ['status' => MessageStatus::SENT]);
+    }
+
+    /**
+     * Define a state where the message status is set to "delivered".
+     *
+     * Use this state for messages that have been delivered to the recipient but not yet read.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    public function delivered()
+    {
+        return $this->state(fn () => ['status' => MessageStatus::DELIVERED]);
+    }
+
+    /**
+     * Define a state where the message status is set to "read".
+     *
+     * Apply this state when creating messages that have been read by the recipient.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    public function read()
+    {
+        return $this->state(fn () => ['status' => MessageStatus::READ]);
     }
 }

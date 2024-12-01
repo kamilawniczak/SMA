@@ -20,6 +20,7 @@ class UserResource extends JsonResource
             'surname' => $this->surname,
             'email' => $this->email,
             'avatar' => $this->avatar,
+            'last_seen' => $this->last_seen?->toIso8601String() ?: null,
         ];
     }
 }

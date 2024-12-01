@@ -12,7 +12,7 @@ class ConversationPolicy
      */
     public function viewAny(User $user): bool
     {
-        //
+        return $user->isAdmin();
     }
 
     /**
@@ -36,7 +36,7 @@ class ConversationPolicy
      */
     public function update(User $user, Conversation $conversation): bool
     {
-        //
+        return $conversation->isParticipant($user);
     }
 
     /**
@@ -44,7 +44,7 @@ class ConversationPolicy
      */
     public function delete(User $user, Conversation $conversation): bool
     {
-        //
+        return $conversation->isParticipant($user) && $conversation->isCreator($user);
     }
 
     /**

@@ -7,20 +7,19 @@ use App\Traits\HasFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Message extends Model
 {
     use HasFactory, HasFiles, SoftDeletes;
 
-    protected $with = ['files'];
+    protected $with = ['files', 'sender'];
 
     protected $fillable = [
         'content',
+        'status',
         'sender_id',
-        'messageable_id',
-        'messageable_type',
+        'conversation_id',
     ];
 
     protected function cast(): array
@@ -31,7 +30,7 @@ class Message extends Model
     }
 
     /**
-     * Get the user who sent the message.
+     * The user who sent the message.
      */
     public function sender(): BelongsTo
     {
@@ -39,10 +38,10 @@ class Message extends Model
     }
 
     /**
-     * Get the parent messageable model (Conversation or Group).
+     * The conversation this message belongs to.
      */
-    public function messageable(): MorphTo
+    public function conversation(): BelongsTo
     {
-        return $this->morphTo();
+        return $this->belongsTo(Conversation::class);
     }
 }

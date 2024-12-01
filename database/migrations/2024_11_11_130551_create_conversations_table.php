@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\ConversationType;
+use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,11 +16,19 @@ return new class extends Migration
     {
         Schema::create('conversations', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(User::class, 'user_one_id')->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(User::class, 'user_two_id')->constrained()->cascadeOnDelete();
+            $table->enum('type', ConversationType::toArray())->default(ConversationType::ONE_TO_ONE);
+            $table->string('name')->nullable();
+            $table->text('description')->nullable();
+            $table->string('avatar')->nullable();
+            $table->foreignIdFor(User::class, 'created_by')->nullable()->constrained()->cascadeOnDelete();
             $table->timestamps();
+        });
 
-            $table->unique(['user_one_id', 'user_two_id'], 'unique_conversation_users');
+        Schema::create('conversation_participants', function (Blueprint $table) {
+            $table->id();
+            $table->foreignIdFor(Conversation::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(User::class)->constrained()->cascadeOnDelete();
+            $table->timestamps();
         });
     }
 
@@ -27,6 +37,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('conversation_participants');
         Schema::dropIfExists('conversations');
     }
 };

@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
-            GroupSeeder::class,
             ConversationSeeder::class,
             MessageSeeder::class,
             // FileSeeder::class,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MessageStatus;
+use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Migrations\Migration;
@@ -20,10 +21,8 @@ class CreateMessagesTable extends Migration
             $table->id();
             $table->text('content')->nullable();
             $table->enum('status', MessageStatus::toArray())->default(MessageStatus::SENT);
-            $table->foreignIdFor(User::class, 'sender_id')->constrained('users')->cascadeOnDelete();
-
-            $table->unsignedBigInteger('messageable_id')->nullable();
-            $table->string('messageable_type')->nullable();
+            $table->foreignIdFor(User::class, 'sender_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Conversation::class)->constrained()->cascadeOnDelete();
 
             $table->softDeletes();
             $table->timestamps();

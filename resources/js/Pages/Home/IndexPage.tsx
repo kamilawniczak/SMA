@@ -5,14 +5,14 @@ import { useEffect } from "react";
 
 interface HomeProps {
     conversations: Conversation[];
-    groups: Conversation[];
 }
 
-export default function Home({ conversations, groups }: HomeProps) {
+export default function Home({ conversations }: HomeProps) {
     const { setConversations } = useConversations();
+    console.log(conversations);
 
     useEffect(() => {
-        setConversations([...conversations, ...groups]);
+        setConversations([...conversations]);
     }, []);
 }
 
