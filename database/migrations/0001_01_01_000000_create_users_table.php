@@ -23,7 +23,7 @@ return new class extends Migration
             $table->enum('sex', UserSex::toArray());
             $table->enum('role', UserRole::toArray())->default(UserRole::USER);
             $table->string('avatar')->nullable();
-            $table->time('last_seen')->nullable();
+            $table->timestamp('last_seen')->nullable();
 
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');

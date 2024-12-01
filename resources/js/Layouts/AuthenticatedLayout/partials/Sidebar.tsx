@@ -39,7 +39,7 @@ export default function Sidebar() {
                 </div>
             </div>
 
-            <ConversationList conversations={[]} />
+            <ConversationList />
             <div className="p-4 mt-auto border-t">
                 <Button
                     asChild

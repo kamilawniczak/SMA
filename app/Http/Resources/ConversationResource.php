@@ -8,8 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ConversationResource extends JsonResource
 {
- /**
-     * Transform the resource into an array.
+    /**
+     * Transform the resource into an array for JSON representation.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return array<string, mixed>
@@ -19,18 +19,18 @@ class ConversationResource extends JsonResource
         $currentUserId = auth()->id();
         $otherUser = $this->getOtherUser($currentUserId);
 
-
         return [
             'id' => $this->id,
-            'name' => "{$this->name} {$this->surname}",
+            'name' => "{$otherUser->name} {$otherUser->surname}",
             'avatar' => $otherUser->avatar,
             'last_message' => $this->getLastMessageContent(),
             'unread_count' => $this->getUnreadMessageCount(),
             'last_seen' => $this->getLastSeen($otherUser),
         ];
     }
- /**
-     * Get the other user in the conversation.
+
+    /**
+     * Get the other user involved in the conversation.
      *
      * @param  int  $currentUserId
      * @return \App\Models\User
@@ -40,15 +40,14 @@ class ConversationResource extends JsonResource
         return $this->user_one_id === $currentUserId ? $this->userTwo : $this->userOne;
     }
 
-   /**
-     * Get the content of the last message.
+    /**
+     * Get the content of the last message in the conversation.
      *
-     * @param  \App\Models\Message|null  $lastMessage
      * @return string|null
      */
     protected function getLastMessageContent()
     {
-        $lastMessage =  $this->messages()->latest()->first();
+        $lastMessage = $this->messages()->latest()->first();
 
         if (!$lastMessage) {
             return null;
@@ -58,7 +57,7 @@ class ConversationResource extends JsonResource
     }
 
     /**
-     * Get the count of unread messages.
+     * Get the count of unread messages for the user.
      *
      * @return int
      */
@@ -67,7 +66,14 @@ class ConversationResource extends JsonResource
         return $this->messages()->where('status', 'DELIVERED')->count();
     }
 
-    protected function getLastSeen(User $user){
-        return  $user->last_seen?->toIso8601String() ?: null;
+    /**
+     * Get the last seen timestamp of the specified user in ISO 8601 format.
+     *
+     * @param  \App\Models\User  $user
+     * @return string|null
+     */
+    protected function getLastSeen(User $user)
+    {
+        return $user->last_seen?->toIso8601String() ?: null;
     }
 }

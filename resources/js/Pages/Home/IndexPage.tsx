@@ -1,25 +1,21 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import ChatArea from "./partials/ChatArea";
+import { useConversations } from "@/Context/ConversationsContext";
+import { Conversation } from "@/types/model";
+import { useEffect } from "react";
 
-export default function Home({
-    conversations,
-    groups,
-}: {
+interface HomeProps {
     conversations: Conversation[];
     groups: Conversation[];
-}) {
-    console.log(conversations, groups);
-    return null;
+}
+
+export default function Home({ conversations, groups }: HomeProps) {
+    const { setConversations } = useConversations();
+
+    useEffect(() => {
+        setConversations([...conversations, ...groups]);
+    }, []);
 }
 
 Home.layout = (page: React.ReactNode) => (
     <AuthenticatedLayout children={page} title="Home" />
 );
-
-interface Conversation {
-    id: number;
-    name: number;
-    avatar: string | null;
-    last_message: string;
-    unread_count: number;
-}

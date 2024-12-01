@@ -34,6 +34,8 @@ class UserFactory extends Factory
             'address' => $this->faker->address,
             'sex' => $this->faker->randomElement(UserSex::toArray()),
             'role' => $role,
+            'avatar' => $this->faker->imageUrl(),
+            'last_seen' => $this->faker->dateTimeBetween('-1 year', 'now'),
             'password' => bcrypt('password'),
             'remember_token' => Str::random(10),
             'email_verified_at' => now(),

@@ -24,6 +24,8 @@ class User extends Authenticatable
         'address',
         'sex',
         'role',
+        'avatar',
+        'last_seen',
         'password',
     ];
 
@@ -35,10 +37,12 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
             'sex' => UserSex::class,
             'role' => UserRole::class,
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'last_seen' => 'datetime',
         ];
     }
 

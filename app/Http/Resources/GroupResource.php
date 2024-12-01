@@ -15,27 +15,27 @@ class GroupResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $lastMessage = $this->messages()->latest()->first();
-        $lastMessageContent = $this->getLastMessageContent($lastMessage);
+  
 
         return [
             'id' => $this->id,
             'name' => $this->name,
             'avatar' => $this->avatar,
-            'last_message' => $lastMessageContent,
+            'last_message' => $this->getLastMessageContent(),
             'delivered_count' => $this->getDeliveredMessageCount(),
             'is_group' => true,
         ];
     }
 
-    /**
-     * Get the content of the last message.
+     /**
+     * Get the content of the last message in the conversation.
      *
-     * @param  \App\Models\Message|null  $lastMessage
      * @return string|null
      */
-    protected function getLastMessageContent($lastMessage)
+    protected function getLastMessageContent()
     {
+        $lastMessage = $this->messages()->latest()->first();
+
         if (!$lastMessage) {
             return null;
         }
@@ -52,4 +52,6 @@ class GroupResource extends JsonResource
     {
         return $this->messages()->where('status', 'DELIVERED')->count();
     }
+
+    
 }

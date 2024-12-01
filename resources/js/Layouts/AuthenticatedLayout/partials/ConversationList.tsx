@@ -8,10 +8,20 @@ import { Badge } from "../../../Components/ui/badge";
 import { Users } from "lucide-react";
 import { ScrollArea } from "../../../Components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useConversations } from "@/Context/ConversationsContext";
 
-export default function ConversationList({
-    conversations,
-}: ConversationListProps) {
+import { formatDistanceToNow, parseISO } from "date-fns";
+
+const getLastSeen = (date: string | null) => {
+    if (!date) return;
+
+    return formatDistanceToNow(parseISO(date), {
+        addSuffix: true,
+    });
+};
+
+export default function ConversationList() {
+    const { conversations = [] } = useConversations();
     return (
         <ScrollArea>
             <div className="py-2">
@@ -28,13 +38,13 @@ export default function ConversationList({
                                         className="object-cover w-full h-full"
                                     />
                                     <AvatarFallback>
-                                        {conversation.name[0]}
+                                        {conversation.name.slice(0, 2)}
                                     </AvatarFallback>
                                 </Avatar>
                                 <span
                                     className={cn(
                                         "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background",
-                                        conversation.isOnline
+                                        conversation.is_online
                                             ? "bg-green-500"
                                             : "bg-gray-300"
                                     )}
@@ -46,25 +56,26 @@ export default function ConversationList({
                                     <span className="font-semibold truncate">
                                         {conversation.name}
                                     </span>
+
                                     <span className="text-xs text-muted-foreground whitespace-nowrap">
-                                        {conversation.date}
+                                        {getLastSeen(conversation.last_seen)}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between w-full">
                                     <span className="flex items-center w-full text-sm text-left text-muted-foreground">
-                                        {conversation.isGroup && (
+                                        {conversation.is_group && (
                                             <Users className="flex-shrink-0 inline w-3 h-3 mr-1 text-muted-foreground" />
                                         )}
                                         <span className="truncate">
-                                            {conversation.message}
+                                            {conversation.last_message}
                                         </span>
                                     </span>
-                                    {!!conversation.unreadCount && (
+                                    {!!conversation.unread_count && (
                                         <Badge
                                             className="rounded-full"
                                             variant="secondary"
                                         >
-                                            {conversation.unreadCount}
+                                            {conversation.unread_count}
                                         </Badge>
                                     )}
                                 </div>
@@ -75,18 +86,4 @@ export default function ConversationList({
             </div>
         </ScrollArea>
     );
-}
-
-interface ConversationListProps {
-    conversations: Conversation[];
-}
-interface Conversation {
-    id: number | string;
-    avatar: string;
-    name: string;
-    date: string;
-    isOnline: boolean;
-    isGroup: boolean;
-    message: string;
-    unreadCount: number;
 }

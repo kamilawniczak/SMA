@@ -17,7 +17,7 @@ class MessageSeeder extends Seeder
         $conversations = Conversation::all();
 
         foreach ($conversations as $conversation) {
-            Message::factory()->count(rand(5, 15))->create([
+            Message::factory()->count(rand(50, 150))->create([
                 'messageable_id' => $conversation->id,
                 'messageable_type' => Conversation::class,
                 'sender_id' => $this->getRandomParticipant($conversation),
@@ -27,7 +27,7 @@ class MessageSeeder extends Seeder
         $groups = Group::all();
 
         foreach ($groups as $group) {
-            Message::factory()->count(rand(5, 20))->create([
+            Message::factory()->count(rand(50, 200))->create([
                 'messageable_id' => $group->id,
                 'messageable_type' => Group::class,
                 'sender_id' => $this->getRandomGroupMember($group),
