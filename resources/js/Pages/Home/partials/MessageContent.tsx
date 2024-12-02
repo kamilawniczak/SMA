@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
+import { FileResource } from "@/types/model";
 
 export default function MessageContent({
     content,
-    images,
+    files,
     isOwn,
 }: MessageContentProps) {
     return (
@@ -13,12 +14,12 @@ export default function MessageContent({
             )}
         >
             <p className="text-sm">{content}</p>
-            {images && (
+            {files && (
                 <div className="flex flex-wrap gap-2 mt-2">
-                    {images.map((img, index) => (
+                    {files.map((file, index) => (
                         <img
                             key={index}
-                            src={img}
+                            src={file.url}
                             alt={`Attached image ${index + 1}`}
                             className="h-auto max-w-full rounded-md"
                         />
@@ -31,6 +32,6 @@ export default function MessageContent({
 
 interface MessageContentProps {
     content: string;
-    images?: string[];
+    files?: FileResource[];
     isOwn: boolean;
 }

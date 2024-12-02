@@ -44,4 +44,20 @@ class Message extends Model
     {
         return $this->belongsTo(Conversation::class);
     }
+
+    /**
+     * Check if the user is the sender of the message.
+     */
+    public function isSender(User $user): bool
+    {
+        return $this->sender_id === $user->id;
+    }
+
+    /**
+     * Check if a user is a participant in the message's conversation.
+     */
+    public function isParticipant(User $user): bool
+    {
+        return $this->conversation->participants->contains($user->id);
+    }
 }

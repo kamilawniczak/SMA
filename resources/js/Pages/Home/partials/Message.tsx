@@ -6,27 +6,21 @@ import { options } from "../constants";
 import MessageContent from "./MessageContent";
 import MessageAvatar from "./MessageAvatar";
 import SenderInfo from "./SenderInfo";
+import { Message as MessageInterface } from "@/types/model";
 
 export default function Message({ message }: MessageProps) {
-    const { content, sender, timestamp, status, isOwn, images } = message;
-
+    const { content, sender, timestamp, status, isOwn, files } = message;
     return (
         <div className={cn("flex gap-3", isOwn && "justify-end")}>
-            {!isOwn && <MessageAvatar senderInitial={sender[0]} />}
+            {!isOwn && <MessageAvatar senderInitial={sender.name[0]} />}
             <div
                 className={cn(
                     "flex max-w-[70%] flex-col gap-1",
                     isOwn && "items-end"
                 )}
             >
-                {!isOwn && (
-                    <SenderInfo sender={sender.name} timestamp={timestamp} />
-                )}
-                <MessageContent
-                    content={content}
-                    images={images}
-                    isOwn={isOwn}
-                />
+                {!isOwn && <SenderInfo sender={sender} timestamp={timestamp} />}
+                <MessageContent content={content} files={files} isOwn={isOwn} />
                 {isOwn && (
                     <MessageStatus timestamp={timestamp} status={status} />
                 )}
@@ -37,5 +31,5 @@ export default function Message({ message }: MessageProps) {
 }
 
 interface MessageProps {
-    message: Message;
+    message: MessageInterface;
 }

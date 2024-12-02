@@ -2,11 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Traits\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class MessageResource extends JsonResource
 {
+    use FormatsTimestamps;
+
     /**
      * Transform the resource into an array.
      *
@@ -17,11 +20,11 @@ class MessageResource extends JsonResource
         return [
             'id' => $this->id,
             'content' => $this->content,
-            'sender' => $this->sender->id,
-            'timestamp' => $this->created_at->format('H:i'),
+            'sender' => UserResource::make($this->sender)->resolve(),
+            'timestamp' => $this->getFormattedTimestamp($this->created_at),
             'status' => $this->status,
             'isOwn' => $this->sender_id === auth()->id(),
-            'files' => $this->files,
+            'files' => FileResource::collection($this->files)->resolve(),
         ];
     }
 }

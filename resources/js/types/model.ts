@@ -9,19 +9,6 @@ export type Conversation = {
     last_seen: string | null;
 };
 
-export type File = {
-    id: number;
-    name: string;
-    path: string;
-    size: string;
-    mime: string;
-    type: FileType;
-    fileable_id: number;
-    fileable_type: string;
-    created_at?: string;
-    updated_at?: string;
-    fileable?: any;
-};
 export type Group = {
     id: number;
     name: string;
@@ -33,19 +20,29 @@ export type Group = {
     owner?: User;
     messages?: Message[];
 };
-export type Message = {
+export interface Message {
     id: number;
-    content?: string;
+    content: string;
+    sender: UserResource;
+    timestamp: string;
     status: MessageStatus;
-    sender_id: number;
-    messageable_id?: number;
-    messageable_type?: string;
-    deleted_at?: string;
-    created_at?: string;
-    updated_at?: string;
-    sender?: User;
-    messageable?: any;
-    files?: File[];
+    isOwn: boolean;
+    files: FileResource[];
+}
+export type FileResource = {
+    id: number;
+    name: string;
+    size: number;
+    mime: string;
+    type: FileType;
+    url: string;
+};
+export type UserResource = {
+    id: number;
+    name: string;
+    surname: string;
+    email: string;
+    avatar?: string;
 };
 export type User = {
     id: number;

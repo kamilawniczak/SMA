@@ -13,19 +13,12 @@ class ConversationController extends Controller
     {
         $this->authorize('view', $conversation);
 
-        $conversation->load([
-         'messages'
-        ]);
-        // $messages = $conversation->messages()
-        // ->orderBy('created_at', 'desc')
-        // ->simplePaginate(2)
-        // ->withQueryString();
-
-        $conversationResource = ConversationResource::make($conversation)->resolve();
+        
+        $conversations = Conversation::forParticipant(auth()->user())
+            ->get();
 
         return Inertia::render('Conversation/ShowPage', [
-            'conversation' => $conversationResource,
-            // 'messages' => Inertia::merge($messages),
+            'conversations' => ConversationResource::collection($conversations)->resolve(),
         ]);
     }
 }
