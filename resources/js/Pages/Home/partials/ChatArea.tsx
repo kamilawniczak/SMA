@@ -6,6 +6,7 @@ import WhenVisible from "@/Components/WhenVisible";
 import { useChat } from "@/Context/ChatContext";
 import { usePage } from "@inertiajs/react";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { MessageCircleMore } from "lucide-react";
 
 export default function ChatArea() {
     const { fetchOlderMessages, messages, hasMorePages, addMessagesAtStart } =
@@ -25,31 +26,38 @@ export default function ChatArea() {
     return (
         <div
             id="scrollableDiv"
-            style={{
-                height: "100%",
-                overflow: "auto",
-                display: "flex",
-                flexDirection: "column-reverse",
-            }}
+            className="flex flex-col-reverse h-full overflow-y-auto "
         >
             <InfiniteScroll
                 dataLength={messages.length}
                 next={async () => await fetchOlderMessages(conversationId)}
                 hasMore={hasMorePages}
-                loader={<h4>Loading...</h4>}
+                loader={
+                    <div className="flex justify-center my-4">
+                        <div className="w-8 h-8 border-4 border-gray-200 rounded-full border-t-blue-500 animate-spin"></div>
+                    </div>
+                }
                 endMessage={
-                    <p style={{ textAlign: "center" }}>
-                        <b>Yay! You have seen it all</b>
-                    </p>
+                    <div className="flex flex-col items-center my-4 text-gray-500">
+                        <MessageCircleMore size={32} className="mb-2" />
+                        <p className="text-lg font-semibold">
+                            No more messages
+                        </p>
+                        <p className="text-sm">
+                            You have reached the start of the conversation.
+                        </p>
+                    </div>
                 }
                 inverse={true}
-                style={{ display: "flex", flexDirection: "column-reverse" }}
+                className="flex flex-col-reverse gap-4 p-4"
+                initialScrollY={0}
                 scrollableTarget="scrollableDiv"
-                className="gap-4 p-4"
             >
-                {messages.map((message) => (
-                    <Message key={message.id} message={message} />
-                ))}
+                <div className="w-full h-full ">
+                    {messages.map((message) => (
+                        <Message key={message.id} message={message} />
+                    ))}
+                </div>
             </InfiniteScroll>
         </div>
     );

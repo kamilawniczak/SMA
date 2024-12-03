@@ -28,7 +28,7 @@ const applyTheme = (currentTheme: Theme) => {
     }
 };
 export default function SwitchButton() {
-    const [theme, setTheme] = useState<Theme>("light");
+    const [theme, setTheme] = useState<Theme>("dark");
 
     const toggleTheme = () => {
         const currentIndex = themes.indexOf(theme);
