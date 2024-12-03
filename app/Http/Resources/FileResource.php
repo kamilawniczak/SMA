@@ -16,23 +16,21 @@ class FileResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id'   => $this->id,
+            'id' => $this->id,
             'name' => $this->name,
             'size' => $this->size,
             'mime' => $this->mime,
             'type' => $this->type,
-            'url'  => $this->getUrl(),
+            'url' => $this->getUrl(),
         ];
     }
 
     /**
      * Generates the full URL for the file.
-     *
-     * @return string
      */
     protected function getUrl(): string
     {
-        return asset('storage/' . $this->path);
-        
+        return asset('storage/'.$this->path);
+
     }
 }

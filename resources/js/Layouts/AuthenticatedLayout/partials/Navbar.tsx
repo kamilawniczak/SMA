@@ -24,7 +24,10 @@ export default function Navbar() {
                         className="relative rounded-full size-12"
                     >
                         <Avatar>
-                            <AvatarImage src="/placeholder.svg" alt="User" />
+                            <AvatarImage
+                                src="/images/placeholder.svg"
+                                alt="User"
+                            />
                             <AvatarFallback>JD</AvatarFallback>
                         </Avatar>
                     </Button>

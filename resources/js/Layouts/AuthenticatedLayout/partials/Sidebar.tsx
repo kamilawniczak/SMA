@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-import { Conversation } from "@/types/model";
 import ConversationList from "./ConversationList";
 import { Input } from "../../../Components/ui/input";
 import { LogOut, SearchIcon } from "lucide-react";
@@ -54,8 +53,4 @@ export default function Sidebar() {
             </div>
         </div>
     );
-}
-
-interface SidebarProps {
-    conversations: Conversation[];
 }

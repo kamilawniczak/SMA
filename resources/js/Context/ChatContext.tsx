@@ -1,7 +1,11 @@
 import React, { createContext, useState, useContext, ReactNode } from "react";
 import axios from "axios";
-import { Message } from "@/types/model";
+import { Conversation, Message } from "@/types/model";
 import { PaginatedData } from "@/types";
+interface FetchMessagesOptions {
+    startPage?: number;
+    conversationId: number;
+}
 
 interface ChatContextProps {
     messages: Message[];
@@ -11,8 +15,11 @@ interface ChatContextProps {
     isLoading: boolean;
     startLoading: () => void;
     stopLoading: () => void;
-    fetchOlderMessages: (conversationId: number) => Promise<void>;
+    fetchOlderMessages: (options: FetchMessagesOptions) => Promise<void>;
+    initialFetchMessages: (conversationId: number) => Promise<void>;
     hasMorePages: boolean;
+    conversations: Conversation[];
+    addConversations: (newConversations: Conversation[]) => void;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
@@ -21,9 +28,11 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
     children,
 }) => {
     const [messages, setMessages] = useState<Message[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [currentPage, setCurrentPage] = useState<number>(1);
-    const [hasMorePages, setHasMorePages] = useState<boolean>(true);
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+
+    const [isLoading, setIsLoading] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [hasMorePages, setHasMorePages] = useState(true);
 
     const addMessages = (newMessages: Message[]) => {
         setMessages((prevMessages) => {
@@ -45,7 +54,9 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
-    const fetchOlderMessages = async (conversationId: number) => {
+    const fetchOlderMessages = async (options: FetchMessagesOptions) => {
+        const { startPage = currentPage, conversationId } = options;
+
         if (isLoading || !hasMorePages) return;
 
         startLoading();
@@ -55,15 +66,12 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
                     conversation: conversationId,
                 }),
                 {
-                    params: { page: currentPage },
+                    params: { page: startPage },
                 }
             );
 
             const paginatedData: PaginatedData<Message> = response.data;
-
             const newMessages: Message[] = paginatedData.data;
-
-            console.log(newMessages);
 
             if (newMessages && newMessages.length > 0) {
                 addMessagesAtStart(newMessages.reverse());
@@ -83,12 +91,34 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
             stopLoading();
         }
     };
+    const initialFetchMessages = async (conversationId: number) => {
+        resetMessages();
+        await fetchOlderMessages({ conversationId, startPage: 1 });
+    };
+
+    const addConversations = (newConversations: Conversation[]) => {
+        setConversations((prevConversations) => {
+            const uniqueNewConversations = newConversations.filter(
+                (newConversation) =>
+                    !prevConversations.some(
+                        (prevConversation) =>
+                            prevConversation.id === newConversation.id
+                    )
+            );
+            return [...prevConversations, ...uniqueNewConversations];
+        });
+    };
 
     const startLoading = () => {
         setIsLoading(true);
     };
     const stopLoading = () => {
         setIsLoading(false);
+    };
+    const resetMessages = () => {
+        setMessages([]);
+        setCurrentPage(1);
+        setHasMorePages(true);
     };
 
     return (
@@ -102,7 +132,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
                 startLoading,
                 stopLoading,
                 fetchOlderMessages,
+                initialFetchMessages,
                 hasMorePages,
+                conversations,
+                addConversations,
             }}
         >
             {children}

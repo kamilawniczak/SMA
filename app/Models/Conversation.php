@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ConversationType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -34,7 +35,7 @@ class Conversation extends Model
     /**
      * The user who created the conversation.
      */
-    public function creator()
+    public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
@@ -58,7 +59,7 @@ class Conversation extends Model
     /**
      * Scope a query to only include conversations where the user is a participant.
      */
-    public function scopeForParticipant($query, User $user)
+    public function scopeForParticipant($query, User $user): mixed
     {
         return $query->whereHas('participants', function ($q) use ($user) {
             $q->where('user_id', $user->id);

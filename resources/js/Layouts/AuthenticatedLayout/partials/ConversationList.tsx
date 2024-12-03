@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import {
     Avatar,
     AvatarFallback,
@@ -8,9 +8,10 @@ import { Badge } from "../../../Components/ui/badge";
 import { Users } from "lucide-react";
 import { ScrollArea } from "../../../Components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { useConversations } from "@/Context/ConversationsContext";
 
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
+import { parseISO } from "date-fns/parseISO";
+import { useChat } from "@/Context/ChatContext";
 
 const getLastSeen = (date: string | null) => {
     if (!date) return;
@@ -21,7 +22,16 @@ const getLastSeen = (date: string | null) => {
 };
 
 export default function ConversationList() {
-    const { conversations = [] } = useConversations();
+    const { conversations = [] } = useChat();
+    const { url } = usePage();
+
+    const isActive = (conversationId: number) => {
+        const urlSegment = url.split("/").pop();
+
+        if (!urlSegment) return false;
+
+        return conversationId === +urlSegment;
+    };
     return (
         <ScrollArea>
             <div className="py-2">
@@ -30,15 +40,20 @@ export default function ConversationList() {
                         href={route("conversation.show", conversation.id)}
                         key={conversation.id}
                     >
-                        <button className="relative flex items-center w-full gap-3 px-4 py-2 transition-colors duration-200 rounded-none hover:bg-accent">
+                        <button
+                            className={cn(
+                                "relative flex items-center w-full gap-3 px-4 py-2 transition-colors duration-200 rounded-none hover:bg-accent",
+                                isActive(conversation.id) && "bg-accent"
+                            )}
+                        >
                             <div className="relative flex-shrink-0">
-                                <Avatar className="w-12 h-12">
+                                <Avatar className="w-12 h-12 ">
                                     <AvatarImage
                                         src={conversation.avatar}
-                                        className="object-cover w-full h-full"
+                                        className="object-cover w-full h-full "
                                     />
                                     <AvatarFallback>
-                                        {conversation.name.slice(0, 2)}
+                                        {conversation.name?.[0]}
                                     </AvatarFallback>
                                 </Avatar>
                                 <span
@@ -57,7 +72,7 @@ export default function ConversationList() {
                                         {conversation.name}
                                     </span>
 
-                                    <span className="text-xs text-muted-foreground whitespace-nowrap">
+                                    <span className="ml-2 text-xs text-muted-foreground whitespace-nowrap">
                                         {getLastSeen(conversation.last_seen)}
                                     </span>
                                 </div>

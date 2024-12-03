@@ -1,26 +1,19 @@
-import { useEffect, useRef, useState } from "react";
-import { ScrollArea } from "@/Components/ui/scroll-area";
+import { useEffect } from "react";
 import Message from "./Message";
-import { User } from "@/types/model";
-import WhenVisible from "@/Components/WhenVisible";
 import { useChat } from "@/Context/ChatContext";
 import { usePage } from "@inertiajs/react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { MessageCircleMore } from "lucide-react";
 
 export default function ChatArea() {
-    const { fetchOlderMessages, messages, hasMorePages, addMessagesAtStart } =
+    const { fetchOlderMessages, messages, hasMorePages, initialFetchMessages } =
         useChat();
     const { url } = usePage();
 
     const conversationId = parseInt(url.split("/").pop() || "0", 10);
 
     useEffect(() => {
-        const fetchMessages = async () => {
-            await fetchOlderMessages(conversationId);
-        };
-
-        fetchMessages();
+        initialFetchMessages(conversationId);
     }, [conversationId]);
 
     return (
@@ -30,7 +23,7 @@ export default function ChatArea() {
         >
             <InfiniteScroll
                 dataLength={messages.length}
-                next={async () => await fetchOlderMessages(conversationId)}
+                next={async () => await fetchOlderMessages({ conversationId })}
                 hasMore={hasMorePages}
                 loader={
                     <div className="flex justify-center my-4">
