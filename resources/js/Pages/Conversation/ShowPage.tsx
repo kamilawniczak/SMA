@@ -14,11 +14,12 @@ export default function ShowConservation({
     conversations,
     conversationId,
 }: ShowConservationProps) {
-    const { addConversations } = useConversations();
+    const { addConversations, setCurrentConversationId } = useConversations();
     const { subscribeToConversation, unsubscribeFromConversation } =
         useSocket();
 
     useEffect(() => {
+        setCurrentConversationId(conversationId);
         subscribeToConversation(conversationId);
         addConversations(conversations);
 

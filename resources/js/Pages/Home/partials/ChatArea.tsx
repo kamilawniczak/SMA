@@ -1,17 +1,17 @@
 import { useEffect } from "react";
 import Message from "./Message";
 
-import { usePage } from "@inertiajs/react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { MessageCircleMore } from "lucide-react";
 import { useMessages } from "@/Context/MessageContext";
+import { useConversations } from "@/Context/ConversationContext";
 
 export default function ChatArea() {
     const { fetchOlderMessages, messages, hasMorePages, initialFetchMessages } =
         useMessages();
-    const { url } = usePage();
+    const { currentConversationId } = useConversations();
 
-    const conversationId = parseInt(url.split("/").pop() || "0", 10);
+    const conversationId = currentConversationId;
 
     useEffect(() => {
         initialFetchMessages(conversationId);

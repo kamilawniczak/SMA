@@ -22,15 +22,12 @@ const getLastSeen = (date: string | null) => {
 };
 
 export default function ConversationList() {
-    const { conversations = [] } = useConversations();
-    const { url } = usePage();
+    const { conversations = [], currentConversationId } = useConversations();
 
     const isActive = (conversationId: number) => {
-        const urlSegment = url.split("/").pop();
+        if (!currentConversationId) return false;
 
-        if (!urlSegment) return false;
-
-        return conversationId === +urlSegment;
+        return +conversationId === +currentConversationId;
     };
     return (
         <ScrollArea>

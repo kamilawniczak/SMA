@@ -23,11 +23,9 @@ Broadcast::channel('online', function (User $user) {
 Broadcast::channel('conversation.{conversationId}', function (User $user, $conversationId) {
     $conversation = Conversation::findOrFail($conversationId);
 
-    if ($conversation && $conversation->participants()->where('user_id', $user->id)->exists()) {
-        return true;
-    }
-
-    return false;
+    return $conversation && $conversation->participants()
+        ->where('users.id', $user->id)
+        ->exists();
 });
 
 Broadcast::channel('user.{userId}', function (User $user, $userId) {

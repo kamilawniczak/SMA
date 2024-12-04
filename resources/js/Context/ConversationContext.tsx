@@ -12,6 +12,8 @@ interface ConversationContextProps {
         isOnline: boolean
     ) => void;
     addConversations: (newConversations: Conversation[]) => void;
+    currentConversationId: number;
+    setCurrentConversationId: React.Dispatch<number>;
 }
 
 const ConversationContext = createContext<ConversationContextProps | undefined>(
@@ -20,6 +22,8 @@ const ConversationContext = createContext<ConversationContextProps | undefined>(
 
 export const ConversationProvider = ({ children }: { children: ReactNode }) => {
     const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [currentConversationId, setCurrentConversationId] =
+        useState<number>();
     const { user } = useAuth();
 
     const addConversations = (newConversations: Conversation[]) => {
@@ -61,6 +65,8 @@ export const ConversationProvider = ({ children }: { children: ReactNode }) => {
                 setConversations,
                 updateConversationStatusByUser,
                 addConversations,
+                currentConversationId,
+                setCurrentConversationId,
             }}
         >
             {children}
