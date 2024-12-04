@@ -3,6 +3,7 @@ import Sidebar from "@/Layouts/AuthenticatedLayout/partials/Sidebar";
 import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
 import React from "react";
 import { Head } from "@inertiajs/react";
+import Providers from "./partials/Providers";
 
 interface AuthenticatedLayoutProps {
     children: React.ReactNode;
@@ -14,7 +15,7 @@ export default function AuthenticatedLayout({
     title,
 }: AuthenticatedLayoutProps) {
     return (
-        <>
+        <Providers>
             <Head title={title} />
             <div className="flex max-h-screen min-h-screen bg-background ">
                 <Sidebar />
@@ -24,6 +25,6 @@ export default function AuthenticatedLayout({
                     <MessageInput />
                 </div>
             </div>
-        </>
+        </Providers>
     );
 }

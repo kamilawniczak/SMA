@@ -1,20 +1,30 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import ChatArea from "../Home/partials/ChatArea";
 import { Conversation } from "@/types/model";
-import { useChat } from "@/Context/ChatContext";
+
 import { useEffect } from "react";
-import { usePage } from "@inertiajs/react";
+import { useSocket } from "@/Context/SocketContext";
+import { useConversations } from "@/Context/ConversationContext";
 
 interface ShowConservationProps {
     conversations: Conversation[];
+    conversationId: number;
 }
 export default function ShowConservation({
     conversations,
+    conversationId,
 }: ShowConservationProps) {
-    const { addConversations } = useChat();
+    const { addConversations } = useConversations();
+    const { subscribeToConversation, unsubscribeFromConversation } =
+        useSocket();
 
     useEffect(() => {
+        subscribeToConversation(conversationId);
         addConversations(conversations);
+
+        return () => {
+            unsubscribeFromConversation(conversationId);
+        };
     }, [conversations]);
 
     return <ChatArea />;

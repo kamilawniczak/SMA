@@ -1,0 +1,79 @@
+// resources/js/Context/ConversationContext.tsx
+
+import React, { createContext, useState, useContext, ReactNode } from "react";
+import { Conversation } from "@/types/model";
+import { useAuth } from "./AuthContext";
+
+interface ConversationContextProps {
+    conversations: Conversation[];
+    setConversations: React.Dispatch<React.SetStateAction<Conversation[]>>;
+    updateConversationStatusByUser: (
+        participantId: number,
+        isOnline: boolean
+    ) => void;
+    addConversations: (newConversations: Conversation[]) => void;
+}
+
+const ConversationContext = createContext<ConversationContextProps | undefined>(
+    undefined
+);
+
+export const ConversationProvider = ({ children }: { children: ReactNode }) => {
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const { user } = useAuth();
+
+    const addConversations = (newConversations: Conversation[]) => {
+        setConversations((prevConversations) => {
+            const uniqueNewConversations = newConversations.filter(
+                (newConversation) =>
+                    !prevConversations.some(
+                        (prevConversation) =>
+                            prevConversation.id === newConversation.id
+                    )
+            );
+            return [...prevConversations, ...uniqueNewConversations];
+        });
+    };
+
+    const updateConversationStatusByUser = (
+        participantId: number,
+        isOnline: boolean
+    ) => {
+        if (user?.id === participantId) return;
+        setConversations((prevConversations) =>
+            prevConversations.map((conversation) => {
+                const isOtherUserInConversation =
+                    conversation.participants.some(
+                        (participant) => participant.id === participantId
+                    );
+
+                return isOtherUserInConversation
+                    ? { ...conversation, is_online: isOnline }
+                    : conversation;
+            })
+        );
+    };
+
+    return (
+        <ConversationContext.Provider
+            value={{
+                conversations,
+                setConversations,
+                updateConversationStatusByUser,
+                addConversations,
+            }}
+        >
+            {children}
+        </ConversationContext.Provider>
+    );
+};
+
+export const useConversations = (): ConversationContextProps => {
+    const context = useContext(ConversationContext);
+    if (context === undefined) {
+        throw new Error(
+            "useConversations must be used within a ConversationProvider"
+        );
+    }
+    return context;
+};

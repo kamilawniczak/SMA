@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import Message from "./Message";
-import { useChat } from "@/Context/ChatContext";
+
 import { usePage } from "@inertiajs/react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { MessageCircleMore } from "lucide-react";
+import { useMessages } from "@/Context/MessageContext";
 
 export default function ChatArea() {
     const { fetchOlderMessages, messages, hasMorePages, initialFetchMessages } =
-        useChat();
+        useMessages();
     const { url } = usePage();
 
     const conversationId = parseInt(url.split("/").pop() || "0", 10);
@@ -46,7 +47,7 @@ export default function ChatArea() {
                 initialScrollY={0}
                 scrollableTarget="scrollableDiv"
             >
-                <div className="w-full h-full ">
+                <div className="w-full h-full space-y-4">
                     {messages.map((message) => (
                         <Message key={message.id} message={message} />
                     ))}

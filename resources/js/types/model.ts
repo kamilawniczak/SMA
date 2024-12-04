@@ -2,11 +2,14 @@ export type Conversation = {
     id: number;
     name: string;
     avatar: string;
+    description: string | null;
     last_message: string;
     unread_count: number;
-    is_online: boolean;
-    is_group: boolean;
     last_seen: string | null;
+    is_group: boolean;
+    participants: UserResource[];
+    created_by: null | UserResource;
+    is_online: boolean;
 };
 
 export type Group = {

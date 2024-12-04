@@ -30,7 +30,7 @@ class ConversationResource extends JsonResource
         }
 
         $participants = UserResource::collection($this->participants)->resolve();
-        $creator = ! $this->creator ?: UserResource::make($this->creator)->resolve();
+        $creator = $this->creator ? UserResource::make($this->creator)->resolve():null;
 
         return [
             'id' => $this->id,
@@ -43,6 +43,7 @@ class ConversationResource extends JsonResource
             'is_group' => $this->type === ConversationType::ONE_TO_MANY->value,
             'participants' => $participants,
             'created_by' => $creator,
+            'is_online' => false
         ];
     }
 

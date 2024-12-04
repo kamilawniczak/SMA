@@ -1,13 +1,16 @@
+// resources/js/Context/MessageContext.tsx
+
 import React, { createContext, useState, useContext, ReactNode } from "react";
 import axios from "axios";
-import { Conversation, Message } from "@/types/model";
+import { Message } from "@/types/model";
 import { PaginatedData } from "@/types";
+
 interface FetchMessagesOptions {
     startPage?: number;
     conversationId: number;
 }
 
-interface ChatContextProps {
+interface MessageContextProps {
     messages: Message[];
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
     addMessages: (newMessages: Message[]) => void;
@@ -18,18 +21,14 @@ interface ChatContextProps {
     fetchOlderMessages: (options: FetchMessagesOptions) => Promise<void>;
     initialFetchMessages: (conversationId: number) => Promise<void>;
     hasMorePages: boolean;
-    conversations: Conversation[];
-    addConversations: (newConversations: Conversation[]) => void;
 }
 
-const ChatContext = createContext<ChatContextProps | undefined>(undefined);
+const MessageContext = createContext<MessageContextProps | undefined>(
+    undefined
+);
 
-export const ChatProvider: React.FC<{ children: ReactNode }> = ({
-    children,
-}) => {
+export const MessageProvider = ({ children }: { children: ReactNode }) => {
     const [messages, setMessages] = useState<Message[]>([]);
-    const [conversations, setConversations] = useState<Conversation[]>([]);
-
     const [isLoading, setIsLoading] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [hasMorePages, setHasMorePages] = useState(true);
@@ -91,30 +90,20 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
             stopLoading();
         }
     };
+
     const initialFetchMessages = async (conversationId: number) => {
         resetMessages();
         await fetchOlderMessages({ conversationId, startPage: 1 });
     };
 
-    const addConversations = (newConversations: Conversation[]) => {
-        setConversations((prevConversations) => {
-            const uniqueNewConversations = newConversations.filter(
-                (newConversation) =>
-                    !prevConversations.some(
-                        (prevConversation) =>
-                            prevConversation.id === newConversation.id
-                    )
-            );
-            return [...prevConversations, ...uniqueNewConversations];
-        });
-    };
-
     const startLoading = () => {
         setIsLoading(true);
     };
+
     const stopLoading = () => {
         setIsLoading(false);
     };
+
     const resetMessages = () => {
         setMessages([]);
         setCurrentPage(1);
@@ -122,7 +111,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
     };
 
     return (
-        <ChatContext.Provider
+        <MessageContext.Provider
             value={{
                 messages,
                 setMessages,
@@ -134,19 +123,17 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
                 fetchOlderMessages,
                 initialFetchMessages,
                 hasMorePages,
-                conversations,
-                addConversations,
             }}
         >
             {children}
-        </ChatContext.Provider>
+        </MessageContext.Provider>
     );
 };
 
-export const useChat = (): ChatContextProps => {
-    const context = useContext(ChatContext);
+export const useMessages = (): MessageContextProps => {
+    const context = useContext(MessageContext);
     if (context === undefined) {
-        throw new Error("useChat must be used within a ChatProvider");
+        throw new Error("useMessages must be used within a MessageProvider");
     }
     return context;
 };
