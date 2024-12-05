@@ -4,7 +4,7 @@ import { Conversation } from "@/types/model";
 
 import { useEffect } from "react";
 import { useSocket } from "@/Context/SocketContext";
-import { useConversations } from "@/Context/ConversationContext";
+import { useChat } from "@/Context/ChatContext";
 
 interface ShowConservationProps {
     conversations: Conversation[];
@@ -14,7 +14,7 @@ export default function ShowConservation({
     conversations,
     conversationId,
 }: ShowConservationProps) {
-    const { addConversations, setCurrentConversationId } = useConversations();
+    const { addConversations, setCurrentConversationId } = useChat();
     const { subscribeToConversation, unsubscribeFromConversation } =
         useSocket();
 

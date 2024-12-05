@@ -1,28 +1,23 @@
-import React, { createContext, useContext, useEffect, ReactNode } from "react";
+import { createContext, useContext, ReactNode, useEffect } from "react";
 import { Message, User } from "@/types/model";
-
-import { useMessages } from "./MessageContext";
-import { useConversations } from "./ConversationContext";
+import { useChat } from "./ChatContext";
 import { usePage } from "@inertiajs/react";
 
 interface SocketContextProps {
-    typingUsers: { [conversationId: number]: User[] };
     subscribeToConversation: (conversationId: number) => void;
     unsubscribeFromConversation: (conversationId: number) => void;
-    handleTyping: (conversationId: number, isTyping: boolean) => void;
 }
 
 const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 
-export const SocketProvider: React.FC<{ children: ReactNode }> = ({
-    children,
-}) => {
-    const [typingUsers, setTypingUsers] = React.useState<{
-        [conversationId: number]: User[];
-    }>({});
-    const { addMessages, setMessages } = useMessages();
-    const { updateConversationStatusByUser } = useConversations();
-    const { user } = usePage();
+export const SocketProvider = ({ children }: { children: ReactNode }) => {
+    const { user } = usePage().props.auth;
+    const {
+        addMessages,
+        setMessages,
+        updateConversationStatusByUser,
+        setTypingUsers,
+    } = useChat();
 
     useEffect(() => {
         if (!user) return;
@@ -32,14 +27,20 @@ export const SocketProvider: React.FC<{ children: ReactNode }> = ({
         presenceChannel
             .here((users: User[]) => {
                 users.forEach((onlineUser) => {
-                    updateConversationStatusByUser(onlineUser.id, true);
+                    if (onlineUser.id !== user.id) {
+                        updateConversationStatusByUser(onlineUser.id, true);
+                    }
                 });
             })
             .joining((newUser: User) => {
-                updateConversationStatusByUser(newUser.id, true);
+                if (newUser.id !== user.id) {
+                    updateConversationStatusByUser(newUser.id, true);
+                }
             })
             .leaving((leavingUser: User) => {
-                updateConversationStatusByUser(leavingUser.id, false);
+                if (leavingUser.id !== user.id) {
+                    updateConversationStatusByUser(leavingUser.id, false);
+                }
             });
 
         return () => {
@@ -85,7 +86,6 @@ export const SocketProvider: React.FC<{ children: ReactNode }> = ({
                                     id: data.user_id,
                                     name: `User ${data.user_id}`,
                                 };
-
                                 return {
                                     ...prev,
                                     [conversationId]: [
@@ -120,25 +120,11 @@ export const SocketProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
-    const handleTyping = (conversationId: number, isTyping: boolean) => {
-        if (!user) return;
-
-        window.Echo.private(`conversation.${conversationId}`).whisper(
-            "typing",
-            {
-                user_id: user.id,
-                isTyping,
-            }
-        );
-    };
-
     return (
         <SocketContext.Provider
             value={{
-                typingUsers,
                 subscribeToConversation,
                 unsubscribeFromConversation,
-                handleTyping,
             }}
         >
             {children}

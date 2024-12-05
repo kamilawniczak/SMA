@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 import { parseISO } from "date-fns/parseISO";
-import { useConversations } from "@/Context/ConversationContext";
+import { useChat } from "@/Context/ChatContext";
 
 const getLastSeen = (date: string | null) => {
     if (!date) return;
@@ -22,7 +22,7 @@ const getLastSeen = (date: string | null) => {
 };
 
 export default function ConversationList() {
-    const { conversations = [], currentConversationId } = useConversations();
+    const { conversations = [], currentConversationId } = useChat();
 
     const isActive = (conversationId: number) => {
         if (!currentConversationId) return false;

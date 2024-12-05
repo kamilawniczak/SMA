@@ -1,11 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Paperclip, AtSign, Hash, Smile, Send } from "lucide-react";
 import { Input } from "@/Components/ui/input";
 import TooltipWithButton from "../../../Components/TooltipWithButton";
-import { useMessages } from "@/Context/MessageContext";
 import axios from "axios";
-import { useConversations } from "@/Context/ConversationContext";
 import { toast } from "react-toastify";
+import { useChat } from "@/Context/ChatContext";
 
 interface MessageInputProps {
     inputValue: string;
@@ -15,14 +14,43 @@ interface MessageInputProps {
 
 export default function MessageInput() {
     const [inputValue, setInputValue] = useState("");
+    const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const { addMessages, currentConversationId, messages, handleTyping } =
+        useChat();
 
-    const { addMessages } = useMessages();
-    const { currentConversationId } = useConversations();
+    useEffect(() => {
+        return () => {
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+            }
+        };
+    }, []);
+
+    const handleTypingEvent = (isTyping: boolean) => {
+        if (currentConversationId) {
+            handleTyping(currentConversationId, isTyping);
+        }
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setInputValue(e.target.value);
+
+        handleTypingEvent(true);
+
+        if (typingTimeoutRef.current) {
+            clearTimeout(typingTimeoutRef.current);
+        }
+
+        typingTimeoutRef.current = setTimeout(() => {
+            handleTypingEvent(false);
+        }, 3000);
+    };
 
     const handleSend = async () => {
         if (!inputValue.trim()) return;
 
         try {
+            const currentMessages = [...messages];
             const response = await axios.post(
                 route("conversations.messages.store", {
                     conversation: currentConversationId,
@@ -35,6 +63,7 @@ export default function MessageInput() {
             const newMessage = response.data;
             addMessages([newMessage]);
             setInputValue("");
+            handleTypingEvent(false);
         } catch (error) {
             toast.error("Error sending message");
         }
@@ -56,7 +85,7 @@ export default function MessageInput() {
                         className="flex-1 bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                         placeholder="Type a message..."
                         value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
+                        onChange={handleInputChange}
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
                                 handleSend();

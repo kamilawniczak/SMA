@@ -4,6 +4,7 @@ import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
 import React from "react";
 import { Head } from "@inertiajs/react";
 import Providers from "./partials/Providers";
+import TypingIndicator from "./partials/TypingIndicator";
 
 interface AuthenticatedLayoutProps {
     children: React.ReactNode;
@@ -22,7 +23,10 @@ export default function AuthenticatedLayout({
                 <div className="flex flex-col flex-1 ">
                     <Navbar />
                     {children}
-                    <MessageInput />
+                    <div className="relative ">
+                        <TypingIndicator />
+                        <MessageInput />
+                    </div>
                 </div>
             </div>
         </Providers>
