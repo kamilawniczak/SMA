@@ -1,5 +1,3 @@
-// resources/js/Context/MessageContext.tsx
-
 import React, { createContext, useState, useContext, ReactNode } from "react";
 import axios from "axios";
 import { Message } from "@/types/model";

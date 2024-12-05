@@ -34,7 +34,7 @@ export default function ConversationList() {
             <div className="py-2">
                 {conversations.map((conversation) => (
                     <Link
-                        href={route("conversation.show", conversation.id)}
+                        href={route("conversations.show", conversation.id)}
                         key={conversation.id}
                     >
                         <button

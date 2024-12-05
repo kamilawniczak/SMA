@@ -20,10 +20,10 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::resource('/home', HomeController::class);
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/users', [UserController::class, 'index'])->name('users');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::resource('profile', ProfileController::class);
-    Route::resource('conversation', ConversationController::class);
+    Route::resource('conversations', ConversationController::class);
 });
 
 require __DIR__.'/auth.php';

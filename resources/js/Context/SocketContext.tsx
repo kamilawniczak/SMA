@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, ReactNode } from "react";
 import { Message, User } from "@/types/model";
-import { useAuth } from "./AuthContext";
+
 import { useMessages } from "./MessageContext";
 import { useConversations } from "./ConversationContext";
+import { usePage } from "@inertiajs/react";
 
 interface SocketContextProps {
     typingUsers: { [conversationId: number]: User[] };
@@ -19,10 +20,9 @@ export const SocketProvider: React.FC<{ children: ReactNode }> = ({
     const [typingUsers, setTypingUsers] = React.useState<{
         [conversationId: number]: User[];
     }>({});
-
-    const { user } = useAuth();
     const { addMessages, setMessages } = useMessages();
     const { updateConversationStatusByUser } = useConversations();
+    const { user } = usePage();
 
     useEffect(() => {
         if (!user) return;

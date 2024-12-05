@@ -2,7 +2,7 @@
 
 import React, { createContext, useState, useContext, ReactNode } from "react";
 import { Conversation } from "@/types/model";
-import { useAuth } from "./AuthContext";
+import { usePage } from "@inertiajs/react";
 
 interface ConversationContextProps {
     conversations: Conversation[];
@@ -24,7 +24,7 @@ export const ConversationProvider = ({ children }: { children: ReactNode }) => {
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [currentConversationId, setCurrentConversationId] =
         useState<number>();
-    const { user } = useAuth();
+    const { user } = usePage();
 
     const addConversations = (newConversations: Conversation[]) => {
         setConversations((prevConversations) => {

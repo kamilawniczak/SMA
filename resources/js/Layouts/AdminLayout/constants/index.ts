@@ -23,6 +23,11 @@ export const sidebarItems = [
         route: "/home",
     },
     {
+        title: "Conversations",
+        icon: Home,
+        route: "/conversations",
+    },
+    {
         title: "Users",
         icon: Users,
         route: "/users",

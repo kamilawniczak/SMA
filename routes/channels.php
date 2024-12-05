@@ -31,13 +31,3 @@ Broadcast::channel('conversation.{conversationId}', function (User $user, $conve
 Broadcast::channel('user.{userId}', function (User $user, $userId) {
     return (int) $user->id === (int) $userId;
 });
-
-Broadcast::channel('typing.{conversationId}', function (User $user, $conversationId) {
-    $conversation = Conversation::findOrFail($conversationId);
-
-    if ($conversation && $conversation->participants()->where('user_id', $user->id)->exists()) {
-        return ['id' => $user->id, 'name' => $user->name];
-    }
-
-    return false;
-});
