@@ -27,6 +27,9 @@ interface ChatContextProps {
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
     addMessages: (newMessages: Message[]) => void;
     addMessagesAtStart: (newMessages: Message[]) => void;
+    replaceMessage: (tempId: string | number, newMessage: Message) => void; // Added function
+    removeMessage: (messageId: string | number) => void; // Optional: Remove message
+
     isLoading: boolean;
     fetchOlderMessages: (options: FetchMessagesOptions) => Promise<void>;
     initialFetchMessages: (conversationId: number) => Promise<void>;
@@ -116,6 +119,18 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
+    const replaceMessage = (tempId: string | number, newMessage: Message) => {
+        setMessages((prevMessages) =>
+            prevMessages.map((msg) => (msg.id === tempId ? newMessage : msg))
+        );
+    };
+
+    const removeMessage = (messageId: string | number) => {
+        setMessages((prevMessages) =>
+            prevMessages.filter((msg) => msg.id !== messageId)
+        );
+    };
+
     const fetchOlderMessages = async (options: FetchMessagesOptions) => {
         const { startPage = currentPage, conversationId } = options;
 
@@ -178,7 +193,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             }
         );
     };
-    console.log("rendering");
     return (
         <ChatContext.Provider
             value={{
@@ -194,6 +208,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 messages,
                 setMessages,
                 addMessages,
+                removeMessage,
+                replaceMessage,
                 addMessagesAtStart,
                 isLoading,
                 fetchOlderMessages,

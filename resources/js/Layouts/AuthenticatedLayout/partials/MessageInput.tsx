@@ -5,6 +5,9 @@ import TooltipWithButton from "../../../Components/TooltipWithButton";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useChat } from "@/Context/ChatContext";
+import { usePage } from "@inertiajs/react";
+import { Message, MessageStatus } from "@/types/model";
+import { format } from "date-fns";
 
 interface MessageInputProps {
     inputValue: string;
@@ -15,8 +18,14 @@ interface MessageInputProps {
 export default function MessageInput() {
     const [inputValue, setInputValue] = useState("");
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const { addMessages, currentConversationId, messages, handleTyping } =
-        useChat();
+    const {
+        addMessages,
+        currentConversationId,
+        handleTyping,
+        replaceMessage,
+        removeMessage,
+    } = useChat();
+    const { user } = usePage().props.auth;
 
     useEffect(() => {
         return () => {
@@ -49,8 +58,24 @@ export default function MessageInput() {
     const handleSend = async () => {
         if (!inputValue.trim()) return;
 
+        const tempId = Math.random() * Math.random();
+        const formattedTimestamp = format(new Date(), "h:mm a");
+
+        const tempMessage: Message = {
+            id: tempId,
+            content: inputValue,
+            sender: user,
+            timestamp: formattedTimestamp,
+            status: MessageStatus.SENT,
+            isOwn: true,
+            files: [],
+        };
+
+        addMessages([tempMessage]);
+        setInputValue("");
+        handleTypingEvent(false);
+
         try {
-            const currentMessages = [...messages];
             const response = await axios.post(
                 route("conversations.messages.store", {
                     conversation: currentConversationId,
@@ -61,10 +86,10 @@ export default function MessageInput() {
             );
 
             const newMessage = response.data;
-            addMessages([newMessage]);
-            setInputValue("");
-            handleTypingEvent(false);
+
+            replaceMessage(tempId, newMessage);
         } catch (error) {
+            removeMessage(tempId);
             toast.error("Error sending message");
         }
     };

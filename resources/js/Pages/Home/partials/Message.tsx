@@ -7,9 +7,12 @@ import MessageContent from "./MessageContent";
 import MessageAvatar from "./MessageAvatar";
 import SenderInfo from "./SenderInfo";
 import { Message as MessageInterface } from "@/types/model";
+import { useChat } from "@/Context/ChatContext";
 
 export default function Message({ message }: MessageProps) {
-    const { content, sender, timestamp, status, isOwn, files } = message;
+    const { currentConversationId } = useChat();
+    const { content, sender, timestamp, status, isOwn, files, id } = message;
+
     return (
         <div className={cn("flex gap-3", isOwn && "justify-end")}>
             {!isOwn && <MessageAvatar senderInitial={sender.name[0]} />}
@@ -25,7 +28,9 @@ export default function Message({ message }: MessageProps) {
                     <MessageStatus timestamp={timestamp} status={status} />
                 )}
             </div>
-            {message.isOwn && <DropdownMenu options={options} />}
+            {message.isOwn && (
+                <DropdownMenu options={options(id, currentConversationId)} />
+            )}
         </div>
     );
 }
