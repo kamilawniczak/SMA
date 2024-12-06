@@ -8,6 +8,7 @@ import { useChat } from "@/Context/ChatContext";
 import { usePage } from "@inertiajs/react";
 import { Message, MessageStatus } from "@/types/model";
 import { format } from "date-fns";
+import { useMessage } from "@/Context/MessageContext";
 
 interface MessageInputProps {
     inputValue: string;
@@ -16,16 +17,9 @@ interface MessageInputProps {
 }
 
 export default function MessageInput() {
-    const [inputValue, setInputValue] = useState("");
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const {
-        addMessages,
-        currentConversationId,
-        handleTyping,
-        replaceMessage,
-        removeMessage,
-    } = useChat();
-    const { user } = usePage().props.auth;
+    const { currentConversationId, handleTyping } = useChat();
+    const { inputValue, setInputValue, sendMessage } = useMessage();
 
     useEffect(() => {
         return () => {
@@ -43,7 +37,6 @@ export default function MessageInput() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInputValue(e.target.value);
-
         handleTypingEvent(true);
 
         if (typingTimeoutRef.current) {
@@ -53,45 +46,6 @@ export default function MessageInput() {
         typingTimeoutRef.current = setTimeout(() => {
             handleTypingEvent(false);
         }, 3000);
-    };
-
-    const handleSend = async () => {
-        if (!inputValue.trim()) return;
-
-        const tempId = Math.random() * Math.random();
-        const formattedTimestamp = format(new Date(), "h:mm a");
-
-        const tempMessage: Message = {
-            id: tempId,
-            content: inputValue,
-            sender: user,
-            timestamp: formattedTimestamp,
-            status: MessageStatus.SENT,
-            isOwn: true,
-            files: [],
-        };
-
-        addMessages([tempMessage]);
-        setInputValue("");
-        handleTypingEvent(false);
-
-        try {
-            const response = await axios.post(
-                route("conversations.messages.store", {
-                    conversation: currentConversationId,
-                }),
-                {
-                    content: inputValue,
-                }
-            );
-
-            const newMessage = response.data;
-
-            replaceMessage(tempId, newMessage);
-        } catch (error) {
-            removeMessage(tempId);
-            toast.error("Error sending message");
-        }
     };
 
     return (
@@ -113,7 +67,7 @@ export default function MessageInput() {
                         onChange={handleInputChange}
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
-                                handleSend();
+                                sendMessage();
                             }
                         }}
                     />
@@ -145,7 +99,7 @@ export default function MessageInput() {
                         buttonProps={{
                             size: "icon",
                             disabled: !inputValue,
-                            onClick: handleSend,
+                            onClick: sendMessage,
                         }}
                     />
                 </div>

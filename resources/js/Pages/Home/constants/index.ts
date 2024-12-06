@@ -27,13 +27,7 @@ export const options: OptionsProps = (messageId, conversationId, callbacks) => {
         {
             label: "Edit",
             onSelect: () => {
-                if (onMessageEdit) {
-                    onMessageEdit();
-                } else {
-                    // router.visit(
-                    //     route("conversations.messages.edit", { message: messageId })
-                    // );
-                }
+                onMessageEdit?.();
             },
             icon: Edit3,
         },
@@ -48,9 +42,8 @@ export const options: OptionsProps = (messageId, conversationId, callbacks) => {
                         })
                     );
                     toast.success("Message deleted successfully.");
-                    if (onMessageDelete) {
-                        onMessageDelete();
-                    }
+
+                    onMessageDelete?.();
                 } catch (error) {
                     toast.error("Failed to delete the message.");
                     console.error(error);
@@ -61,13 +54,7 @@ export const options: OptionsProps = (messageId, conversationId, callbacks) => {
         {
             label: "Forward",
             onSelect: () => {
-                if (onMessageForward) {
-                    onMessageForward();
-                } else {
-                    // router.visit(
-                    //     route("conversations.messages.forward", { message: messageId })
-                    // );
-                }
+                onMessageForward?.();
             },
             icon: Send,
         },

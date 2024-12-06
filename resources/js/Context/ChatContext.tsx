@@ -27,8 +27,9 @@ interface ChatContextProps {
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
     addMessages: (newMessages: Message[]) => void;
     addMessagesAtStart: (newMessages: Message[]) => void;
-    replaceMessage: (tempId: string | number, newMessage: Message) => void; // Added function
-    removeMessage: (messageId: string | number) => void; // Optional: Remove message
+    replaceMessage: (tempId: string | number, newMessage: Message) => void;
+    removeMessage: (messageId: string | number) => void;
+    getMessageById: (messageId: string | number) => Message | undefined;
 
     isLoading: boolean;
     fetchOlderMessages: (options: FetchMessagesOptions) => Promise<void>;
@@ -131,6 +132,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         );
     };
 
+    const getMessageById = (messageId: string | number) => {
+        return messages.find((msg) => msg.id === messageId);
+    };
+
     const fetchOlderMessages = async (options: FetchMessagesOptions) => {
         const { startPage = currentPage, conversationId } = options;
 
@@ -211,6 +216,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 removeMessage,
                 replaceMessage,
                 addMessagesAtStart,
+                getMessageById,
                 isLoading,
                 fetchOlderMessages,
                 initialFetchMessages,

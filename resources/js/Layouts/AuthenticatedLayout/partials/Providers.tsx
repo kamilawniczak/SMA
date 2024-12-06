@@ -1,4 +1,5 @@
 import { ChatProvider } from "@/Context/ChatContext";
+import { MessageProvider } from "@/Context/MessageContext";
 
 import { SocketProvider } from "@/Context/SocketContext";
 import React from "react";
@@ -9,7 +10,9 @@ interface ProvidersProps {
 export default function Providers({ children }: ProvidersProps) {
     return (
         <ChatProvider>
-            <SocketProvider>{children}</SocketProvider>
+            <MessageProvider>
+                <SocketProvider>{children}</SocketProvider>
+            </MessageProvider>
         </ChatProvider>
     );
 }
