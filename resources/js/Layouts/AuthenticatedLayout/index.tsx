@@ -5,6 +5,7 @@ import React from "react";
 import { Head } from "@inertiajs/react";
 import Providers from "./partials/Providers";
 import TypingIndicator from "./partials/TypingIndicator";
+import Dropzone from "./partials/Dropzone";
 
 interface AuthenticatedLayoutProps {
     children: React.ReactNode;
@@ -18,7 +19,7 @@ export default function AuthenticatedLayout({
     return (
         <Providers>
             <Head title={title} />
-            <div className="flex max-h-screen min-h-screen bg-background ">
+            <Dropzone className="flex max-h-screen min-h-screen bg-background">
                 <Sidebar />
                 <div className="flex flex-col flex-1 ">
                     <Navbar />
@@ -28,7 +29,7 @@ export default function AuthenticatedLayout({
                         <MessageInput />
                     </div>
                 </div>
-            </div>
+            </Dropzone>
         </Providers>
     );
 }

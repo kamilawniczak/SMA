@@ -9,6 +9,10 @@ import { usePage } from "@inertiajs/react";
 interface MessageContextType {
     inputValue: string;
     setInputValue: (value: string) => void;
+    files: File[];
+    onDrop: (acceptedFiles: File[]) => void;
+    removeFile: (index: number) => void;
+    clearFiles: () => void;
     sendMessage: () => Promise<void>;
     editMessage: (messageId: number, content: string) => Promise<void>;
     forwardMessage: (
@@ -21,6 +25,7 @@ const MessageContext = createContext<MessageContextType | undefined>(undefined);
 
 export function MessageProvider({ children }: { children: React.ReactNode }) {
     const [inputValue, setInputValue] = useState("");
+    const [files, setFiles] = useState<File[]>([]);
     const {
         addMessages,
         currentConversationId,
@@ -29,10 +34,36 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     } = useChat();
     const { user } = usePage().props.auth;
 
+    const onDrop = (acceptedFiles: File[]) => {
+        if (files.length + acceptedFiles.length > 5) {
+            toast.error("You can only upload up to 5 files at a time.");
+            return;
+        }
+        setFiles((prev) => [...prev, ...acceptedFiles]);
+    };
+
+    const removeFile = (index: number) => {
+        setFiles((files) => files.filter((_, i) => i !== index));
+    };
+
+    const clearFiles = () => {
+        setFiles([]);
+    };
+
     const sendMessage = async () => {
-        if (!inputValue.trim()) return;
+        if (!inputValue.trim() && files.length === 0) return;
 
         const tempId = Math.random() * Math.random();
+        const formData = new FormData();
+
+        if (inputValue.trim()) {
+            formData.append("content", inputValue);
+        }
+
+        files.forEach((file) => {
+            formData.append("files[]", file);
+        });
+
         const tempMessage: Message = {
             id: tempId,
             content: inputValue,
@@ -45,13 +76,19 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
         addMessages([tempMessage]);
         setInputValue("");
+        clearFiles();
 
         try {
             const response = await axios.post(
                 route("conversations.messages.store", {
                     conversation: currentConversationId,
                 }),
-                { content: inputValue }
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                }
             );
             replaceMessage(tempId, response.data);
         } catch (error) {
@@ -98,6 +135,10 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             value={{
                 inputValue,
                 setInputValue,
+                files,
+                onDrop,
+                removeFile,
+                clearFiles,
                 sendMessage,
                 editMessage,
                 forwardMessage,

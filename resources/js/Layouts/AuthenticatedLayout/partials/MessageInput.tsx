@@ -9,6 +9,7 @@ import { usePage } from "@inertiajs/react";
 import { Message, MessageStatus } from "@/types/model";
 import { format } from "date-fns";
 import { useMessage } from "@/Context/MessageContext";
+import FilePreview from "./FilePreview";
 
 interface MessageInputProps {
     inputValue: string;
@@ -19,7 +20,7 @@ interface MessageInputProps {
 export default function MessageInput() {
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const { currentConversationId, handleTyping } = useChat();
-    const { inputValue, setInputValue, sendMessage } = useMessage();
+    const { inputValue, setInputValue, sendMessage, files } = useMessage();
 
     useEffect(() => {
         return () => {
@@ -50,6 +51,20 @@ export default function MessageInput() {
 
     return (
         <div className="border-t bg-background">
+            {files.length > 0 && (
+                <div className="p-2 border-b">
+                    <div className="flex flex-wrap gap-2">
+                        {files.map((file, index) => (
+                            <FilePreview
+                                key={index}
+                                file={file}
+                                index={index}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
+
             <div className="p-2">
                 <div className="flex items-center gap-2 p-2 rounded-lg bg-muted">
                     <TooltipWithButton
