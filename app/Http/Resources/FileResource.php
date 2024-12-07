@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Storage;
 
 class FileResource extends JsonResource
 {
@@ -30,7 +31,6 @@ class FileResource extends JsonResource
      */
     protected function getUrl(): string
     {
-        return asset('storage/'.$this->path);
-
+        return route('messages.files.show', ['file' => $this->id]);
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
@@ -25,5 +26,10 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('profile', ProfileController::class);
     Route::resource('conversations', ConversationController::class);
 });
+
+Route::get('messages/files/{file}', FileController::class)
+    ->middleware('auth')
+    ->name('messages.files.show');
+
 
 require __DIR__.'/auth.php';

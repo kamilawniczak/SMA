@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\FileType;
 use App\Enums\MessageStatus;
 use App\Events\MessageDeleted;
 use App\Events\MessageSent;
@@ -39,7 +40,9 @@ class MessageController extends Controller
         $this->authorize('view', $conversation);
 
         $validatedData = $request->validate([
-            'content' => 'required|string',
+            'content' => 'nullable|string',
+            'files' => 'nullable|array',
+            'files.*' => 'file|max:5120|mimes:jpeg,png,gif,pdf,doc,docx'
         ]);
 
         $message = $conversation->messages()->create([
@@ -48,6 +51,20 @@ class MessageController extends Controller
             'status' => MessageStatus::SENT,
             'conversation_id' => $conversation->id,
         ]);
+
+        if ($request->hasFile('files')) {
+            foreach ($request->file('files') as $file) {
+                $path = $file->store('messages');
+                
+                $message->files()->create([
+                    'name' => str()->uuid().'.'.$file->extension(),
+                    'path' => $path,
+                    'mime' => $file->getMimeType(),
+                    'size' => $file->getSize(),
+                    'type' => $this->determineFileType($file->getMimeType())
+                ]);
+            }
+        }
 
         broadcast(new MessageSent($message))->toOthers();
 
@@ -89,4 +106,24 @@ class MessageController extends Controller
 
         return response()->json(['message' => 'Message deleted'], 200);
     }
+
+
+
+
+
+    private function determineFileType(string $mimeType): FileType
+{
+    if (str_starts_with($mimeType, 'image/')) {
+        return FileType::IMAGE;
+    }
+    if (str_starts_with($mimeType, 'video/')) {
+        return FileType::VIDEO;
+    }
+    if (str_starts_with($mimeType, 'audio/')) {
+        return FileType::AUDIO;
+    }
+    return FileType::DOCUMENT;
 }
+}
+
+

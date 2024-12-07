@@ -10,6 +10,7 @@ interface MessageContextType {
     inputValue: string;
     setInputValue: (value: string) => void;
     files: File[];
+    uploadProgress: number;
     onDrop: (acceptedFiles: File[]) => void;
     removeFile: (index: number) => void;
     clearFiles: () => void;
@@ -26,6 +27,8 @@ const MessageContext = createContext<MessageContextType | undefined>(undefined);
 export function MessageProvider({ children }: { children: React.ReactNode }) {
     const [inputValue, setInputValue] = useState("");
     const [files, setFiles] = useState<File[]>([]);
+    const [uploadProgress, setUploadProgress] = useState(0);
+
     const [editingMessageId, setEditingMessageId] = useState<number | null>(
         null
     );
@@ -103,8 +106,12 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                 }),
                 formData,
                 {
-                    headers: {
-                        "Content-Type": "multipart/form-data",
+                    headers: { "Content-Type": "multipart/form-data" },
+                    onUploadProgress: (progressEvent) => {
+                        const percentCompleted = Math.round(
+                            (progressEvent.loaded * 100) / progressEvent.total!
+                        );
+                        setUploadProgress(percentCompleted);
                     },
                 }
             );
@@ -113,6 +120,8 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         } catch (error) {
             removeMessage(tempId);
             toast.error("Error sending message");
+        } finally {
+            setUploadProgress(0);
         }
     };
 
@@ -158,6 +167,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                 inputValue,
                 setInputValue,
                 files,
+                uploadProgress,
                 onDrop,
                 removeFile,
                 clearFiles,
