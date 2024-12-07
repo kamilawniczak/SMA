@@ -61,8 +61,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             .listen(".message.sent", (data: { message: Message }) => {
                 if (data.message.sender.id === user.id) return;
                 addMessages([data.message]);
-
-                console.log("Message received:", data.message);
             })
             .listen(".message.updated", (data: { message: Message }) => {
                 if (data.message.sender.id === user.id) return;

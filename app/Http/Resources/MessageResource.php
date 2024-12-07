@@ -19,6 +19,7 @@ class MessageResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'conversation_id' => $this->conversation_id,
             'content' => $this->content,
             'sender' => UserResource::make($this->sender)->resolve(),
             'timestamp' => $this->getFormattedTimestamp($this->created_at),

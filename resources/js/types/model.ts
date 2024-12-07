@@ -25,6 +25,7 @@ export type Group = {
 };
 export interface Message {
     id: number;
+    conversation_id: number;
     content: string;
     sender: UserResource;
     timestamp: string;

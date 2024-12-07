@@ -3,13 +3,13 @@ import { useChat } from "@/Context/ChatContext";
 export default function TypingIndicator() {
     const { typingUsers, currentConversationId } = useChat();
 
-    const currentTypingUsers = typingUsers[currentConversationId!] || [];
+    const currentTypingUsers = typingUsers[currentConversationId] || [];
 
     if (currentTypingUsers.length === 0) {
         return null;
     }
 
-    const maxUsersToShow = 3;
+    const maxUsersToShow = 2;
     const maxNameLength = 15;
 
     const displayedUsers = currentTypingUsers.slice(0, maxUsersToShow);

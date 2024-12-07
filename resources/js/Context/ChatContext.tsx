@@ -1,6 +1,12 @@
 // resources/js/Context/ChatContext.tsx
 
-import React, { createContext, useState, useContext, ReactNode } from "react";
+import React, {
+    createContext,
+    useState,
+    useContext,
+    ReactNode,
+    useEffect,
+} from "react";
 import axios from "axios";
 import { Conversation, Message, User, UserResource } from "@/types/model";
 import { PaginatedData } from "@/types";
@@ -8,7 +14,6 @@ import { usePage } from "@inertiajs/react";
 
 interface FetchMessagesOptions {
     startPage?: number;
-    conversationId: number;
 }
 interface TypingStatus {
     conversationId: number;
@@ -35,8 +40,8 @@ interface ChatContextProps {
     getMessageById: (messageId: string | number) => Message | undefined;
 
     isLoading: boolean;
-    fetchOlderMessages: (options: FetchMessagesOptions) => Promise<void>;
-    initialFetchMessages: (conversationId: number) => Promise<void>;
+    fetchOlderMessages: (options?: FetchMessagesOptions) => Promise<void>;
+    initialFetchMessages: () => Promise<void>;
     hasMorePages: boolean;
 
     // Typing Users
@@ -57,7 +62,13 @@ const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
     // Conversations state
     const [conversations, setConversations] = useState<Conversation[]>([]);
-    const [currentConversationId, setCurrentConversationId] = useState(-1);
+    const [currentConversationId, setCurrentConversationId] = useState<number>(
+        () => {
+            const { url } = usePage();
+            const conversationId = url.split("/").pop();
+            return +conversationId!;
+        }
+    );
 
     // Messages state
     const [messages, setMessages] = useState<Message[]>([]);
@@ -72,8 +83,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
     const { user } = usePage().props.auth;
 
-    // --- Conversations Functions ---
-
+    useEffect(() => {
+        initialFetchMessages();
+    }, [currentConversationId]);
     const addConversations = (newConversations: Conversation[]) => {
         setConversations((prevConversations) => {
             const uniqueNewConversations = newConversations.filter(
@@ -142,16 +154,17 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         return messages.find((msg) => msg.id === messageId);
     };
 
-    const fetchOlderMessages = async (options: FetchMessagesOptions) => {
-        const { startPage = currentPage, conversationId } = options;
-
-        if (isLoading || !hasMorePages) return;
+    const fetchOlderMessages = async (options?: FetchMessagesOptions) => {
+        const { startPage = currentPage } = options || {};
+        if (isLoading || !hasMorePages || !currentConversationId) {
+            return;
+        }
 
         setIsLoading(true);
         try {
             const response = await axios.get(
                 route("conversations.messages.index", {
-                    conversation: conversationId,
+                    conversation: currentConversationId,
                 }),
                 {
                     params: { page: startPage },
@@ -180,9 +193,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const initialFetchMessages = async (conversationId: number) => {
+    const initialFetchMessages = async () => {
         resetMessages();
-        await fetchOlderMessages({ conversationId, startPage: 1 });
+        await fetchOlderMessages({ startPage: 1 });
     };
 
     const resetMessages = () => {
@@ -192,10 +205,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         setTypingUsers({});
     };
 
-    // --- Typing Users Functions ---
-
     const handleTyping = (isTyping: boolean) => {
-        if (!user || !currentConversationId) return;
+        if (!currentConversationId) return;
 
         window.Echo.private(`conversation.${currentConversationId}`).whisper(
             "typing",
@@ -205,7 +216,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             }
         );
     };
-
     const updateTypingStatus = ({
         conversationId,
         userId,

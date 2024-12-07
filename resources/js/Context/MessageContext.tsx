@@ -83,6 +83,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
         const tempMessage: Message = {
             id: tempId,
+            conversation_id: currentConversationId,
             content: inputValue,
             sender: user,
             timestamp: format(new Date(), "h:mm a"),
