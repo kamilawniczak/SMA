@@ -14,11 +14,9 @@ export default function ChatArea() {
         currentConversationId,
     } = useChat();
 
-    const conversationId = currentConversationId;
-
     useEffect(() => {
-        initialFetchMessages(conversationId);
-    }, [conversationId]);
+        initialFetchMessages(currentConversationId);
+    }, [currentConversationId]);
 
     return (
         <div
@@ -27,7 +25,11 @@ export default function ChatArea() {
         >
             <InfiniteScroll
                 dataLength={messages.length}
-                next={async () => await fetchOlderMessages({ conversationId })}
+                next={async () =>
+                    await fetchOlderMessages({
+                        conversationId: currentConversationId,
+                    })
+                }
                 hasMore={hasMorePages}
                 loader={
                     <div className="flex justify-center my-4">

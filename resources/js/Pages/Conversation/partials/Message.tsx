@@ -7,11 +7,9 @@ import MessageContent from "./MessageContent";
 import MessageAvatar from "./MessageAvatar";
 import SenderInfo from "./SenderInfo";
 import { Message as MessageInterface } from "@/types/model";
-import { useChat } from "@/Context/ChatContext";
 import { useMessage } from "@/Context/MessageContext";
 
 export default function Message({ message }: MessageProps) {
-    const { currentConversationId } = useChat();
     const { startEditing, deleteMessage } = useMessage();
     const { content, sender, timestamp, status, isOwn, files, id } = message;
 

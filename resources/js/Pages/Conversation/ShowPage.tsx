@@ -1,5 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import ChatArea from "../Home/partials/ChatArea";
+import ChatArea from "./partials/ChatArea";
 import { Conversation } from "@/types/model";
 
 import { useEffect } from "react";
@@ -20,13 +20,12 @@ export default function ShowConservation({
 
     useEffect(() => {
         setCurrentConversationId(conversationId);
-        subscribeToConversation(conversationId);
         addConversations(conversations);
-
+        subscribeToConversation();
         return () => {
-            unsubscribeFromConversation(conversationId);
+            unsubscribeFromConversation();
         };
-    }, [conversations]);
+    }, [conversations, conversationId]);
 
     return <ChatArea />;
 }

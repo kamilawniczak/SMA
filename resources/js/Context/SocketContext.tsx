@@ -4,8 +4,8 @@ import { useChat } from "./ChatContext";
 import { usePage } from "@inertiajs/react";
 
 interface SocketContextProps {
-    subscribeToConversation: (conversationId: number) => void;
-    unsubscribeFromConversation: (conversationId: number) => void;
+    subscribeToConversation: () => void;
+    unsubscribeFromConversation: () => void;
 }
 
 const SocketContext = createContext<SocketContextProps | undefined>(undefined);
@@ -17,8 +17,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         setMessages,
         updateConversationStatusByUser,
         setTypingUsers,
+        currentConversationId,
+        updateTypingStatus,
     } = useChat();
 
+    const conversationId = currentConversationId || -1;
     useEffect(() => {
         if (!user) return;
 
@@ -48,7 +51,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         };
     }, [user]);
 
-    const subscribeToConversation = (conversationId: number) => {
+    const subscribeToConversation = () => {
         if (!user) return;
 
         const channelName = `conversation.${conversationId}`;
@@ -58,6 +61,8 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             .listen(".message.sent", (data: { message: Message }) => {
                 if (data.message.sender.id === user.id) return;
                 addMessages([data.message]);
+
+                console.log("Message received:", data.message);
             })
             .listen(".message.updated", (data: { message: Message }) => {
                 if (data.message.sender.id === user.id) return;
@@ -75,45 +80,16 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             .listenForWhisper(
                 "typing",
                 (data: { user_id: number; isTyping: boolean }) => {
-                    setTypingUsers((prev) => {
-                        const typingUsersInConversation =
-                            prev[conversationId] || [];
-                        const userExists = typingUsersInConversation.some(
-                            (u) => u.id === data.user_id
-                        );
-
-                        if (data.isTyping) {
-                            if (!userExists) {
-                                const typingUser = {
-                                    id: data.user_id,
-                                    name: `User ${data.user_id}`,
-                                };
-                                return {
-                                    ...prev,
-                                    [conversationId]: [
-                                        ...typingUsersInConversation,
-                                        typingUser,
-                                    ],
-                                };
-                            }
-                        } else {
-                            if (userExists) {
-                                return {
-                                    ...prev,
-                                    [conversationId]:
-                                        typingUsersInConversation.filter(
-                                            (u) => u.id !== data.user_id
-                                        ),
-                                };
-                            }
-                        }
-                        return prev;
+                    updateTypingStatus({
+                        conversationId,
+                        userId: data.user_id,
+                        isTyping: data.isTyping,
                     });
                 }
             );
     };
 
-    const unsubscribeFromConversation = (conversationId: number) => {
+    const unsubscribeFromConversation = () => {
         window.Echo.leave(`conversation.${conversationId}`);
         setTypingUsers((prev) => {
             const updatedTypingUsers = { ...prev };

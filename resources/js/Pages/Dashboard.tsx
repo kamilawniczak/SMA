@@ -1,5 +1,5 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import ChatArea from "./Home/partials/ChatArea";
+import ChatArea from "./Conversation/partials/ChatArea";
 
 export default function Dashboard() {
     return <ChatArea messages={[]} />;

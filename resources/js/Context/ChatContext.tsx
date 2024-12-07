@@ -2,13 +2,18 @@
 
 import React, { createContext, useState, useContext, ReactNode } from "react";
 import axios from "axios";
-import { Conversation, Message, User } from "@/types/model";
+import { Conversation, Message, User, UserResource } from "@/types/model";
 import { PaginatedData } from "@/types";
 import { usePage } from "@inertiajs/react";
 
 interface FetchMessagesOptions {
     startPage?: number;
     conversationId: number;
+}
+interface TypingStatus {
+    conversationId: number;
+    userId: number;
+    isTyping: boolean;
 }
 
 interface ChatContextProps {
@@ -17,10 +22,8 @@ interface ChatContextProps {
     setConversations: React.Dispatch<React.SetStateAction<Conversation[]>>;
     addConversations: (newConversations: Conversation[]) => void;
     updateConversationStatusByUser: (userId: number, isOnline: boolean) => void;
-    currentConversationId: number | null;
-    setCurrentConversationId: React.Dispatch<
-        React.SetStateAction<number | null>
-    >;
+    currentConversationId: number;
+    setCurrentConversationId: React.Dispatch<React.SetStateAction<number>>;
 
     // Messages
     messages: Message[];
@@ -37,11 +40,16 @@ interface ChatContextProps {
     hasMorePages: boolean;
 
     // Typing Users
-    typingUsers: { [conversationId: number]: User[] };
-    handleTyping: (isTyping: boolean) => void;
+    typingUsers: { [conversationId: number]: UserResource[] };
     setTypingUsers: React.Dispatch<
-        React.SetStateAction<{ [conversationId: number]: User[] }>
+        React.SetStateAction<{ [conversationId: number]: UserResource[] }>
     >;
+    handleTyping: (isTyping: boolean) => void;
+    updateTypingStatus: ({
+        conversationId,
+        userId,
+        isTyping,
+    }: TypingStatus) => void;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
@@ -49,9 +57,7 @@ const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
     // Conversations state
     const [conversations, setConversations] = useState<Conversation[]>([]);
-    const [currentConversationId, setCurrentConversationId] = useState<
-        number | null
-    >(null);
+    const [currentConversationId, setCurrentConversationId] = useState(-1);
 
     // Messages state
     const [messages, setMessages] = useState<Message[]>([]);
@@ -61,7 +67,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
     // Typing Users state
     const [typingUsers, setTypingUsers] = useState<{
-        [conversationId: number]: User[];
+        [conversationId: number]: UserResource[];
     }>({});
 
     const { user } = usePage().props.auth;
@@ -183,6 +189,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         setMessages([]);
         setCurrentPage(1);
         setHasMorePages(true);
+        setTypingUsers({});
     };
 
     // --- Typing Users Functions ---
@@ -197,6 +204,45 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 isTyping,
             }
         );
+    };
+
+    const updateTypingStatus = ({
+        conversationId,
+        userId,
+        isTyping,
+    }: TypingStatus) => {
+        setTypingUsers((prev) => {
+            const conversation = conversations.find(
+                (c) => c.id === conversationId
+            );
+            if (!conversation) return prev;
+
+            const typingUser = conversation.participants.find(
+                (p) => p.id === userId
+            );
+            if (!typingUser) return prev;
+
+            const currentTypingUsers = prev[conversationId] ?? [];
+            const userExists = currentTypingUsers.some((u) => u.id === userId);
+
+            if (isTyping && !userExists) {
+                return {
+                    ...prev,
+                    [conversationId]: [...currentTypingUsers, typingUser],
+                };
+            }
+
+            if (!isTyping && userExists) {
+                return {
+                    ...prev,
+                    [conversationId]: currentTypingUsers.filter(
+                        (u) => u.id !== userId
+                    ),
+                };
+            }
+
+            return prev;
+        });
     };
     return (
         <ChatContext.Provider
@@ -226,6 +272,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 typingUsers,
                 handleTyping,
                 setTypingUsers,
+                updateTypingStatus,
             }}
         >
             {children}
