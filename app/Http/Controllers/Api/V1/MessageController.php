@@ -11,8 +11,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\MessageResource;
 use App\Models\Conversation;
 use App\Models\Message;
+use DB;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Storage;
 
 class MessageController extends Controller
 {
@@ -42,33 +45,52 @@ class MessageController extends Controller
         $validatedData = $request->validate([
             'content' => 'nullable|string',
             'files' => 'nullable|array',
-            'files.*' => 'file|max:5120|mimes:jpeg,png,gif,pdf,doc,docx'
+            'files.*' => 'file|max:5120|mimes:jpeg,png,gif,pdf,doc,docx',
         ]);
 
-        $message = $conversation->messages()->create([
-            'sender_id' => auth()->id(),
-            'content' => $validatedData['content'],
-            'status' => MessageStatus::SENT,
-            'conversation_id' => $conversation->id,
-        ]);
+        $storedFiles = [];
+sleep(5);
+        try {
+            DB::beginTransaction();
 
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $path = $file->store('messages');
-                
-                $message->files()->create([
-                    'name' => str()->uuid().'.'.$file->extension(),
-                    'path' => $path,
-                    'mime' => $file->getMimeType(),
-                    'size' => $file->getSize(),
-                    'type' => $this->determineFileType($file->getMimeType())
-                ]);
+            $message = $conversation->messages()->create([
+                'sender_id' => auth()->id(),
+                'content' => $validatedData['content'],
+                'status' => MessageStatus::SENT,
+                'conversation_id' => $conversation->id,
+            ]);
+
+            if ($request->hasFile('files')) {
+                foreach ($request->file('files') as $file) {
+                    $path = $file->store('messages');
+
+                    $message->files()->create([
+                        'name' => str()->uuid().'.'.$file->extension(),
+                        'path' => $path,
+                        'mime' => $file->getMimeType(),
+                        'size' => $file->getSize(),
+                        'type' => $this->determineFileType($file->getMimeType()),
+                    ]);
+                }
             }
+
+            DB::commit();
+
+            broadcast(new MessageSent($message))->toOthers();
+
+            return response()->json(MessageResource::make($message)->resolve(), 201);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            foreach ($storedFiles as $path) {
+                if (Storage::disk('local')->exists($path)) {
+                    Storage::disk('local')->delete($path);
+                }
+            }
+
+            return response()->json(['message' => 'An error occurred while sending the message. Please try again.'], 500);
         }
-
-        broadcast(new MessageSent($message))->toOthers();
-
-        return response()->json(MessageResource::make($message)->resolve(), 201);
     }
 
     /**
@@ -98,32 +120,44 @@ class MessageController extends Controller
     {
         $this->authorize('delete', $message);
 
-        $messageId = $message->id;
-        $message->delete();
+        try {
+            DB::beginTransaction();
 
-        // Broadcast the deleted message
-        broadcast(new MessageDeleted($messageId, $conversation->id))->toOthers();
+            $filePaths = $message->files->pluck('path')->toArray();
 
-        return response()->json(['message' => 'Message deleted'], 200);
+            $message->delete();
+
+            foreach ($filePaths as $path) {
+                if (Storage::disk('local')->exists($path)) {
+                    Storage::disk('local')->delete($path);
+                }
+            }
+
+            DB::commit();
+
+            broadcast(new MessageDeleted($message->id, $conversation->id))->toOthers();
+
+            return response()->json(['message' => 'Message deleted'], 200);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            return response()->json(['message' => 'Failed to delete message'], 500);
+        }
     }
-
-
-
-
 
     private function determineFileType(string $mimeType): FileType
-{
-    if (str_starts_with($mimeType, 'image/')) {
-        return FileType::IMAGE;
-    }
-    if (str_starts_with($mimeType, 'video/')) {
-        return FileType::VIDEO;
-    }
-    if (str_starts_with($mimeType, 'audio/')) {
-        return FileType::AUDIO;
-    }
-    return FileType::DOCUMENT;
-}
-}
+    {
+        if (str_starts_with($mimeType, 'image/')) {
+            return FileType::IMAGE;
+        }
+        if (str_starts_with($mimeType, 'video/')) {
+            return FileType::VIDEO;
+        }
+        if (str_starts_with($mimeType, 'audio/')) {
+            return FileType::AUDIO;
+        }
 
-
+        return FileType::DOCUMENT;
+    }
+}

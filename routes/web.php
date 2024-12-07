@@ -31,5 +31,4 @@ Route::get('messages/files/{file}', FileController::class)
     ->middleware('auth')
     ->name('messages.files.show');
 
-
 require __DIR__.'/auth.php';

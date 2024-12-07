@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\File;
+use App\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Message;
-use App\Models\File;
+
 class FileController extends Controller
 {
     /**
@@ -17,13 +18,13 @@ class FileController extends Controller
         $conversation = $message->conversation;
         $path = $file->path;
 
-        if (!$message || !$message instanceof Message || !$conversation) {
+        if (! $message || ! $message instanceof Message || ! $conversation) {
             abort(404, 'File not found');
         }
 
         $this->authorize('view', $conversation);
 
-        if (!Storage::disk('local')->exists($path)) {
+        if (! Storage::disk('local')->exists($path)) {
             abort(404, 'File not found');
         }
 
