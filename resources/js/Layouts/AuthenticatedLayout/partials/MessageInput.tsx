@@ -1,27 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Paperclip, AtSign, Hash, Smile, Send } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import { Paperclip, AtSign, Hash, Smile, Send, X } from "lucide-react";
 import { Input } from "@/Components/ui/input";
 import TooltipWithButton from "../../../Components/TooltipWithButton";
-import axios from "axios";
-import { toast } from "react-toastify";
-import { useChat } from "@/Context/ChatContext";
-import { usePage } from "@inertiajs/react";
-import { Message, MessageStatus } from "@/types/model";
-import { format } from "date-fns";
 import { useMessage } from "@/Context/MessageContext";
+import { useChat } from "@/Context/ChatContext";
 import FilePreview from "./FilePreview";
-
-interface MessageInputProps {
-    inputValue: string;
-    setInputValue: React.Dispatch<React.SetStateAction<string>>;
-    handleSend: () => void;
-}
+import { cn } from "@/lib/utils";
 
 export default function MessageInput() {
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const { currentConversationId, handleTyping } = useChat();
-    const { inputValue, setInputValue, sendMessage, files } = useMessage();
+    const { handleTyping } = useChat();
+    const {
+        inputValue,
+        setInputValue,
+        sendMessage,
+        files,
+        editingMessageId,
+        editMessage,
+        cancelEditing,
+    } = useMessage();
 
+    const isEditing = editingMessageId;
     useEffect(() => {
         return () => {
             if (typingTimeoutRef.current) {
@@ -30,27 +29,57 @@ export default function MessageInput() {
         };
     }, []);
 
-    const handleTypingEvent = (isTyping: boolean) => {
-        if (currentConversationId) {
-            handleTyping(currentConversationId, isTyping);
-        }
-    };
+    useEffect(() => {
+        const handleEsc = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && isEditing) {
+                cancelEditing();
+            }
+        };
+        window.addEventListener("keydown", handleEsc);
+        return () => window.removeEventListener("keydown", handleEsc);
+    }, [isEditing, cancelEditing]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInputValue(e.target.value);
-        handleTypingEvent(true);
+
+        if (isEditing) return;
+        handleTyping(true);
 
         if (typingTimeoutRef.current) {
             clearTimeout(typingTimeoutRef.current);
         }
 
         typingTimeoutRef.current = setTimeout(() => {
-            handleTypingEvent(false);
+            handleTyping(false);
         }, 3000);
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (isEditing) {
+            editMessage();
+        } else {
+            sendMessage();
+            handleTyping(false);
+        }
     };
 
     return (
         <div className="border-t bg-background">
+            {isEditing && (
+                <div className="flex items-center justify-between px-4 py-2 bg-muted/50">
+                    <span className="text-sm text-muted-foreground">
+                        Editing message... (press ESC to cancel)
+                    </span>
+                    <button
+                        onClick={cancelEditing}
+                        className="text-destructive hover:text-destructive/90"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
+
             {files.length > 0 && (
                 <div className="p-2 border-b">
                     <div className="flex flex-wrap gap-2">
@@ -77,12 +106,15 @@ export default function MessageInput() {
 
                     <Input
                         className="flex-1 bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-                        placeholder="Type a message..."
+                        placeholder={
+                            isEditing ? "Edit message..." : "Type a message..."
+                        }
                         value={inputValue}
                         onChange={handleInputChange}
                         onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                                sendMessage();
+                            if (e.key === "Enter" && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSubmit(e);
                             }
                         }}
                     />
@@ -93,7 +125,6 @@ export default function MessageInput() {
                             variant: "ghost",
                         }}
                     />
-
                     <TooltipWithButton
                         icon={<Hash className="size-5" />}
                         tooltipContent="Add hashtag"
@@ -110,11 +141,16 @@ export default function MessageInput() {
                     />
                     <TooltipWithButton
                         icon={<Send className="size-5" />}
-                        tooltipContent="Send message"
+                        tooltipContent={
+                            isEditing ? "Save changes" : "Send message"
+                        }
                         buttonProps={{
                             size: "icon",
-                            disabled: !inputValue,
-                            onClick: sendMessage,
+                            disabled: !inputValue.trim(),
+                            onClick: handleSubmit,
+                            className: cn(
+                                isEditing && "bg-orange-500 hover:bg-orange-600"
+                            ),
                         }}
                     />
                 </div>

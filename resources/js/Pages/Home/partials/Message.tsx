@@ -8,10 +8,17 @@ import MessageAvatar from "./MessageAvatar";
 import SenderInfo from "./SenderInfo";
 import { Message as MessageInterface } from "@/types/model";
 import { useChat } from "@/Context/ChatContext";
+import { useMessage } from "@/Context/MessageContext";
 
 export default function Message({ message }: MessageProps) {
     const { currentConversationId } = useChat();
+    const { startEditing, deleteMessage } = useMessage();
     const { content, sender, timestamp, status, isOwn, files, id } = message;
+
+    const dopdownOptions = options({
+        onMessageEdit: () => startEditing(id),
+        onMessageDelete: () => deleteMessage(id),
+    });
 
     return (
         <div className={cn("flex gap-3", isOwn && "justify-end")}>
@@ -28,9 +35,7 @@ export default function Message({ message }: MessageProps) {
                     <MessageStatus timestamp={timestamp} status={status} />
                 )}
             </div>
-            {message.isOwn && (
-                <DropdownMenu options={options(id, currentConversationId)} />
-            )}
+            {message.isOwn && <DropdownMenu options={dopdownOptions} />}
         </div>
     );
 }

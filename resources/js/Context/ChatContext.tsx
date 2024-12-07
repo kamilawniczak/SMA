@@ -38,7 +38,7 @@ interface ChatContextProps {
 
     // Typing Users
     typingUsers: { [conversationId: number]: User[] };
-    handleTyping: (conversationId: number, isTyping: boolean) => void;
+    handleTyping: (isTyping: boolean) => void;
     setTypingUsers: React.Dispatch<
         React.SetStateAction<{ [conversationId: number]: User[] }>
     >;
@@ -187,10 +187,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
     // --- Typing Users Functions ---
 
-    const handleTyping = (conversationId: number, isTyping: boolean) => {
-        if (!user) return;
+    const handleTyping = (isTyping: boolean) => {
+        if (!user || !currentConversationId) return;
 
-        window.Echo.private(`conversation.${conversationId}`).whisper(
+        window.Echo.private(`conversation.${currentConversationId}`).whisper(
             "typing",
             {
                 user_id: user.id,

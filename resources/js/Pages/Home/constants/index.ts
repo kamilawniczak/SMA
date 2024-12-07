@@ -1,7 +1,4 @@
-import { router } from "@inertiajs/react";
-import { Edit3, Send, Trash2 } from "lucide-react";
-import axios from "axios";
-import { toast } from "react-toastify";
+import { Edit3, Trash2 } from "lucide-react";
 
 interface Option {
     label: string;
@@ -9,19 +6,13 @@ interface Option {
     icon: React.ComponentType;
 }
 
-type OptionsProps = (
-    messageId: number,
-    conversationId: number | null,
-    callbacks?: {
-        onMessageEdit?: () => void;
-        onMessageDelete?: () => void;
-        onMessageForward?: () => void;
-    }
-) => Option[];
+type OptionsProps = (callbacks?: {
+    onMessageEdit?: () => void;
+    onMessageDelete?: () => void;
+}) => Option[];
 
-export const options: OptionsProps = (messageId, conversationId, callbacks) => {
-    const { onMessageEdit, onMessageDelete, onMessageForward } =
-        callbacks || {};
+export const options: OptionsProps = (callbacks) => {
+    const { onMessageEdit, onMessageDelete } = callbacks || {};
 
     return [
         {
@@ -33,30 +24,10 @@ export const options: OptionsProps = (messageId, conversationId, callbacks) => {
         },
         {
             label: "Delete",
-            onSelect: async () => {
-                try {
-                    await axios.delete(
-                        route("conversations.messages.destroy", {
-                            conversation: conversationId,
-                            message: messageId,
-                        })
-                    );
-                    toast.success("Message deleted successfully.");
-
-                    onMessageDelete?.();
-                } catch (error) {
-                    toast.error("Failed to delete the message.");
-                    console.error(error);
-                }
+            onSelect: () => {
+                onMessageDelete?.();
             },
             icon: Trash2,
-        },
-        {
-            label: "Forward",
-            onSelect: () => {
-                onMessageForward?.();
-            },
-            icon: Send,
         },
     ];
 };

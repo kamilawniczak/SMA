@@ -14,11 +14,11 @@ interface MessageContextType {
     removeFile: (index: number) => void;
     clearFiles: () => void;
     sendMessage: () => Promise<void>;
-    editMessage: (messageId: number, content: string) => Promise<void>;
-    forwardMessage: (
-        messageId: number,
-        targetConversationId: number
-    ) => Promise<void>;
+    editMessage: () => Promise<void>;
+    deleteMessage: (messageId: number) => Promise<void>;
+    editingMessageId: number | null;
+    startEditing: (messageId: number) => void;
+    cancelEditing: () => void;
 }
 
 const MessageContext = createContext<MessageContextType | undefined>(undefined);
@@ -26,8 +26,13 @@ const MessageContext = createContext<MessageContextType | undefined>(undefined);
 export function MessageProvider({ children }: { children: React.ReactNode }) {
     const [inputValue, setInputValue] = useState("");
     const [files, setFiles] = useState<File[]>([]);
+    const [editingMessageId, setEditingMessageId] = useState<number | null>(
+        null
+    );
+
     const {
         addMessages,
+        getMessageById,
         currentConversationId,
         replaceMessage,
         removeMessage,
@@ -50,6 +55,18 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         setFiles([]);
     };
 
+    const startEditing = (messageId: number) => {
+        const { content = "" } = getMessageById(messageId) || {};
+        setEditingMessageId(messageId);
+        setInputValue(content);
+        setFiles([]);
+    };
+
+    const cancelEditing = () => {
+        setEditingMessageId(null);
+        setInputValue("");
+        setFiles([]);
+    };
     const sendMessage = async () => {
         if (!inputValue.trim() && files.length === 0) return;
 
@@ -90,6 +107,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                     },
                 }
             );
+
             replaceMessage(tempId, response.data);
         } catch (error) {
             removeMessage(tempId);
@@ -97,37 +115,40 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
-    const editMessage = async (messageId: number, content: string) => {
+    const editMessage = async () => {
+        if (!editingMessageId) return;
+        if (!inputValue.trim() && files.length === 0) return;
+
         try {
             const response = await axios.put(
                 route("conversations.messages.update", {
                     conversation: currentConversationId,
-                    message: messageId,
+                    message: editingMessageId,
                 }),
-                { content }
+                { content: inputValue }
             );
-            replaceMessage(messageId, response.data);
+
+            replaceMessage(editingMessageId, response.data);
+            cancelEditing();
             toast.success("Message edited successfully");
         } catch (error) {
             toast.error("Failed to edit message");
         }
     };
 
-    const forwardMessage = async (
-        messageId: number,
-        targetConversationId: number
-    ) => {
-        // try {
-        //     const response = await axios.post(
-        //         route("conversations.messages.forward", {
-        //             message: messageId,
-        //             targetConversation: targetConversationId,
-        //         })
-        //     );
-        //     toast.success("Message forwarded successfully");
-        // } catch (error) {
-        //     toast.error("Failed to forward message");
-        // }
+    const deleteMessage = async (messageId: number) => {
+        try {
+            await axios.delete(
+                route("conversations.messages.destroy", {
+                    conversation: currentConversationId,
+                    message: messageId,
+                })
+            );
+            removeMessage(messageId);
+            toast.success("Message deleted successfully");
+        } catch (error) {
+            toast.error("Failed to delete message");
+        }
     };
 
     return (
@@ -141,7 +162,10 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                 clearFiles,
                 sendMessage,
                 editMessage,
-                forwardMessage,
+                deleteMessage,
+                editingMessageId,
+                startEditing,
+                cancelEditing,
             }}
         >
             {children}
