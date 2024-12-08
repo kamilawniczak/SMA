@@ -18,6 +18,7 @@ export default function MessageInput() {
         editingMessageId,
         editMessage,
         cancelEditing,
+        canSubmit,
     } = useMessage();
 
     const isEditing = editingMessageId;
@@ -146,7 +147,7 @@ export default function MessageInput() {
                         }
                         buttonProps={{
                             size: "icon",
-                            disabled: !inputValue.trim(),
+                            disabled: !canSubmit,
                             onClick: handleSubmit,
                             className: cn(
                                 isEditing && "bg-orange-500 hover:bg-orange-600"

@@ -19,7 +19,9 @@ interface MessageContextType {
     deleteMessage: (messageId: number) => Promise<void>;
     editingMessageId: number | null;
     startEditing: (messageId: number) => void;
+    isLoadingFiles: boolean;
     cancelEditing: () => void;
+    canSubmit: boolean;
 }
 
 const MessageContext = createContext<MessageContextType | undefined>(undefined);
@@ -32,6 +34,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     const [editingMessageId, setEditingMessageId] = useState<number | null>(
         null
     );
+    const [isLoadingFiles, setIsLoadingFiles] = useState(false);
 
     const {
         addMessages,
@@ -41,6 +44,8 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         removeMessage,
     } = useChat();
     const { user } = usePage().props.auth;
+
+    const canSubmit = inputValue?.trim()?.length > 0 || files.length > 0;
 
     const onDrop = (acceptedFiles: File[]) => {
         if (files.length + acceptedFiles.length > 5) {
@@ -59,10 +64,36 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     };
 
     const startEditing = (messageId: number) => {
-        const { content = "" } = getMessageById(messageId) || {};
+        const message = getMessageById(messageId);
+        if (!message) return;
+
         setEditingMessageId(messageId);
-        setInputValue(content);
-        setFiles([]);
+        setInputValue(message.content || "");
+
+        if (message.files?.length) {
+            setIsLoadingFiles(true);
+            Promise.all(
+                message.files.map(async (fileResource) => {
+                    const response = await fetch(fileResource.url);
+                    const blob = await response.blob();
+                    return new File([blob], fileResource.name, {
+                        type: fileResource.mime,
+                    });
+                })
+            )
+                .then((files) => {
+                    const validFiles = files.filter(
+                        (file): file is File => !!file
+                    );
+                    setFiles(validFiles);
+                })
+                .catch((error) => {
+                    toast.error("Failed to load attached files");
+                })
+                .finally(() => {
+                    setIsLoadingFiles(false);
+                });
+        }
     };
 
     const cancelEditing = () => {
@@ -71,7 +102,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         setFiles([]);
     };
     const sendMessage = async () => {
-        if (!inputValue.trim() && files.length === 0) return;
+        if (!canSubmit) return;
 
         const tempId = Math.random() * Math.random();
         const formData = new FormData();
@@ -132,23 +163,48 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     };
 
     const editMessage = async () => {
-        if (!editingMessageId) return;
-        if (!inputValue.trim() && files.length === 0) return;
+        if (!editingMessageId || !canSubmit) return;
+
+        const formData = new FormData();
+        formData.append("_method", "PUT");
+        formData.append("content", inputValue);
+        files.forEach((file) => {
+            formData.append("files[]", file);
+        });
 
         try {
-            const response = await axios.put(
+            setProgress(0);
+            const response = await axios.post(
                 route("conversations.messages.update", {
                     conversation: currentConversationId,
                     message: editingMessageId,
                 }),
-                { content: inputValue }
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                    onUploadProgress: (progressEvent) => {
+                        const percentCompleted = Math.round(
+                            (progressEvent.loaded * 100) / progressEvent.total!
+                        );
+                        setProgress(Math.min(50, percentCompleted / 2));
+                    },
+                    onDownloadProgress: (progressEvent) => {
+                        const percentCompleted = Math.round(
+                            (progressEvent.loaded * 100) / progressEvent.total!
+                        );
+                        setProgress(50 + Math.min(50, percentCompleted / 2));
+                    },
+                }
             );
-
-            replaceMessage(editingMessageId, response.data);
+            replaceMessage(+editingMessageId, response.data);
             cancelEditing();
             toast.success("Message edited successfully");
         } catch (error) {
             toast.error("Failed to edit message");
+        } finally {
+            setProgress(0);
         }
     };
 
@@ -179,10 +235,12 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                 clearFiles,
                 sendMessage,
                 editMessage,
+                isLoadingFiles,
                 deleteMessage,
                 editingMessageId,
                 startEditing,
                 cancelEditing,
+                canSubmit,
             }}
         >
             {children}

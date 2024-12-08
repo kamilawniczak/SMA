@@ -35,7 +35,7 @@ interface ChatContextProps {
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
     addMessages: (newMessages: Message[]) => void;
     addMessagesAtStart: (newMessages: Message[]) => void;
-    replaceMessage: (tempId: string | number, newMessage: Message) => void;
+    replaceMessage: (id: number, newMessage: Message) => void;
     removeMessage: (messageId: string | number) => void;
     getMessageById: (messageId: string | number) => Message | undefined;
 
@@ -142,9 +142,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
-    const replaceMessage = (tempId: string | number, newMessage: Message) => {
+    const replaceMessage = (id: number, newMessage: Message) => {
         setMessages((prevMessages) =>
-            prevMessages.map((msg) => (msg.id === tempId ? newMessage : msg))
+            prevMessages.map((msg) => (msg.id === id ? newMessage : msg))
         );
     };
 

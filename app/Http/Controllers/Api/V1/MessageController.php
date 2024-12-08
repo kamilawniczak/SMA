@@ -8,6 +8,8 @@ use App\Events\MessageDeleted;
 use App\Events\MessageSent;
 use App\Events\MessageUpdated;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CreateMessageRequest;
+use App\Http\Requests\UpdateMessageRequest;
 use App\Http\Resources\MessageResource;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -38,15 +40,11 @@ class MessageController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, Conversation $conversation): JsonResponse
+    public function store(CreateMessageRequest $request, Conversation $conversation): JsonResponse
     {
         $this->authorize('view', $conversation);
 
-        $validatedData = $request->validate([
-            'content' => 'nullable|string',
-            'files' => 'nullable|array',
-            'files.*' => 'file|max:5120|mimes:jpeg,png,gif,pdf,doc,docx',
-        ]);
+        $validatedData = $request->validated();
 
         $storedFiles = [];
         try {
@@ -54,7 +52,7 @@ class MessageController extends Controller
 
             $message = $conversation->messages()->create([
                 'sender_id' => auth()->id(),
-                'content' => $validatedData['content'],
+                'content' => $validatedData['content'] ?? '',
                 'status' => MessageStatus::SENT,
                 'conversation_id' => $conversation->id,
             ]);
@@ -62,9 +60,9 @@ class MessageController extends Controller
             if ($request->hasFile('files')) {
                 foreach ($request->file('files') as $file) {
                     $path = $file->store('messages');
-
-                    $message->files()->create([
-                        'name' => str()->uuid().'.'.$file->extension(),
+                    
+                    $message->attachFile([
+                        'name' => $file->getClientOriginalName(),
                         'path' => $path,
                         'mime' => $file->getMimeType(),
                         'size' => $file->getSize(),
@@ -95,21 +93,53 @@ class MessageController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Conversation $conversation, Message $message): JsonResponse
+    public function update(UpdateMessageRequest $request, Conversation $conversation, Message $message): JsonResponse
     {
         $this->authorize('update', $message);
 
-        $validatedData = $request->validate([
-            'content' => 'required|string',
-        ]);
+        $validatedData = $request->validated();
 
-        $message->update([
-            'content' => $validatedData['content'],
-        ]);
+        try {
+            DB::beginTransaction();
 
-        broadcast(new MessageUpdated($message))->toOthers();
+            $message->update([
+                'content' => $validatedData['content'],
+            ]);
 
-        return response()->json(MessageResource::make($message)->resolve(), 200);
+            if ($message->hasFiles()) {
+                foreach ($message->files as $file) {
+                    Storage::delete($file->path);
+                    $file->delete();
+                }
+            }
+
+            if ($request->hasFile('files')) {
+                foreach ($request->file('files') as $file) {
+                    $path = $file->store('messages');
+                    
+                    $message->attachFile([
+                        'name' => $file->getClientOriginalName(),
+                        'path' => $path,
+                        'mime' => $file->getMimeType(),
+                        'size' => $file->getSize(),
+                        'type' => $this->determineFileType($file->getMimeType()),
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            $message = $message->fresh();
+
+            broadcast(new MessageUpdated($message))->toOthers();
+
+            return response()->json(MessageResource::make($message)->resolve(), 200);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            return response()->json(['message' => 'Failed to update message'], 500);
+        }
     }
 
     /**

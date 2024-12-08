@@ -1,5 +1,6 @@
 import { useMessage } from "@/Context/MessageContext";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function FilePreview({
     file,
@@ -8,21 +9,39 @@ export default function FilePreview({
     file: File;
     index: number;
 }) {
-    const { removeFile } = useMessage();
+    const { removeFile, isLoadingFiles } = useMessage();
 
     return (
         <div className="relative flex items-center gap-2 p-2 border rounded-md group">
             {file.type.startsWith("image/") ? (
-                <img
-                    src={URL.createObjectURL(file)}
-                    alt={file.name}
-                    className="object-cover w-12 h-12 rounded"
-                />
+                <div className="relative w-12 h-12">
+                    <img
+                        src={URL.createObjectURL(file)}
+                        alt={file.name}
+                        className={cn(
+                            "object-cover w-12 h-12 rounded",
+                            isLoadingFiles && "opacity-50"
+                        )}
+                    />
+                    {isLoadingFiles && (
+                        <Loader2 className="absolute inset-0 w-6 h-6 m-auto animate-spin" />
+                    )}
+                </div>
             ) : (
-                <div className="flex items-center justify-center w-12 h-12 bg-gray-100 rounded">
-                    <span className="text-xs">
-                        {file.name.split(".").pop()}
-                    </span>
+                <div className="relative w-12 h-12">
+                    <div
+                        className={cn(
+                            "flex items-center justify-center w-full h-full bg-gray-100 rounded",
+                            isLoadingFiles && "opacity-50"
+                        )}
+                    >
+                        <span className="text-xs">
+                            {file.name.split(".").pop()}
+                        </span>
+                    </div>
+                    {isLoadingFiles && (
+                        <Loader2 className="absolute inset-0 w-6 h-6 m-auto animate-spin" />
+                    )}
                 </div>
             )}
 
@@ -35,7 +54,11 @@ export default function FilePreview({
 
             <button
                 onClick={() => removeFile(index)}
-                className="p-1 rounded-full hover:bg-gray-700"
+                disabled={isLoadingFiles}
+                className={cn(
+                    "p-1 rounded-full hover:bg-gray-700",
+                    isLoadingFiles && "opacity-50 cursor-not-allowed"
+                )}
             >
                 <X className="w-4 h-4" />
             </button>
