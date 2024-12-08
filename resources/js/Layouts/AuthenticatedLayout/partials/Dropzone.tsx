@@ -1,8 +1,10 @@
-import { useMessageDropzone } from "@/Layouts/AuthenticatedLayout/Hooks/useMessageDropzone";
+import { useMessage } from "@/Context/MessageContext";
 import { cn } from "@/lib/utils";
 import { Upload } from "lucide-react";
 
 import React, { useEffect, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { toast } from "react-toastify";
 
 interface DropzoneProps {
     children: React.ReactNode;
@@ -11,26 +13,34 @@ interface DropzoneProps {
 
 export default function Dropzone({ children, className }: DropzoneProps) {
     const [isDragging, setIsDragging] = useState(false);
-    const { getRootProps, getInputProps, isDragActive } = useMessageDropzone();
 
-    useEffect(() => {
-        if (isDragActive !== isDragging) {
-            setIsDragging(isDragActive);
-        }
-    }, [isDragActive]);
-    const rootProps = {
-        ...getRootProps(),
+    const { onDrop } = useMessage();
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop,
+        noClick: true,
+        maxSize: 5242880, // 5MB
+
+        onDropRejected: (rejectedFiles) => {
+            toast.error("File size exceeds the limit of 5MB");
+        },
         onDragOver: () => {
             setIsDragging(true);
         },
         onDragLeave: () => {
             setIsDragging(false);
         },
-    };
+    });
+
+    useEffect(() => {
+        if (isDragActive !== isDragging) {
+            setIsDragging(isDragActive);
+        }
+    }, [isDragActive]);
 
     return (
         <div
-            {...rootProps}
+            {...getRootProps()}
             className={cn(className, isDragging && "bg-opacity-50 relative")}
         >
             <input {...getInputProps()} />

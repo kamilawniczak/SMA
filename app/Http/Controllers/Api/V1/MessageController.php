@@ -49,7 +49,6 @@ class MessageController extends Controller
         ]);
 
         $storedFiles = [];
-sleep(5);
         try {
             DB::beginTransaction();
 

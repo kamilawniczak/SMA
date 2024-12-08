@@ -60,11 +60,17 @@ interface ChatContextProps {
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
+    const {
+        url,
+        props: {
+            auth: { user },
+        },
+    } = usePage();
+
     // Conversations state
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [currentConversationId, setCurrentConversationId] = useState<number>(
         () => {
-            const { url } = usePage();
             const conversationId = url.split("/").pop();
             return +conversationId!;
         }
@@ -80,8 +86,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const [typingUsers, setTypingUsers] = useState<{
         [conversationId: number]: UserResource[];
     }>({});
-
-    const { user } = usePage().props.auth;
 
     useEffect(() => {
         initialFetchMessages();
