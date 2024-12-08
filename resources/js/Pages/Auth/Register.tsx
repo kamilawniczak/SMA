@@ -1,121 +1,165 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
+import * as React from "react";
+import { Eye, EyeOff, Mail, Phone, User, MapPin } from "lucide-react";
 
-export default function Register() {
-    const { data, setData, post, processing, errors, reset } = useForm({
-        name: '',
-        email: '',
-        password: '',
-        password_confirmation: '',
+import * as z from "zod";
+
+import { Button } from "@/Components/ui/button";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Form } from "@/Components/ui/form";
+
+import { Link, router } from "@inertiajs/react";
+import AuthLayout from "@/Layouts/AuthLayout";
+import { FormInputField } from "@/Components/FormInputField";
+import { FormSelectField } from "@/Components/FormSelectFieldProps";
+import { FormPasswordField } from "@/Components/FormPasswordField";
+
+const registerSchema = z
+    .object({
+        name: z.string().min(2, "Name must be at least 2 characters"),
+        surname: z.string().min(2, "Surname must be at least 2 characters"),
+        email: z.string().email("Invalid email address"),
+        phone: z.string().optional(),
+        address: z.string().optional(),
+        sex: z.enum(["male", "female", "other"]),
+        password: z.string().min(8, "Password must be at least 8 characters"),
+        confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+        message: "Passwords don't match",
+        path: ["confirmPassword"],
     });
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
+export default function Register() {
+    const [isLoading, setIsLoading] = React.useState(false);
 
-        post(route('register'), {
-            onFinish: () => reset('password', 'password_confirmation'),
-        });
-    };
+    const form = useForm<z.infer<typeof registerSchema>>({
+        resolver: zodResolver(registerSchema),
+        defaultValues: {
+            name: "",
+            surname: "",
+            email: "",
+            phone: "",
+            address: "",
+            sex: "male",
+            password: "",
+            confirmPassword: "",
+        },
+    });
+
+    async function onSubmit(values: z.infer<typeof registerSchema>) {
+        setIsLoading(true);
+        console.log(values);
+        router.post("/register", values);
+        setIsLoading(false);
+    }
 
     return (
-        <GuestLayout>
-            <Head title="Register" />
+        <div className="w-full p-8 space-y-6 bg-black border shadow-2xl rounded-2xl border-zinc-800">
+            <div className="space-y-2 text-center">
+                <h1 className="font-sans text-3xl font-bold text-transparent whitespace-nowrap bg-gradient-to-r from-blue-500 via-cyan-500 to-green-500 bg-clip-text">
+                    SMAHUB
+                </h1>
+                <p className="text-zinc-400">
+                    Create your account to get started
+                </p>
+            </div>
+            <Form {...form}>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                >
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormInputField
+                            control={form.control}
+                            name="name"
+                            label="Name"
+                            placeholder="Enter your name"
+                            Icon={User}
+                        />
+                        <FormInputField
+                            control={form.control}
+                            name="surname"
+                            label="Surname"
+                            placeholder="Enter your surname"
+                            Icon={User}
+                        />
+                    </div>
 
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="name" value="Name" />
-
-                    <TextInput
-                        id="name"
-                        name="name"
-                        value={data.name}
-                        className="mt-1 block w-full"
-                        autoComplete="name"
-                        isFocused={true}
-                        onChange={(e) => setData('name', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.name} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
+                    <FormInputField
+                        control={form.control}
                         name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        onChange={(e) => setData('email', e.target.value)}
-                        required
+                        label="Email"
+                        placeholder="Enter your email"
+                        Icon={Mail}
                     />
 
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormInputField
+                            control={form.control}
+                            name="phone"
+                            label="Phone"
+                            placeholder="Enter your phone"
+                            Icon={Phone}
+                        />
+                        <FormSelectField
+                            control={form.control}
+                            name="sex"
+                            label="Sex"
+                            placeholder="Select your sex"
+                            options={[
+                                { value: "male", label: "Male" },
+                                { value: "female", label: "Female" },
+                            ]}
+                        />
+                    </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                        required
+                    <FormInputField
+                        control={form.control}
+                        name="address"
+                        label="Address"
+                        placeholder="Enter your address"
+                        Icon={MapPin}
                     />
 
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormPasswordField
+                            control={form.control}
+                            name="password"
+                            label="Password"
+                            placeholder="Enter password"
+                        />
+                        <FormPasswordField
+                            control={form.control}
+                            name="confirmPassword"
+                            label="Confirm Password"
+                            placeholder="Confirm password"
+                        />
+                    </div>
 
-                <div className="mt-4">
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        type="password"
-                        name="password_confirmation"
-                        value={data.password_confirmation}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        required
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <Link
-                        href={route('login')}
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    <Button
+                        type="submit"
+                        className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-50"
+                        disabled={isLoading}
                     >
-                        Already registered?
-                    </Link>
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Register
-                    </PrimaryButton>
-                </div>
-            </form>
-        </GuestLayout>
+                        {isLoading ? "Registering..." : "Register"}
+                    </Button>
+                </form>
+            </Form>
+            <div className="text-sm text-center text-zinc-400">
+                Already have an account?{" "}
+                <Link
+                    href="/login"
+                    className="text-[#00A3FF] hover:text-[#0058FF] transition-colors hover:underline"
+                >
+                    Login here
+                </Link>
+            </div>
+        </div>
     );
 }
+
+Register.layout = (page: React.ReactNode) => {
+    return <AuthLayout title="Register">{page}</AuthLayout>;
+};

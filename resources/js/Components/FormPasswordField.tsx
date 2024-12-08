@@ -1,0 +1,65 @@
+import * as React from "react";
+import { Eye, EyeOff } from "lucide-react";
+import {
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/Components/ui/form";
+import { Input } from "@/Components/ui/input";
+import { Button } from "@/Components/ui/button";
+
+interface FormPasswordFieldProps {
+    control: any;
+    name: string;
+    label: string;
+    placeholder: string;
+    className?: string;
+}
+
+export function FormPasswordField({
+    control,
+    name,
+    label,
+    placeholder,
+    className,
+}: FormPasswordFieldProps) {
+    const [showPassword, setShowPassword] = React.useState(false);
+
+    return (
+        <FormField
+            control={control}
+            name={name}
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel className="text-zinc-300">{label}</FormLabel>
+                    <FormControl>
+                        <div className="relative">
+                            <Input
+                                type={showPassword ? "text" : "password"}
+                                placeholder={placeholder}
+                                className={`pr-10 bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors ${className}`}
+                                {...field}
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute top-0 right-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                            >
+                                {showPassword ? (
+                                    <EyeOff className="w-4 h-4 text-zinc-500" />
+                                ) : (
+                                    <Eye className="w-4 h-4 text-zinc-500" />
+                                )}
+                            </Button>
+                        </div>
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+    );
+}

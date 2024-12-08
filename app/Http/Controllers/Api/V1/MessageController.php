@@ -60,7 +60,7 @@ class MessageController extends Controller
             if ($request->hasFile('files')) {
                 foreach ($request->file('files') as $file) {
                     $path = $file->store('messages');
-                    
+
                     $message->attachFile([
                         'name' => $file->getClientOriginalName(),
                         'path' => $path,
@@ -116,7 +116,7 @@ class MessageController extends Controller
             if ($request->hasFile('files')) {
                 foreach ($request->file('files') as $file) {
                     $path = $file->store('messages');
-                    
+
                     $message->attachFile([
                         'name' => $file->getClientOriginalName(),
                         'path' => $path,
