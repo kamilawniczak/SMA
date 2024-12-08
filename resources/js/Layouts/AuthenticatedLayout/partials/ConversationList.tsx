@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 import { parseISO } from "date-fns/parseISO";
 import { useChat } from "@/Context/ChatContext";
+import TypingIndicator from "./TypingIndicator";
 
 const getLastSeen = (date: string | null) => {
     if (!date) return;
@@ -22,13 +23,22 @@ const getLastSeen = (date: string | null) => {
 };
 
 export default function ConversationList() {
-    const { conversations = [], currentConversationId } = useChat();
+    const {
+        conversations = [],
+        currentConversationId,
+        typingUsers,
+    } = useChat();
 
     const isActive = (conversationId: number) => {
         if (!currentConversationId) return false;
 
         return +conversationId === +currentConversationId;
     };
+    const isTyping = (conversationId: number) => {
+        if (!currentConversationId) return false;
+        return typingUsers?.[conversationId]?.length > 0;
+    };
+
     return (
         <ScrollArea>
             <div className="py-2">
@@ -57,7 +67,7 @@ export default function ConversationList() {
                                     className={cn(
                                         "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background",
                                         conversation.is_online
-                                            ? "bg-green-500"
+                                            ? "bg-green-500 "
                                             : "bg-gray-300"
                                     )}
                                 />
@@ -79,7 +89,11 @@ export default function ConversationList() {
                                             <Users className="flex-shrink-0 inline w-3 h-3 mr-1 text-muted-foreground" />
                                         )}
                                         <span className="truncate">
-                                            {conversation.last_message}
+                                            {isTyping(conversation.id) ? (
+                                                <TypingIndicator className="items-center h-5" />
+                                            ) : (
+                                                conversation.last_message
+                                            )}
                                         </span>
                                     </span>
                                     {!!conversation.unread_count && (

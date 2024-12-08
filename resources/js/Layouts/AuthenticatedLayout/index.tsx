@@ -4,9 +4,9 @@ import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
 import React from "react";
 import { Head } from "@inertiajs/react";
 import Providers from "./partials/Providers";
-import TypingIndicator from "./partials/TypingIndicator";
 import Dropzone from "./partials/Dropzone";
 import { RequestProgress } from "./partials/requestProgress";
+import ConversationTypingIndicator from "./partials/ConversationTypingIndicator";
 
 interface AuthenticatedLayoutProps {
     children: React.ReactNode;
@@ -29,7 +29,7 @@ export default function AuthenticatedLayout({
                     </div>
                     {children}
                     <div className="relative">
-                        <TypingIndicator />
+                        <ConversationTypingIndicator />
                         <MessageInput />
                     </div>
                 </div>
