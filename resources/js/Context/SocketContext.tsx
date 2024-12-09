@@ -3,10 +3,7 @@ import { Message, User } from "@/types/model";
 import { useChat } from "./ChatContext";
 import { usePage } from "@inertiajs/react";
 
-interface SocketContextProps {
-    subscribeToConversation: () => void;
-    unsubscribeFromConversation: () => void;
-}
+interface SocketContextProps {}
 
 const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 
@@ -17,8 +14,8 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         setMessages,
         updateConversationStatusByUser,
         setTypingUsers,
-        currentConversationId,
         updateTypingStatus,
+        conversations,
     } = useChat();
 
     useEffect(() => {
@@ -50,60 +47,64 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         };
     }, [user]);
 
-    const subscribeToConversation = () => {
-        if (!user) return;
+    const subscribeToAllConversations = () => {
+        if (!user || !conversations) return;
 
-        const channelName = `conversation.${currentConversationId}`;
-        const channel = window.Echo.private(channelName);
+        conversations.forEach((conversation) => {
+            const channelName = `conversation.${conversation.id}`;
+            const channel = window.Echo.private(channelName);
 
-        channel
-            .listen(".message.sent", (data: { message: Message }) => {
-                if (data.message.sender.id === user.id) return;
-                addMessages([data.message]);
-            })
-            .listen(".message.updated", (data: { message: Message }) => {
-                if (data.message.sender.id === user.id) return;
-                setMessages((prevMessages) =>
-                    prevMessages.map((msg) =>
-                        msg.id === data.message.id ? data.message : msg
-                    )
+            channel
+                .listen(".message.sent", (data: { message: Message }) => {
+                    if (data.message.sender.id === user.id) return;
+                    addMessages([data.message]);
+                })
+                .listen(".message.updated", (data: { message: Message }) => {
+                    if (data.message.sender.id === user.id) return;
+                    setMessages((prevMessages) =>
+                        prevMessages.map((msg) =>
+                            msg.id === data.message.id ? data.message : msg
+                        )
+                    );
+                })
+                .listen(".message.deleted", (data: { messageId: number }) => {
+                    setMessages((prevMessages) =>
+                        prevMessages.filter((msg) => msg.id !== data.messageId)
+                    );
+                })
+                .listenForWhisper(
+                    "typing",
+                    (data: { user_id: number; isTyping: boolean }) => {
+                        updateTypingStatus({
+                            conversationId: conversation.id,
+                            userId: data.user_id,
+                            isTyping: data.isTyping,
+                        });
+                    }
                 );
-            })
-            .listen(".message.deleted", (data: { messageId: number }) => {
-                setMessages((prevMessages) =>
-                    prevMessages.filter((msg) => msg.id !== data.messageId)
-                );
-            })
-            .listenForWhisper(
-                "typing",
-                (data: { user_id: number; isTyping: boolean }) => {
-                    updateTypingStatus({
-                        conversationId: currentConversationId,
-                        userId: data.user_id,
-                        isTyping: data.isTyping,
-                    });
-                }
-            );
-    };
-
-    const unsubscribeFromConversation = () => {
-        window.Echo.leave(`conversation.${currentConversationId}`);
-        setTypingUsers((prev) => {
-            const updatedTypingUsers = { ...prev };
-            delete updatedTypingUsers[currentConversationId];
-            return updatedTypingUsers;
         });
     };
 
+    const unsubscribeFromAllConversations = () => {
+        if (!conversations) return;
+
+        conversations.forEach((conversation) => {
+            window.Echo.leave(`conversation.${conversation.id}`);
+        });
+
+        setTypingUsers({});
+    };
+
+    useEffect(() => {
+        subscribeToAllConversations();
+
+        return () => {
+            unsubscribeFromAllConversations();
+        };
+    }, [conversations]);
+
     return (
-        <SocketContext.Provider
-            value={{
-                subscribeToConversation,
-                unsubscribeFromConversation,
-            }}
-        >
-            {children}
-        </SocketContext.Provider>
+        <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>
     );
 };
 

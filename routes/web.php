@@ -10,11 +10,10 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::fallback(function () {
-    return to_route('login');
+    return to_route('conversations.index');
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::resource('home', HomeController::class);
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::resource('profile', ProfileController::class);
     Route::resource('conversations', ConversationController::class);

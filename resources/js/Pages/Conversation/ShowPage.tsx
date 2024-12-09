@@ -15,16 +15,10 @@ export default function ShowConservation({
     conversationId,
 }: ShowConservationProps) {
     const { addConversations, setCurrentConversationId } = useChat();
-    const { subscribeToConversation, unsubscribeFromConversation } =
-        useSocket();
 
     useEffect(() => {
         setCurrentConversationId(conversationId);
         addConversations(conversations);
-        subscribeToConversation();
-        return () => {
-            unsubscribeFromConversation();
-        };
     }, [conversations, conversationId]);
 
     return <ChatArea />;
