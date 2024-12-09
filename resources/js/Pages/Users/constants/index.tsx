@@ -1,6 +1,10 @@
+import DropdownMenu from "@/Components/DropdownMenu";
+import { Button } from "@/Components/ui/button";
+import { usersDataTableRowMenu } from "@/Layouts/AdminLayout/constants";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/model";
 import { ColumnDef } from "@tanstack/react-table";
+import { MoreVertical } from "lucide-react";
 
 const roleClasses: { [key: string]: string } = {
     admin: "bg-red-600 text-white dark:bg-red-500",
@@ -11,7 +15,7 @@ const roleClasses: { [key: string]: string } = {
 
 function getClassForRole(role: string): string {
     return (
-        roleClasses[role.toLowerCase()] ||
+        roleClasses?.[role.toLowerCase()] ||
         "bg-blue-600 text-white dark:bg-blue-500"
     );
 }
@@ -62,6 +66,19 @@ export const userColumns: ColumnDef<User>[] = [
             <span>
                 {new Date(row.getValue("created_at")).toLocaleDateString()}
             </span>
+        ),
+    },
+    {
+        accessorKey: "Actions",
+        header: "Actions",
+
+        cell: ({ row }) => (
+            <DropdownMenu options={usersDataTableRowMenu(row)}>
+                <Button variant="ghost" className="w-8 h-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreVertical className="w-4 h-4" />
+                </Button>
+            </DropdownMenu>
         ),
     },
 ];

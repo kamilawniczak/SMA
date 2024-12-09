@@ -30,7 +30,6 @@ import {
 } from "@/Components/ui/select";
 import { router, usePage } from "@inertiajs/react";
 import DropdownMenu from "./DropdownMenu";
-import { usersDataTableRowMenu } from "@/Layouts/AdminLayout/constants";
 import { PaginatedData } from "@/types";
 
 interface DataTableProps {
@@ -220,10 +219,10 @@ export function DataTable({
                                             key={header.id}
                                             colSpan={header.colSpan}
                                             onClick={header.column.getToggleSortingHandler()}
-                                            className="cursor-pointer select-none"
+                                            className="cursor-pointer"
                                         >
                                             {!header.isPlaceholder && (
-                                                <div className="flex items-center">
+                                                <div className="inline-flex ">
                                                     {flexRender(
                                                         header.column.columnDef
                                                             .header,
@@ -231,19 +230,18 @@ export function DataTable({
                                                     )}
                                                     {isSorted ? (
                                                         isSorted === "desc" ? (
-                                                            <ChevronDown className="w-4 h-4 ml-2" />
+                                                            <ChevronDown className="ml-2 size-4" />
                                                         ) : (
-                                                            <ChevronUp className="w-4 h-4 ml-2" />
+                                                            <ChevronUp className="ml-2 size-4" />
                                                         )
                                                     ) : (
-                                                        <ChevronDown className="w-4 h-4 ml-2 opacity-0" />
+                                                        <ChevronDown className="ml-2 opacity-0 size-4" />
                                                     )}
                                                 </div>
                                             )}
                                         </TableHead>
                                     );
                                 })}
-                                <TableHead>Actions</TableHead>
                             </TableRow>
                         ))}
                     </TableHeader>
@@ -260,21 +258,6 @@ export function DataTable({
                                             )}
                                         </TableCell>
                                     ))}
-                                    <TableCell>
-                                        <DropdownMenu
-                                            options={usersDataTableRowMenu(row)}
-                                        >
-                                            <Button
-                                                variant="ghost"
-                                                className="w-8 h-8 p-0"
-                                            >
-                                                <span className="sr-only">
-                                                    Open menu
-                                                </span>
-                                                <MoreVertical className="w-4 h-4" />
-                                            </Button>
-                                        </DropdownMenu>
-                                    </TableCell>
                                 </TableRow>
                             ))
                         ) : (
