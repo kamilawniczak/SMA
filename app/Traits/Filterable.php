@@ -9,62 +9,103 @@ use Illuminate\Support\Str;
 trait Filterable
 {
     /**
-     * Scope a query to apply filtering and sorting based on request parameters.
-     *
-     * @param  \Illuminate\Http\Request  $request  The current request instance
-     * @param  array  $allowedFilters  Allowed filter keys
-     * @param  array  $allowedSorts  Allowed sort keys
-     * @return \Illuminate\Database\Eloquent\Builder
+     * Apply filters and sorting to the query builder
      */
     public function scopeFilterAndSort(
         Builder $query,
         Request $request,
         array $allowedFilters = [],
-        array $allowedSorts = []
-    ) {
-        $filters = $request->only($allowedFilters);
+        array $allowedSorts = [],
+        ?string $globalSearchKey = 'global'
+    ): Builder {
+        $this->applyGlobalSearch($query, $request, $allowedFilters,$globalSearchKey)
+            ->applyFilters($query, $request, $allowedFilters)
+            ->applySorting($query, $request, $allowedSorts);
 
-        if ($request->filled('global')) {
-            $searchTerm = $request->input('global');
-            $query->where(function ($q) use ($searchTerm, $allowedFilters) {
+        return $query;
+    }
+
+    /**
+     * Apply global search across multiple columns
+     */
+    protected function applyGlobalSearch(Builder $query, Request $request, array $allowedFilters,  string $globalSearchKey): self
+    {
+        if ($request->filled($globalSearchKey)) {
+            $searchTerm = $request->input($globalSearchKey);
+            $query->where(function (Builder $q) use ($searchTerm, $allowedFilters): void {
                 foreach ($allowedFilters as $column) {
                     $q->orWhere($column, 'like', "%{$searchTerm}%");
                 }
             });
-
         }
 
+        return $this;
+    }
+
+    /**
+     * Apply specific column filters
+     */
+    protected function applyFilters(Builder $query, Request $request, array $allowedFilters): self
+    {
+        $filters = $request->only($allowedFilters);
+
         foreach ($filters as $field => $value) {
+            if (empty($value)) {
+                continue;
+            }
+
             if (is_array($value)) {
                 $query->whereIn($field, $value);
-            } elseif (! empty($value)) {
+            } else {
                 $query->where($field, 'like', "%{$value}%");
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * Apply sorting to query
+     */
+    protected function applySorting(Builder $query, Request $request, array $allowedSorts): self
+    {
         $sortParam = $request->input('sort');
-        if ($sortParam) {
-            $sorts = is_array($sortParam) ? $sortParam : explode(',', $sortParam);
+        if (!$sortParam) {
+            return $this;
+        }
 
-            foreach ($sorts as $sort) {
-                $direction = 'asc';
+        $sorts = is_array($sortParam) ? $sortParam : explode(',', $sortParam);
 
-                if (Str::startsWith($sort, '-')) {
-                    $direction = 'desc';
-                    $sort = ltrim($sort, '-');
-                } elseif (strpos($sort, ':') !== false) {
-                    [$sortField, $dir] = explode(':', $sort, 2);
-                    $sort = $sortField;
-                    if (in_array(strtolower($dir), ['asc', 'desc'])) {
-                        $direction = strtolower($dir);
-                    }
-                }
+        foreach ($sorts as $sort) {
+            $this->processSortParameter($query, $sort, $allowedSorts);
+        }
 
-                if (in_array($sort, $allowedSorts)) {
-                    $query->orderBy($sort, $direction);
-                }
+        return $this;
+    }
+
+    /**
+     * Process individual sort parameter
+     */
+    protected function processSortParameter(Builder $query, string $sort, array $allowedSorts): void
+    {
+        $direction = 'asc';
+
+        // Handle descending sort with '-' prefix
+        if (Str::startsWith($sort, '-')) {
+            $direction = 'desc';
+            $sort = ltrim($sort, '-');
+        }
+        // Handle explicit direction with ':' separator
+        elseif (str_contains($sort, ':')) {
+            [$field, $dir] = explode(':', $sort, 2);
+            $sort = $field;
+            if (in_array(strtolower($dir), ['asc', 'desc'])) {
+                $direction = strtolower($dir);
             }
         }
 
-        return $query;
+        if (in_array($sort, $allowedSorts)) {
+            $query->orderBy($sort, $direction);
+        }
     }
 }
