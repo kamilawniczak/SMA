@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MessageStatus;
+use App\Traits\Filterable;
 use App\Traits\HasFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Message extends Model
 {
-    use HasFactory, HasFiles, SoftDeletes;
+    use Filterable, HasFactory, HasFiles,SoftDeletes;
 
     protected $with = ['files', 'sender'];
 

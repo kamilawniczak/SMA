@@ -18,7 +18,7 @@ trait Filterable
         array $allowedSorts = [],
         ?string $globalSearchKey = 'global'
     ): Builder {
-        $this->applyGlobalSearch($query, $request, $allowedFilters,$globalSearchKey)
+        $this->applyGlobalSearch($query, $request, $allowedFilters, $globalSearchKey)
             ->applyFilters($query, $request, $allowedFilters)
             ->applySorting($query, $request, $allowedSorts);
 
@@ -28,7 +28,7 @@ trait Filterable
     /**
      * Apply global search across multiple columns
      */
-    protected function applyGlobalSearch(Builder $query, Request $request, array $allowedFilters,  string $globalSearchKey): self
+    protected function applyGlobalSearch(Builder $query, Request $request, array $allowedFilters, string $globalSearchKey): self
     {
         if ($request->filled($globalSearchKey)) {
             $searchTerm = $request->input($globalSearchKey);
@@ -70,7 +70,7 @@ trait Filterable
     protected function applySorting(Builder $query, Request $request, array $allowedSorts): self
     {
         $sortParam = $request->input('sort');
-        if (!$sortParam) {
+        if (! $sortParam) {
             return $this;
         }
 

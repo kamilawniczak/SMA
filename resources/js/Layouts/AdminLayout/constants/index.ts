@@ -1,5 +1,4 @@
 import { Option } from "@/Components/DropdownMenu";
-import { User } from "@/types/model";
 import { Row } from "@tanstack/react-table";
 import {
     Home,
@@ -8,6 +7,9 @@ import {
     LayoutDashboard,
     Trash,
     Copy,
+    MessagesSquare,
+    MessageSquare,
+    FolderOpen,
 } from "lucide-react";
 import { toast } from "react-toastify";
 
@@ -15,25 +17,39 @@ export const sidebarItems = [
     {
         title: "Dashboard",
         icon: LayoutDashboard,
-        route: "/dashboard",
+        route: route("conversations.index"),
     },
     {
         title: "Conversations",
-        icon: Home,
-        route: "/conversations",
-    },
-    {
-        title: "Users",
-        icon: Users,
-        route: "/users",
+        icon: MessagesSquare,
+        route: route("conversations.index"),
     },
     {
         title: "Settings",
         icon: Settings,
         route: "/settings",
     },
+    {
+        title: "Users",
+        icon: Users,
+        route: route("users.index"),
+    },
+    {
+        title: "Conversations",
+        icon: MessagesSquare,
+        route: route("conversationss.index"),
+    },
+    {
+        title: "Messages",
+        icon: MessageSquare,
+        route: route("messages.index"),
+    },
+    {
+        title: "Files",
+        icon: FolderOpen,
+        route: route("files.index"),
+    },
 ];
-
 export const usersDataTableRowMenu = (row: Row<any>): Option[] => [
     {
         type: "label",
