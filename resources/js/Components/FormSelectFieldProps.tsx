@@ -46,11 +46,11 @@ export function FormSelectField({
                         defaultValue={field.value}
                     >
                         <FormControl>
-                            <SelectTrigger className="bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors">
+                            <SelectTrigger className="bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white">
                                 <SelectValue placeholder={placeholder} />
                             </SelectTrigger>
                         </FormControl>
-                        <SelectContent className="bg-zinc-900 border-zinc-700">
+                        <SelectContent className="text-white bg-zinc-900 border-zinc-700">
                             {options.map((option) => (
                                 <SelectItem
                                     key={option.value}

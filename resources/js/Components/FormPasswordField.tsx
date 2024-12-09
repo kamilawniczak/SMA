@@ -9,6 +9,7 @@ import {
 } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
 import { Button } from "@/Components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface FormPasswordFieldProps {
     control: any;
@@ -39,7 +40,10 @@ export function FormPasswordField({
                             <Input
                                 type={showPassword ? "text" : "password"}
                                 placeholder={placeholder}
-                                className={`pr-10 bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors ${className}`}
+                                className={cn(
+                                    "pr-10 bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white",
+                                    className
+                                )}
                                 {...field}
                             />
                             <Button

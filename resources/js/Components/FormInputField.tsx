@@ -8,6 +8,7 @@ import {
 } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
 import { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface FormInputFieldProps {
     control: any;
@@ -43,9 +44,11 @@ export function FormInputField({
                             <Input
                                 type={type}
                                 placeholder={placeholder}
-                                className={`${
-                                    Icon ? "pl-10" : ""
-                                } bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors ${className}`}
+                                className={cn(
+                                    "bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white",
+                                    { "pl-10": Icon },
+                                    className
+                                )}
                                 {...field}
                             />
                         </div>

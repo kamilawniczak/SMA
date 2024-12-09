@@ -21,7 +21,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         updateTypingStatus,
     } = useChat();
 
-    const conversationId = currentConversationId || -1;
     useEffect(() => {
         if (!user) return;
 
@@ -54,7 +53,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const subscribeToConversation = () => {
         if (!user) return;
 
-        const channelName = `conversation.${conversationId}`;
+        const channelName = `conversation.${currentConversationId}`;
         const channel = window.Echo.private(channelName);
 
         channel
@@ -79,7 +78,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 "typing",
                 (data: { user_id: number; isTyping: boolean }) => {
                     updateTypingStatus({
-                        conversationId,
+                        conversationId: currentConversationId,
                         userId: data.user_id,
                         isTyping: data.isTyping,
                     });
@@ -88,10 +87,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const unsubscribeFromConversation = () => {
-        window.Echo.leave(`conversation.${conversationId}`);
+        window.Echo.leave(`conversation.${currentConversationId}`);
         setTypingUsers((prev) => {
             const updatedTypingUsers = { ...prev };
-            delete updatedTypingUsers[conversationId];
+            delete updatedTypingUsers[currentConversationId];
             return updatedTypingUsers;
         });
     };

@@ -75,10 +75,10 @@ export default function Login() {
 
                     <Button
                         type="submit"
-                        className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-50"
+                        className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-90"
                         disabled={isLoading}
                     >
-                        {isLoading ? "Registering..." : "Register"}
+                        {isLoading ? "Logging..." : "Login"}
                     </Button>
                 </form>
             </Form>

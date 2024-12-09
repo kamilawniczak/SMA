@@ -51,7 +51,6 @@ export default function Register() {
     async function onSubmit(values: z.infer<typeof registerSchema>) {
         setIsLoading(true);
         console.log(values);
-        router.post("/register", values);
         setIsLoading(false);
     }
 
@@ -140,7 +139,7 @@ export default function Register() {
 
                     <Button
                         type="submit"
-                        className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-50"
+                        className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-90"
                         disabled={isLoading}
                     >
                         {isLoading ? "Registering..." : "Register"}
