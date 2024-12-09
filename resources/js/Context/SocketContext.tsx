@@ -10,12 +10,14 @@ const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const { user } = usePage().props.auth;
     const {
+        currentConversationId,
         addMessages,
         setMessages,
         updateConversationStatusByUser,
         setTypingUsers,
         updateTypingStatus,
         conversations,
+        updateConversationLastMessage,
     } = useChat();
 
     useEffect(() => {
@@ -47,6 +49,14 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         };
     }, [user]);
 
+    useEffect(() => {
+        subscribeToAllConversations();
+
+        return () => {
+            unsubscribeFromAllConversations();
+        };
+    }, [conversations]);
+
     const subscribeToAllConversations = () => {
         if (!user || !conversations) return;
 
@@ -57,7 +67,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             channel
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-                    addMessages([data.message]);
+                    handleNewMessage(data.message, conversation.id);
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
@@ -95,13 +105,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         setTypingUsers({});
     };
 
-    useEffect(() => {
-        subscribeToAllConversations();
-
-        return () => {
-            unsubscribeFromAllConversations();
-        };
-    }, [conversations]);
+    function handleNewMessage(message: Message, conversationId: number) {
+        if (message.conversation_id === currentConversationId) {
+            addMessages([message]);
+        }
+        updateConversationLastMessage(conversationId, message);
+    }
 
     return (
         <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>

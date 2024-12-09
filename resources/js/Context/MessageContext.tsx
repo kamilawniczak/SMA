@@ -42,6 +42,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         currentConversationId,
         replaceMessage,
         removeMessage,
+        updateConversationLastMessage,
     } = useChat();
     const { user } = usePage().props.auth;
 
@@ -154,6 +155,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             );
 
             replaceMessage(tempId, response.data);
+            updateConversationLastMessage(currentConversationId, response.data);
         } catch (error) {
             removeMessage(tempId);
             toast.error("Error sending message");
@@ -210,6 +212,10 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
     const deleteMessage = async (messageId: number) => {
         try {
+            if (messageId === editingMessageId) {
+                cancelEditing();
+            }
+
             await axios.delete(
                 route("conversations.messages.destroy", {
                     conversation: currentConversationId,

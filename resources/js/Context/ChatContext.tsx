@@ -29,6 +29,10 @@ interface ChatContextProps {
     updateConversationStatusByUser: (userId: number, isOnline: boolean) => void;
     currentConversationId: number;
     setCurrentConversationId: React.Dispatch<React.SetStateAction<number>>;
+    updateConversationLastMessage: (
+        conversationId: number,
+        lastMessage: Message
+    ) => void;
 
     // Messages
     messages: Message[];
@@ -117,6 +121,22 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     ? { ...conversation, is_online: isOnline }
                     : conversation;
             })
+        );
+    };
+
+    const updateConversationLastMessage = (
+        conversationId: number,
+        lastMessage: Message
+    ) => {
+        const content =
+            lastMessage.content ||
+            (lastMessage.files?.length ? "[File Attachment]" : "");
+        setConversations((prevConversations) =>
+            prevConversations.map((conv) =>
+                conv.id === conversationId
+                    ? { ...conv, last_message: content }
+                    : conv
+            )
         );
     };
 
@@ -268,6 +288,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 updateConversationStatusByUser,
                 currentConversationId,
                 setCurrentConversationId,
+                updateConversationLastMessage,
 
                 // Messages
                 messages,
