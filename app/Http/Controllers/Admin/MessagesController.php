@@ -13,15 +13,13 @@ class MessagesController extends Controller
     {
         $allowedFilters = ['content', 'status'];
         $allowedSorts = ['id', 'content', 'status', 'sender_id', 'created_at'];
-    
+
         $messages = Message::query()
             ->filterAndSort($request, $allowedFilters, $allowedSorts)
             ->paginate($request->input('per_page', 10));
-    
+
         return Inertia::render('Messages/IndexPage', [
             'messages' => $messages,
         ]);
     }
-    
-    
 }

@@ -3,24 +3,23 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\File;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Models\File;
 
 class FilesController extends Controller
 {
     public function index(Request $request)
-{
-    $allowedFilters = ['name', 'type', 'mime'];
-    $allowedSorts = ['id', 'name', 'type', 'size', 'created_at'];
+    {
+        $allowedFilters = ['name', 'type', 'mime'];
+        $allowedSorts = ['id', 'name', 'type', 'size', 'created_at'];
 
-    $files = File::query()
-        ->filterAndSort($request, $allowedFilters, $allowedSorts)
-        ->paginate($request->input('per_page', 10));
+        $files = File::query()
+            ->filterAndSort($request, $allowedFilters, $allowedSorts)
+            ->paginate($request->input('per_page', 10));
 
-    return Inertia::render('Files/IndexPage', [
-        'files' => $files,
-    ]);
-}
-
+        return Inertia::render('Files/IndexPage', [
+            'files' => $files,
+        ]);
+    }
 }

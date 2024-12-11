@@ -13,16 +13,15 @@ class ConversationsController extends Controller
     {
         $allowedFilters = ['name', 'type'];
         $allowedSorts = ['id', 'name', 'type', 'created_at'];
-    
+
         $conversations = Conversation::query()
             ->filterAndSort($request, $allowedFilters, $allowedSorts)
             ->paginate($request->input('per_page', 10));
 
-            // dd($conversations);
-    
+        // dd($conversations);
+
         return Inertia::render('Conversations/IndexPage', [
             'conversations' => $conversations,
         ]);
     }
-    
 }

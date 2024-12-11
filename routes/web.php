@@ -19,7 +19,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('files', [FilesController::class, 'index'])->name('files.index');
     Route::get('messages', [MessagesController::class, 'index'])->name('messages.index');
 
-    
     Route::resource('profile', ProfileController::class);
     Route::resource('conversations', ConversationController::class);
 
