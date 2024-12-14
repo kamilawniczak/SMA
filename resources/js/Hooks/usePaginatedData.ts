@@ -2,12 +2,9 @@ import { useState } from "react";
 import axios from "axios";
 import { PaginatedData } from "@/types";
 
-interface FetchMessagesOptions {
-    page?: number;
-}
 interface UsePaginatedDataOptions<T> {
     url: string;
-    initialPage?: number;
+    initialParams?: Record<string, any>;
     onNewData?: (newData: T[]) => void;
     transformData?: (data: T[]) => T[];
     combineData?: (oldData: T[], newData: T[]) => T[];
@@ -15,25 +12,27 @@ interface UsePaginatedDataOptions<T> {
 
 export const usePaginatedData = <T>({
     url,
-    initialPage = 1,
+    initialParams = {},
     onNewData,
     transformData,
     combineData,
 }: UsePaginatedDataOptions<T>) => {
     const [data, setData] = useState<T[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-    const [currentPage, setCurrentPage] = useState(initialPage);
     const [hasMorePages, setHasMorePages] = useState(true);
+    const [params, setParams] = useState<Record<string, any>>({
+        page: 1,
+        ...initialParams,
+    });
 
-    const fetchData = async (options: FetchMessagesOptions = {}) => {
+    const fetchData = async (additionalParams: Record<string, any> = {}) => {
         if (isLoading || !hasMorePages) return;
 
-        const { page = currentPage } = options;
-
+        const mergedParams = { ...params, ...additionalParams };
         setIsLoading(true);
         try {
             const response = await axios.get(url, {
-                params: { page },
+                params: mergedParams,
             });
 
             const paginatedData: PaginatedData<T> = response.data;
@@ -52,7 +51,6 @@ export const usePaginatedData = <T>({
                     } else {
                         combinedData = [...prevData, ...newData];
                     }
-
                     onNewData?.(combinedData);
                     return combinedData;
                 });
@@ -64,7 +62,10 @@ export const usePaginatedData = <T>({
             if (currentPageFromResponse >= lastPage) {
                 setHasMorePages(false);
             } else {
-                setCurrentPage(currentPageFromResponse + 1);
+                setParams((currParams) => ({
+                    ...currParams,
+                    page: currentPageFromResponse + 1,
+                }));
             }
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -75,8 +76,8 @@ export const usePaginatedData = <T>({
 
     const resetData = () => {
         setData([]);
-        setCurrentPage(initialPage);
         setHasMorePages(true);
+        setParams({ ...initialParams });
     };
 
     return {

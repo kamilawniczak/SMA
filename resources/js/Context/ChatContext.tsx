@@ -4,16 +4,12 @@ import React, {
     useContext,
     ReactNode,
     useEffect,
-    useCallback,
 } from "react";
 import axios from "axios";
 import { Conversation, Message, User, UserResource } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { usePaginatedData } from "@/Hooks/usePaginatedData";
 
-interface FetchMessagesOptions {
-    page?: number;
-}
 interface TypingStatus {
     conversationId: number;
     userId: number;
@@ -33,8 +29,11 @@ interface ChatContextProps {
         lastMessage: Message
     ) => void;
     allConversationIds: number[];
-    fetchMoreConversations: (options?: { page?: number }) => void;
+    fetchMoreConversations: (
+        additionalParams?: Record<string, any>
+    ) => Promise<void>;
     hasMoreConversations: boolean;
+    resetConversations: () => void;
 
     // Messages
     messages: Message[];
@@ -43,7 +42,9 @@ interface ChatContextProps {
     replaceMessage: (id: number, newMessage: Message) => void;
     removeMessage: (messageId: string | number) => void;
     getMessageById: (messageId: string | number) => Message | undefined;
-    fetchOlderMessages: (options?: { page?: number }) => void;
+    fetchOlderMessages: (
+        additionalParams?: Record<string, any>
+    ) => Promise<void>;
     hasMoreMessages: boolean;
 
     // Typing Users
@@ -272,6 +273,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 setCurrentConversationId,
                 updateConversationLastMessage,
                 allConversationIds,
+                resetConversations,
 
                 // Messages
                 messages,

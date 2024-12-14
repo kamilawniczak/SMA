@@ -13,7 +13,7 @@ export default function ConversationList() {
         >
             <InfiniteScroll
                 dataLength={conversations.length}
-                next={async () => await fetchMoreConversations()}
+                next={() => fetchMoreConversations()}
                 hasMore={hasMoreConversations}
                 loader={
                     <div className="flex justify-center my-4">

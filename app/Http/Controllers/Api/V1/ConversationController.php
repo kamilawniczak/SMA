@@ -15,16 +15,21 @@ class ConversationController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $this->authorize('viewAny', Conversation::class);
+
         if ($request->has('ids_only') && $request->boolean('ids_only')) {
             $allConversationIds = Conversation::forParticipant(auth()->user())->pluck('id');
 
             return response()->json($allConversationIds);
         }
+        $allowedFilters = ['name'];
 
         $paginated = Conversation::forParticipant(auth()->user())
             ->with(['lastMessage', 'creator'])
+            ->filterAndSort($request, $allowedFilters)
             ->orderBy('updated_at', 'desc')
             ->paginate();
+
 
         $paginated->getCollection()->transform(fn ($conversation) => ConversationResource::make($conversation)->resolve()
         );

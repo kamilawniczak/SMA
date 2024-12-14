@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import ConversationList from "./ConversationList";
@@ -8,9 +8,25 @@ import { Button } from "@/Components/ui/button";
 import { Link } from "@inertiajs/react";
 import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
 import SidebarHeader from "@/Layouts/Components/SidebarHeader";
+import { useChat } from "@/Context/ChatContext";
 
 export default function Sidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const { fetchMoreConversations, resetConversations } = useChat();
+
+    useEffect(() => {
+        // fetchMoreConversations({
+        //     global: searchTerm,
+        // });
+    }, [searchTerm]);
+
+    const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+        // const searchTerm = e.target.value;
+        // resetConversations();
+        // setSearchTerm(searchTerm);
+    };
 
     return (
         <div
@@ -31,7 +47,7 @@ export default function Sidebar() {
                         type="text"
                         placeholder="Search conversations"
                         value={undefined}
-                        onChange={() => {}}
+                        onChange={handleSearch}
                         className="pl-10"
                     />
                     <SearchIcon className="absolute w-5 h-5 text-gray-400 transform -translate-y-1/2 left-3 top-1/2" />
