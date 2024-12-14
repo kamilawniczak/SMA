@@ -16,11 +16,11 @@ export default function Sidebar() {
 
     const { fetchMoreConversations, resetConversations } = useChat();
 
-    useEffect(() => {
-        // fetchMoreConversations({
-        //     global: searchTerm,
-        // });
-    }, [searchTerm]);
+    // useEffect(() => {
+    // fetchMoreConversations({
+    //     global: searchTerm,
+    // });
+    // }, [searchTerm]);
 
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
         // const searchTerm = e.target.value;

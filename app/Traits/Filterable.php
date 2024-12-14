@@ -34,7 +34,7 @@ trait Filterable
             $searchTerm = $request->input($globalSearchKey);
             $query->where(function (Builder $q) use ($searchTerm, $allowedFilters): void {
                 foreach ($allowedFilters as $column) {
-                    $q->orWhere($column, 'like', "%{$searchTerm}%");
+                    $q->orWhere($column, 'ILIKE', "%{$searchTerm}%");
                 }
             });
         }
