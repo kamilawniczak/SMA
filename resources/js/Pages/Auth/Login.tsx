@@ -34,7 +34,7 @@ export default function Login() {
     const { execute, fieldErrors, isLoading } = useAction<LoginInput, any>(
         (values) => {
             return new Promise((resolve) => {
-                router.post("/login", values, {
+                router.post(route("login"), values, {
                     onSuccess: (page) => {
                         resolve({ data: page.props });
                     },

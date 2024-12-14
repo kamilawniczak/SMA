@@ -11,8 +11,11 @@ import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
 import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import PrimaryButton from "@/Components/PrimaryButton";
+import { useAction } from "@/Hooks/useAction";
+import { useFieldErrors } from "@/Hooks/useFieldErrors";
 import AuthLayout from "@/Layouts/AuthLayout";
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
+import { toast } from "react-toastify";
 
 const registerSchema = z
     .object({
@@ -30,10 +33,10 @@ const registerSchema = z
         path: ["confirmPassword"],
     });
 
-export default function Register() {
-    const [isLoading, setIsLoading] = React.useState(false);
+type RegisterInput = z.infer<typeof registerSchema>;
 
-    const form = useForm<z.infer<typeof registerSchema>>({
+export default function Register() {
+    const form = useForm<RegisterInput>({
         resolver: zodResolver(registerSchema),
         defaultValues: {
             name: "",
@@ -47,11 +50,32 @@ export default function Register() {
         },
     });
 
-    async function onSubmit(values: z.infer<typeof registerSchema>) {
-        setIsLoading(true);
-        console.log(values);
-        setIsLoading(false);
-    }
+    const { execute, fieldErrors, isLoading } = useAction<RegisterInput, any>(
+        (values) => {
+            return new Promise((resolve) => {
+                router.post(route("register"), values, {
+                    onSuccess: (page) => {
+                        resolve({ data: page.props });
+                    },
+                    onError: (errors) => {
+                        resolve({ fieldErrors: errors });
+                    },
+                });
+            });
+        },
+        {
+            onError: () => {
+                toast.error("An unexpected error occurred. Please try again.");
+                form.reset();
+            },
+        },
+    );
+
+    useFieldErrors(form, fieldErrors);
+
+    const onSubmit = (values: RegisterInput) => {
+        execute(values);
+    };
 
     return (
         <div className="w-full p-8 space-y-6 bg-black border shadow-2xl rounded-2xl border-zinc-800">
@@ -136,7 +160,9 @@ export default function Register() {
                         />
                     </div>
 
-                    <PrimaryButton type="submit">Register</PrimaryButton>
+                    <PrimaryButton type="submit" isLoading={isLoading}>
+                        Register
+                    </PrimaryButton>
                 </form>
             </Form>
             <div className="text-sm text-center text-zinc-400">
