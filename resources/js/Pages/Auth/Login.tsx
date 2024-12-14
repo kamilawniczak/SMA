@@ -10,17 +10,20 @@ import { Link, router } from "@inertiajs/react";
 import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
 import PrimaryButton from "@/Components/PrimaryButton";
+import { useAction } from "@/Hooks/useAction";
+import { useFieldErrors } from "@/Hooks/useFieldErrors";
 import AuthLayout from "@/Layouts/AuthLayout";
+import { toast } from "react-toastify";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
     password: z.string().min(1, "Password is required"),
 });
 
-export default function Login() {
-    const [isLoading, setIsLoading] = React.useState(false);
+type LoginInput = z.infer<typeof loginSchema>;
 
-    const form = useForm<z.infer<typeof loginSchema>>({
+export default function Login() {
+    const form = useForm<LoginInput>({
         resolver: zodResolver(loginSchema),
         defaultValues: {
             email: "",
@@ -28,12 +31,32 @@ export default function Login() {
         },
     });
 
-    async function onSubmit(values: z.infer<typeof loginSchema>) {
-        setIsLoading(true);
-        router.post("/login", values);
+    const { execute, fieldErrors, isLoading } = useAction<LoginInput, any>(
+        (values) => {
+            return new Promise((resolve) => {
+                router.post("/login", values, {
+                    onSuccess: (page) => {
+                        resolve({ data: page.props });
+                    },
+                    onError: (errors) => {
+                        resolve({ fieldErrors: errors });
+                    },
+                });
+            });
+        },
+        {
+            onError: () => {
+                toast.error("An unexpected error occurred. Please try again.");
+                form.reset();
+            },
+        },
+    );
 
-        setIsLoading(false);
-    }
+    useFieldErrors(form, fieldErrors);
+
+    const onSubmit = (values: LoginInput) => {
+        execute(values);
+    };
 
     return (
         <div className="w-full p-8 space-y-6 bg-black border shadow-2xl rounded-2xl border-zinc-800">
@@ -64,7 +87,9 @@ export default function Login() {
                         label="Password"
                         placeholder="Enter your password"
                     />
-                    <PrimaryButton type="submit">Login</PrimaryButton>
+                    <PrimaryButton type="submit" isLoading={isLoading}>
+                        Login
+                    </PrimaryButton>
                 </form>
             </Form>
             <div className="text-sm text-center text-zinc-400">
