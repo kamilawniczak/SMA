@@ -19,8 +19,8 @@ export default function PrimaryButton({
             {...props}
             disabled={props.disabled || isLoading}
             className={cn(
-                "w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-90",
-                className
+                "w-full rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 px-4 py-2 font-semibold text-white transition-opacity hover:opacity-90",
+                className,
             )}
         >
             {isLoading ? (

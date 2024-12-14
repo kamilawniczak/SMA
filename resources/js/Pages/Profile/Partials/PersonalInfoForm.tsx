@@ -1,9 +1,11 @@
-import React, { useState } from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Mail, MapPin, Phone, Upload, User } from "lucide-react";
+import React, { useState } from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
 import * as z from "zod";
-import { User, Mail, Phone, MapPin, Upload } from "lucide-react";
 
+import PrimaryButton from "@/Components/PrimaryButton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { Button } from "@/Components/ui/button";
 import {
     Form,
@@ -14,7 +16,6 @@ import {
     FormMessage,
 } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import {
     Select,
     SelectContent,
@@ -22,7 +23,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/Components/ui/select";
-import PrimaryButton from "@/Components/PrimaryButton";
 
 const personalInfoSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),

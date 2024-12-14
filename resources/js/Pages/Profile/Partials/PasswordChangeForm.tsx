@@ -1,8 +1,4 @@
-import React from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Lock } from "lucide-react";
+import PrimaryButton from "@/Components/PrimaryButton";
 import {
     Form,
     FormControl,
@@ -12,7 +8,11 @@ import {
     FormMessage,
 } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
-import PrimaryButton from "@/Components/PrimaryButton";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Lock } from "lucide-react";
+import React from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
+import * as z from "zod";
 
 const passwordChangeSchema = z
     .object({
@@ -42,7 +42,7 @@ export const PasswordChangeForm: React.FC = () => {
     });
 
     const onPasswordChangeSubmit: SubmitHandler<PasswordChangeInputs> = (
-        data
+        data,
     ) => {
         console.log(data);
     };
@@ -51,7 +51,7 @@ export const PasswordChangeForm: React.FC = () => {
         <Form {...passwordChangeForm}>
             <form
                 onSubmit={passwordChangeForm.handleSubmit(
-                    onPasswordChangeSubmit
+                    onPasswordChangeSubmit,
                 )}
                 className="space-y-4"
             >
