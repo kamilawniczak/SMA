@@ -1,9 +1,9 @@
 import { Button } from "@/Components/ui/button";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
+import { router, usePage } from "@inertiajs/react";
 import DropdownMenu from "../../../Components/DropdownMenu";
 import SwitchButton from "../../Components/SwitchButton";
-import { router, usePage } from "@inertiajs/react";
 
 export default function Navbar() {
     const { user } = usePage().props.auth;

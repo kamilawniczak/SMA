@@ -1,8 +1,8 @@
+import { ScrollArea } from "@/Components/ui/scroll-area";
 import { Head } from "@inertiajs/react";
 import React from "react";
 import Navbar from "../AuthenticatedLayout/partials/Navbar";
 import Sidebar from "./partials/Sidebar";
-import { ScrollArea } from "@/Components/ui/scroll-area";
 
 interface AdminLayoutProps {
     children: React.ReactNode;

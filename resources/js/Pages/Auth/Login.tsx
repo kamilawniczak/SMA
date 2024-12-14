@@ -1,25 +1,16 @@
-import * as React from "react";
-import { Eye, EyeOff, Mail } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Mail } from "lucide-react";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import * as z from "zod";
 
-import { Button } from "@/Components/ui/button";
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/Components/ui/form";
-import { Input } from "@/Components/ui/input";
+import { Form } from "@/Components/ui/form";
 import { Link, router } from "@inertiajs/react";
 
-import AuthLayout from "@/Layouts/AuthLayout";
 import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
 import PrimaryButton from "@/Components/PrimaryButton";
+import AuthLayout from "@/Layouts/AuthLayout";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),

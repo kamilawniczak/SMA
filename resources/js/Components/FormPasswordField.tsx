@@ -1,5 +1,4 @@
-import * as React from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/Components/ui/button";
 import {
     FormControl,
     FormField,
@@ -8,8 +7,9 @@ import {
     FormMessage,
 } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
-import { Button } from "@/Components/ui/button";
 import { cn } from "@/lib/utils";
+import { Eye, EyeOff } from "lucide-react";
+import * as React from "react";
 
 interface FormPasswordFieldProps {
     control: any;
@@ -42,7 +42,7 @@ export function FormPasswordField({
                                 placeholder={placeholder}
                                 className={cn(
                                     "pr-10 bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white",
-                                    className
+                                    className,
                                 )}
                                 {...field}
                             />

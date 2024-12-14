@@ -1,6 +1,6 @@
 import { useMessage } from "@/Context/MessageContext";
-import { Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Loader2, X } from "lucide-react";
 
 export default function FilePreview({
     file,
@@ -20,7 +20,7 @@ export default function FilePreview({
                         alt={file.name}
                         className={cn(
                             "object-cover w-12 h-12 rounded",
-                            isLoadingFiles && "opacity-50"
+                            isLoadingFiles && "opacity-50",
                         )}
                     />
                     {isLoadingFiles && (
@@ -32,7 +32,7 @@ export default function FilePreview({
                     <div
                         className={cn(
                             "flex items-center justify-center w-full h-full bg-gray-100 rounded",
-                            isLoadingFiles && "opacity-50"
+                            isLoadingFiles && "opacity-50",
                         )}
                     >
                         <span className="text-xs">
@@ -57,7 +57,7 @@ export default function FilePreview({
                 disabled={isLoadingFiles}
                 className={cn(
                     "p-1 rounded-full hover:bg-gray-700",
-                    isLoadingFiles && "opacity-50 cursor-not-allowed"
+                    isLoadingFiles && "opacity-50 cursor-not-allowed",
                 )}
             >
                 <X className="w-4 h-4" />

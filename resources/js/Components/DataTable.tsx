@@ -1,18 +1,25 @@
-import { useState } from "react";
+import { Button } from "@/Components/ui/button";
 import {
     ColumnDef,
-    flexRender,
-    useReactTable,
-    getCoreRowModel,
-    SortingState,
     ColumnFiltersState,
-    VisibilityState,
+    flexRender,
+    getCoreRowModel,
     RowSelectionState,
+    SortingState,
+    useReactTable,
+    VisibilityState,
 } from "@tanstack/react-table";
-import { ChevronDown, ChevronUp, MoreVertical } from "lucide-react";
-import { Button } from "@/Components/ui/button";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useState } from "react";
 
 import { Input } from "@/Components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/Components/ui/select";
 import {
     Table,
     TableBody,
@@ -21,16 +28,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/Components/ui/select";
+import { PaginatedData } from "@/types";
 import { router, usePage } from "@inertiajs/react";
 import DropdownMenu from "./DropdownMenu";
-import { PaginatedData } from "@/types";
 
 interface DataTableProps {
     data: PaginatedData<any>;
@@ -50,7 +50,7 @@ export function DataTable({
     const [sorting, setSorting] = useState<SortingState>([]);
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
-        {}
+        {},
     );
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
@@ -110,7 +110,7 @@ export function DataTable({
     }
 
     function handleSortingChange(
-        updater: SortingState | ((old: SortingState) => SortingState)
+        updater: SortingState | ((old: SortingState) => SortingState),
     ) {
         const newSorting =
             typeof updater === "function" ? updater(sorting) : updater;
@@ -129,16 +129,19 @@ export function DataTable({
     function handleColumnFiltersChange(
         updater:
             | ColumnFiltersState
-            | ((old: ColumnFiltersState) => ColumnFiltersState)
+            | ((old: ColumnFiltersState) => ColumnFiltersState),
     ) {
         const newFilters =
             typeof updater === "function" ? updater(columnFilters) : updater;
         setColumnFilters(newFilters);
 
-        const filterParams = newFilters.reduce((acc, filter) => {
-            acc[filter.id] = filter.value;
-            return acc;
-        }, {} as Record<string, any>);
+        const filterParams = newFilters.reduce(
+            (acc, filter) => {
+                acc[filter.id] = filter.value;
+                return acc;
+            },
+            {} as Record<string, any>,
+        );
 
         handleParamsChange({ ...filterParams, page: 1 });
     }
@@ -226,7 +229,7 @@ export function DataTable({
                                                     {flexRender(
                                                         header.column.columnDef
                                                             .header,
-                                                        header.getContext()
+                                                        header.getContext(),
                                                     )}
                                                     {isSorted ? (
                                                         isSorted === "desc" ? (
@@ -254,7 +257,7 @@ export function DataTable({
                                         <TableCell key={cell.id}>
                                             {flexRender(
                                                 cell.column.columnDef.cell,
-                                                cell.getContext()
+                                                cell.getContext(),
                                             )}
                                         </TableCell>
                                     ))}

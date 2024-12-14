@@ -1,8 +1,8 @@
 import Message from "./Message";
 
-import InfiniteScroll from "react-infinite-scroll-component";
-import { MessageCircleMore } from "lucide-react";
 import { useChat } from "@/Context/ChatContext";
+import { MessageCircleMore } from "lucide-react";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 export default function ChatArea() {
     const { fetchOlderMessages, messages, hasMoreMessages } = useChat();

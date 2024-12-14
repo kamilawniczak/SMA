@@ -4,8 +4,8 @@ import "./bootstrap";
 import { createInertiaApp } from "@inertiajs/react";
 import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { createRoot } from "react-dom/client";
-import Providers from "./Providers";
 import "react-toastify/dist/ReactToastify.css";
+import Providers from "./Providers";
 
 const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 
@@ -14,7 +14,7 @@ createInertiaApp({
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.tsx`,
-            import.meta.glob("./Pages/**/*.tsx")
+            import.meta.glob("./Pages/**/*.tsx"),
         ),
     setup({ el, App, props }) {
         const root = createRoot(el);
@@ -22,7 +22,7 @@ createInertiaApp({
         root.render(
             <Providers>
                 <App {...props} />
-            </Providers>
+            </Providers>,
         );
     },
     progress: {

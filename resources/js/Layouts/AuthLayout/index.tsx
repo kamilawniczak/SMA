@@ -1,6 +1,6 @@
+import { Head } from "@inertiajs/react";
 import React from "react";
 import { AuthBackground } from "./partials/AuthBackground";
-import { Head } from "@inertiajs/react";
 
 export default function AuthLayout({
     children,

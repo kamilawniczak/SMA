@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { Sun, Moon, Laptop } from "lucide-react";
 import { Button } from "@/Components/ui/button";
+import { Laptop, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const themes = ["light", "dark", "system"] as const;
 type Theme = (typeof themes)[number];
@@ -16,7 +16,7 @@ const applyTheme = (currentTheme: Theme) => {
         rootClasses.remove("light");
     } else {
         const isSystemDark = window.matchMedia(
-            "(prefers-color-scheme: dark)"
+            "(prefers-color-scheme: dark)",
         ).matches;
         if (isSystemDark) {
             rootClasses.add("dark");

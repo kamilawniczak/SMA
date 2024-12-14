@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from "react";
-import { Paperclip, AtSign, Hash, Smile, Send, X } from "lucide-react";
 import { Input } from "@/Components/ui/input";
-import TooltipWithButton from "../../../Components/TooltipWithButton";
-import { useMessage } from "@/Context/MessageContext";
 import { useChat } from "@/Context/ChatContext";
-import FilePreview from "./FilePreview";
+import { useMessage } from "@/Context/MessageContext";
 import { cn } from "@/lib/utils";
+import { AtSign, Hash, Paperclip, Send, Smile, X } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import TooltipWithButton from "../../../Components/TooltipWithButton";
+import FilePreview from "./FilePreview";
 
 export default function MessageInput() {
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -150,7 +150,8 @@ export default function MessageInput() {
                             disabled: !canSubmit,
                             onClick: handleSubmit,
                             className: cn(
-                                isEditing && "bg-orange-500 hover:bg-orange-600"
+                                isEditing &&
+                                    "bg-orange-500 hover:bg-orange-600",
                             ),
                         }}
                     />

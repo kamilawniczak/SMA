@@ -17,7 +17,7 @@ export default function WhenVisible({ onVisible, children }: WhenVisibleProps) {
                     }
                 });
             },
-            { threshold: 0.1 }
+            { threshold: 0.1 },
         );
 
         if (elementRef.current) {

@@ -1,5 +1,5 @@
-import { Check } from "lucide-react";
 import { MessageStatus as MessageStatusEnums } from "@/types/model";
+import { Check } from "lucide-react";
 
 export default function MessageStatus({
     timestamp,

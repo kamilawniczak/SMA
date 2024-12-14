@@ -1,12 +1,12 @@
+import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
 import Navbar from "@/Layouts/AuthenticatedLayout/partials/Navbar";
 import Sidebar from "@/Layouts/AuthenticatedLayout/partials/Sidebar";
-import MessageInput from "@/Layouts/AuthenticatedLayout/partials/MessageInput";
-import React from "react";
 import { Head } from "@inertiajs/react";
-import Providers from "./partials/Providers";
-import Dropzone from "./partials/Dropzone";
-import { RequestProgress } from "./partials/requestProgress";
+import React from "react";
 import ConversationTypingIndicator from "./partials/ConversationTypingIndicator";
+import Dropzone from "./partials/Dropzone";
+import Providers from "./partials/Providers";
+import { RequestProgress } from "./partials/requestProgress";
 
 interface AuthenticatedLayoutProps {
     children: React.ReactNode;

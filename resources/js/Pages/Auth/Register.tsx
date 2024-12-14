@@ -1,20 +1,18 @@
+import { Mail, MapPin, Phone, User } from "lucide-react";
 import * as React from "react";
-import { Eye, EyeOff, Mail, Phone, User, MapPin } from "lucide-react";
 
 import * as z from "zod";
 
-import { Button } from "@/Components/ui/button";
-
+import { Form } from "@/Components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Form } from "@/Components/ui/form";
 
-import { Link, router } from "@inertiajs/react";
-import AuthLayout from "@/Layouts/AuthLayout";
 import { FormInputField } from "@/Components/FormInputField";
-import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import { FormPasswordField } from "@/Components/FormPasswordField";
+import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import PrimaryButton from "@/Components/PrimaryButton";
+import AuthLayout from "@/Layouts/AuthLayout";
+import { Link } from "@inertiajs/react";
 
 const registerSchema = z
     .object({

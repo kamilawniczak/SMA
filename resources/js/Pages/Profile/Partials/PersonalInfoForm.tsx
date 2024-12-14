@@ -236,7 +236,9 @@ export const PersonalInfoForm: React.FC = () => {
                         </FormItem>
                     )}
                 />
-                <PrimaryButton>Update Personal Information</PrimaryButton>
+                <PrimaryButton type="submit">
+                    Update Personal Information
+                </PrimaryButton>
             </form>
         </Form>
     );

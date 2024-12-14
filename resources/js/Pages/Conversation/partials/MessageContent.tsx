@@ -10,7 +10,7 @@ export default function MessageContent({
         <div
             className={cn(
                 "rounded-lg p-3",
-                isOwn ? "bg-primary text-primary-foreground" : "bg-muted"
+                isOwn ? "bg-primary text-primary-foreground" : "bg-muted",
             )}
         >
             <p className="text-sm">{content}</p>

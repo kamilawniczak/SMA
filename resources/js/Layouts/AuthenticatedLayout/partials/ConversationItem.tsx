@@ -1,14 +1,13 @@
-import React from "react";
-import { Users } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
+import { Badge } from "@/Components/ui/badge";
+import { useChat } from "@/Context/ChatContext";
+import { cn } from "@/lib/utils";
 import { Conversation } from "@/types/model";
 import { Link } from "@inertiajs/react";
 import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 import { parseISO } from "date-fns/parseISO";
+import { Users } from "lucide-react";
 import TypingIndicator from "./TypingIndicator";
-import { Badge } from "@/Components/ui/badge";
-import { useChat } from "@/Context/ChatContext";
-import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 interface ConversationItemProps {
     conversation: Conversation;
 }
@@ -44,7 +43,7 @@ export default function ConversationItem({
             <button
                 className={cn(
                     "relative flex items-center w-full gap-3 px-4 py-2 transition-colors duration-200 rounded-none hover:bg-accent",
-                    isActive(conversation.id) && "bg-accent"
+                    isActive(conversation.id) && "bg-accent",
                 )}
             >
                 <div className="relative flex-shrink-0">
@@ -62,7 +61,7 @@ export default function ConversationItem({
                             "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background",
                             conversation.is_online
                                 ? "bg-green-500 "
-                                : "bg-gray-300"
+                                : "bg-gray-300",
                         )}
                     />
                 </div>

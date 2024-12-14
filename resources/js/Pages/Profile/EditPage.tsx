@@ -1,7 +1,3 @@
-import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { PageProps } from "@/types";
-import { PersonalInfoForm } from "./Partials/PersonalInfoForm";
-import { PasswordChangeForm } from "./Partials/PasswordChangeForm";
 import {
     Card,
     CardContent,
@@ -10,8 +6,10 @@ import {
     CardTitle,
 } from "@/Components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs";
-import { SettingsSection } from "./Partials/SettingsSection";
 import AdminLayout from "@/Layouts/AdminLayout";
+import { PasswordChangeForm } from "./Partials/PasswordChangeForm";
+import { PersonalInfoForm } from "./Partials/PersonalInfoForm";
+import { SettingsSection } from "./Partials/SettingsSection";
 
 type SettingsSectionType = {
     id: string;

@@ -2,12 +2,12 @@ import { cn } from "@/lib/utils";
 import MessageStatus from "./MessageStatus";
 
 import DropdownMenu from "@/Components/DropdownMenu";
-import { options } from "../constants";
-import MessageContent from "./MessageContent";
-import MessageAvatar from "./MessageAvatar";
-import SenderInfo from "./SenderInfo";
-import { Message as MessageInterface } from "@/types/model";
 import { useMessage } from "@/Context/MessageContext";
+import { Message as MessageInterface } from "@/types/model";
+import { options } from "../constants";
+import MessageAvatar from "./MessageAvatar";
+import MessageContent from "./MessageContent";
+import SenderInfo from "./SenderInfo";
 
 export default function Message({ message }: MessageProps) {
     const { startEditing, deleteMessage } = useMessage();
@@ -24,7 +24,7 @@ export default function Message({ message }: MessageProps) {
             <div
                 className={cn(
                     "flex max-w-[70%] flex-col gap-1",
-                    isOwn && "items-end"
+                    isOwn && "items-end",
                 )}
             >
                 {!isOwn && <SenderInfo sender={sender} timestamp={timestamp} />}

@@ -1,8 +1,8 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import ChatArea from "./partials/ChatArea";
 
-import { useEffect } from "react";
 import { useChat } from "@/Context/ChatContext";
+import { useEffect } from "react";
 
 interface ShowConservationProps {
     conversationId: number;

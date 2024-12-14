@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
-import ConversationList from "./ConversationList";
-import { Input } from "../../../Components/ui/input";
-import { LogOut, SearchIcon } from "lucide-react";
 import { Button } from "@/Components/ui/button";
-import { Link } from "@inertiajs/react";
-import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
-import SidebarHeader from "@/Layouts/Components/SidebarHeader";
 import { useChat } from "@/Context/ChatContext";
+import SidebarHeader from "@/Layouts/Components/SidebarHeader";
+import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
+import { Link } from "@inertiajs/react";
+import { LogOut, SearchIcon } from "lucide-react";
+import { Input } from "../../../Components/ui/input";
+import ConversationList from "./ConversationList";
 
 export default function Sidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
@@ -32,7 +32,7 @@ export default function Sidebar() {
         <div
             className={cn(
                 "relative flex flex-col border-r transition-all duration-300 ease-in-out ",
-                isCollapsed ? "w-20" : "w-80"
+                isCollapsed ? "w-20" : "w-80",
             )}
         >
             <SidebarToggleButton

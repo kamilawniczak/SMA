@@ -1,4 +1,3 @@
-import React from "react";
 import {
     Card,
     CardContent,
@@ -6,6 +5,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/Components/ui/card";
+import React from "react";
 
 type SettingsSectionProps = {
     id: string;
