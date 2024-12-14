@@ -14,12 +14,12 @@ Route::fallback(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::get('conversationss', [ConversationsController::class, 'index'])->name('conversationss.index');
     Route::get('files', [FilesController::class, 'index'])->name('files.index');
     Route::get('messages', [MessagesController::class, 'index'])->name('messages.index');
-
-    Route::resource('profile', ProfileController::class);
+    
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::resource('profile',ProfileController::class)->only('edit', 'update');
     Route::resource('conversations', ConversationController::class);
 
     Route::get('messages/files/{file}', FileController::class)

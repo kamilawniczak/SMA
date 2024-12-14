@@ -21,7 +21,7 @@ export default function Navbar() {
                         {
                             label: "Profile",
                             onSelect: () => {
-                                router.visit(route("profile.index"));
+                                router.visit(route("profile.edit", user.id));
                             },
                         },
                         {
