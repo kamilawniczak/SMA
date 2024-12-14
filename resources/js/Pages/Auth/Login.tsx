@@ -19,6 +19,7 @@ import { Link, router } from "@inertiajs/react";
 import AuthLayout from "@/Layouts/AuthLayout";
 import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
+import PrimaryButton from "@/Components/PrimaryButton";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
@@ -72,14 +73,7 @@ export default function Login() {
                         label="Password"
                         placeholder="Enter your password"
                     />
-
-                    <Button
-                        type="submit"
-                        className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-90"
-                        disabled={isLoading}
-                    >
-                        {isLoading ? "Logging..." : "Login"}
-                    </Button>
+                    <PrimaryButton type="submit">Login</PrimaryButton>
                 </form>
             </Form>
             <div className="text-sm text-center text-zinc-400">

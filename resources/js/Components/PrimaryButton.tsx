@@ -1,22 +1,37 @@
-import { ButtonHTMLAttributes } from 'react';
+import { Button, ButtonProps } from "@/Components/ui/button";
+import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
+
+interface PrimaryButtonProps extends ButtonProps {
+    isLoading?: boolean;
+    loadingIndicator?: React.ReactNode;
+}
 
 export default function PrimaryButton({
-    className = '',
-    disabled,
+    className = "",
+    isLoading = false,
+    loadingIndicator,
     children,
     ...props
-}: ButtonHTMLAttributes<HTMLButtonElement>) {
+}: PrimaryButtonProps) {
     return (
-        <button
+        <Button
             {...props}
-            className={
-                `inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 ${
-                    disabled && 'opacity-25'
-                } ` + className
-            }
-            disabled={disabled}
+            disabled={props.disabled || isLoading}
+            className={cn(
+                "w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500/50 via-cyan-500/50 to-green-500/50 hover:opacity-90",
+                className
+            )}
         >
-            {children}
-        </button>
+            {isLoading ? (
+                loadingIndicator ? (
+                    loadingIndicator
+                ) : (
+                    <Loader2 className="size-5 animate-spin" />
+                )
+            ) : (
+                children
+            )}
+        </Button>
     );
 }

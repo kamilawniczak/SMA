@@ -22,6 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/Components/ui/select";
+import PrimaryButton from "@/Components/PrimaryButton";
 
 const personalInfoSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -235,12 +236,7 @@ export const PersonalInfoForm: React.FC = () => {
                         </FormItem>
                     )}
                 />
-                <Button
-                    type="submit"
-                    className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500 via-cyan-500 to-green-500 hover:opacity-90"
-                >
-                    Update Personal Information
-                </Button>
+                <PrimaryButton>Update Personal Information</PrimaryButton>
             </form>
         </Form>
     );

@@ -3,8 +3,6 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Lock } from "lucide-react";
-
-import { Button } from "@/Components/ui/button";
 import {
     Form,
     FormControl,
@@ -14,6 +12,7 @@ import {
     FormMessage,
 } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
+import PrimaryButton from "@/Components/PrimaryButton";
 
 const passwordChangeSchema = z
     .object({
@@ -119,12 +118,7 @@ export const PasswordChangeForm: React.FC = () => {
                         </FormItem>
                     )}
                 />
-                <Button
-                    type="submit"
-                    className="w-full px-4 py-2 font-semibold text-white transition-opacity rounded-md bg-gradient-to-r from-blue-500 via-cyan-500 to-green-500 hover:opacity-90"
-                >
-                    Change Password
-                </Button>
+                <PrimaryButton type="submit">Change Password</PrimaryButton>
             </form>
         </Form>
     );
