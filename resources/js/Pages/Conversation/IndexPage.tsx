@@ -1,17 +1,6 @@
-import { useChat } from "@/Context/ChatContext";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Conversation } from "@/types/model";
-import { useEffect } from "react";
 
-interface HomeProps {
-    conversations: Conversation[];
-}
-
-export default function ConversationPage({ conversations = [] }: HomeProps) {
-    const { addConversations } = useChat();
-    useEffect(() => {
-        addConversations(conversations);
-    }, [conversations]);
+export default function ConversationPage() {
     return null;
 }
 

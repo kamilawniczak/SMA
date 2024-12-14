@@ -62,7 +62,7 @@ class ConversationResource extends JsonResource
      */
     protected function getLastMessageContent(): ?string
     {
-        $lastMessage = $this->messages()->latest()->first();
+        $lastMessage = $this->lastMessage;
 
         if (! $lastMessage) {
             return null;

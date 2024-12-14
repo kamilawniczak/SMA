@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ConversationResource;
+use App\Models\Conversation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ConversationController extends Controller
@@ -10,9 +13,23 @@ class ConversationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): JsonResponse
     {
-        //
+        if ($request->has('ids_only') && $request->boolean('ids_only')) {
+            $allConversationIds = Conversation::forParticipant(auth()->user())->pluck('id');
+
+            return response()->json($allConversationIds);
+        }
+
+        $paginated = Conversation::forParticipant(auth()->user())
+            ->with(['lastMessage', 'creator'])
+            ->orderBy('updated_at', 'desc')
+            ->paginate();
+
+        $paginated->getCollection()->transform(fn ($conversation) => ConversationResource::make($conversation)->resolve()
+        );
+
+        return response()->json($paginated);
     }
 
     /**

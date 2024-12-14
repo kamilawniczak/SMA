@@ -58,6 +58,14 @@ class Conversation extends Model
     }
 
     /**
+     * Get the latest message in the conversation.
+     */
+    public function lastMessage()
+    {
+        return $this->hasOne(Message::class)->latestOfMany();
+    }
+
+    /**
      * Scope a query to only include conversations where the user is a participant.
      */
     public function scopeForParticipant($query, User $user): mixed

@@ -133,7 +133,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
         try {
             const response = await axios.post(
-                route("conversations.messages.store", {
+                route("api.conversations.messages.store", {
                     conversation: currentConversationId,
                 }),
                 formData,
@@ -157,6 +157,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             replaceMessage(tempId, response.data);
             updateConversationLastMessage(currentConversationId, response.data);
         } catch (error) {
+            console.error(error);
             removeMessage(tempId);
             toast.error("Error sending message");
         } finally {
@@ -177,7 +178,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         try {
             setProgress(0);
             const response = await axios.post(
-                route("conversations.messages.update", {
+                route("api.conversations.messages.update", {
                     conversation: currentConversationId,
                     message: editingMessageId,
                 }),
@@ -217,7 +218,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             }
 
             await axios.delete(
-                route("conversations.messages.destroy", {
+                route("api.conversations.messages.destroy", {
                     conversation: currentConversationId,
                     message: messageId,
                 })

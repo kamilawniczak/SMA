@@ -16,6 +16,8 @@ class Message extends Model
 
     protected $with = ['files', 'sender'];
 
+    protected $touches = ['conversation'];
+
     protected $fillable = [
         'content',
         'status',

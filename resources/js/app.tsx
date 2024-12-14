@@ -19,12 +19,8 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        const options = {
-            user: props.initialPage.props.auth.user,
-        };
-
         root.render(
-            <Providers options={{ ...options }}>
+            <Providers>
                 <App {...props} />
             </Providers>
         );

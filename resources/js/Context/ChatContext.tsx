@@ -1,19 +1,18 @@
-// resources/js/Context/ChatContext.tsx
-
 import React, {
     createContext,
     useState,
     useContext,
     ReactNode,
     useEffect,
+    useCallback,
 } from "react";
 import axios from "axios";
 import { Conversation, Message, User, UserResource } from "@/types/model";
-import { PaginatedData } from "@/types";
 import { usePage } from "@inertiajs/react";
+import { usePaginatedData } from "@/Hooks/usePaginatedData";
 
 interface FetchMessagesOptions {
-    startPage?: number;
+    page?: number;
 }
 interface TypingStatus {
     conversationId: number;
@@ -33,20 +32,19 @@ interface ChatContextProps {
         conversationId: number,
         lastMessage: Message
     ) => void;
+    allConversationIds: number[];
+    fetchMoreConversations: (options?: { page?: number }) => void;
+    hasMoreConversations: boolean;
 
     // Messages
     messages: Message[];
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
     addMessages: (newMessages: Message[]) => void;
-    addMessagesAtStart: (newMessages: Message[]) => void;
     replaceMessage: (id: number, newMessage: Message) => void;
     removeMessage: (messageId: string | number) => void;
     getMessageById: (messageId: string | number) => Message | undefined;
-
-    isLoading: boolean;
-    fetchOlderMessages: (options?: FetchMessagesOptions) => Promise<void>;
-    initialFetchMessages: () => Promise<void>;
-    hasMorePages: boolean;
+    fetchOlderMessages: (options?: { page?: number }) => void;
+    hasMoreMessages: boolean;
 
     // Typing Users
     typingUsers: { [conversationId: number]: UserResource[] };
@@ -71,29 +69,73 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         },
     } = usePage();
 
-    // Conversations state
-    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [typingUsers, setTypingUsers] = useState<{
+        [conversationId: number]: UserResource[];
+    }>({});
+
+    const [allConversationIds, setAllConversationIds] = useState<number[]>([]);
     const [currentConversationId, setCurrentConversationId] = useState<number>(
         () => {
             const conversationId = url.split("/").pop();
             return +conversationId!;
         }
     );
+    const {
+        data: conversations,
+        setData: setConversations,
+        isLoading: isConversationsLoading,
+        hasMorePages: hasMoreConversations,
+        fetchData: fetchMoreConversations,
+        resetData: resetConversations,
+    } = usePaginatedData<Conversation>({
+        url: route("api.conversations.index"),
+    });
 
-    // Messages state
-    const [messages, setMessages] = useState<Message[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [hasMorePages, setHasMorePages] = useState(true);
-
-    // Typing Users state
-    const [typingUsers, setTypingUsers] = useState<{
-        [conversationId: number]: UserResource[];
-    }>({});
+    const {
+        data: messages,
+        setData: setMessages,
+        isLoading: isMessagesLoading,
+        hasMorePages: hasMoreMessages,
+        fetchData: fetchOlderMessages,
+        resetData: resetMessages,
+    } = usePaginatedData<Message>({
+        url: route("api.conversations.messages.index", {
+            conversation: currentConversationId,
+        }),
+        combineData: (oldData, newData) => [...newData, ...oldData],
+        transformData: (data) => data.reverse(),
+    });
 
     useEffect(() => {
         initialFetchMessages();
     }, [currentConversationId]);
+    useEffect(() => {
+        fetchAllConversationIds();
+        initialFetchConversations();
+    }, []);
+
+    function initialFetchMessages() {
+        resetMessages();
+        fetchOlderMessages({ page: 1 });
+    }
+    function initialFetchConversations() {
+        resetConversations();
+        fetchMoreConversations({ page: 1 });
+    }
+
+    async function fetchAllConversationIds() {
+        try {
+            const response = await axios.get(route("api.conversations.index"), {
+                params: { ids_only: true },
+            });
+            const ids = response.data;
+
+            setAllConversationIds(ids);
+        } catch (error) {
+            console.error("Error fetching all conversation IDs:", error);
+        }
+    }
+
     const addConversations = (newConversations: Conversation[]) => {
         setConversations((prevConversations) => {
             const uniqueNewConversations = newConversations.filter(
@@ -123,7 +165,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             })
         );
     };
-
     const updateConversationLastMessage = (
         conversationId: number,
         lastMessage: Message
@@ -152,16 +193,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
-    const addMessagesAtStart = (newMessages: Message[]) => {
-        setMessages((prevMessages) => {
-            const uniqueNewMessages = newMessages.filter(
-                (newMsg) =>
-                    !prevMessages.some((prevMsg) => prevMsg.id === newMsg.id)
-            );
-            return [...uniqueNewMessages, ...prevMessages];
-        });
-    };
-
     const replaceMessage = (id: number, newMessage: Message) => {
         setMessages((prevMessages) =>
             prevMessages.map((msg) => (msg.id === id ? newMessage : msg))
@@ -176,57 +207,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
     const getMessageById = (messageId: string | number) => {
         return messages.find((msg) => msg.id === messageId);
-    };
-
-    const fetchOlderMessages = async (options?: FetchMessagesOptions) => {
-        const { startPage = currentPage } = options || {};
-        if (isLoading || !hasMorePages || !currentConversationId) {
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            const response = await axios.get(
-                route("conversations.messages.index", {
-                    conversation: currentConversationId,
-                }),
-                {
-                    params: { page: startPage },
-                }
-            );
-
-            const paginatedData: PaginatedData<Message> = response.data;
-            const newMessages: Message[] = paginatedData.data;
-
-            if (newMessages && newMessages.length > 0) {
-                addMessagesAtStart(newMessages.reverse());
-            }
-
-            const lastPage = paginatedData.last_page;
-            const currentPageFromResponse = paginatedData.current_page;
-
-            if (currentPageFromResponse >= lastPage) {
-                setHasMorePages(false);
-            } else {
-                setCurrentPage(currentPageFromResponse + 1);
-            }
-        } catch (error) {
-            console.error("Error fetching messages:", error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const initialFetchMessages = async () => {
-        resetMessages();
-        await fetchOlderMessages({ startPage: 1 });
-    };
-
-    const resetMessages = () => {
-        setMessages([]);
-        setCurrentPage(1);
-        setHasMorePages(true);
-        setTypingUsers({});
     };
 
     const handleTyping = (isTyping: boolean) => {
@@ -284,11 +264,14 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 // Conversations
                 conversations,
                 setConversations,
+                fetchMoreConversations,
+                hasMoreConversations,
                 addConversations,
                 updateConversationStatusByUser,
                 currentConversationId,
                 setCurrentConversationId,
                 updateConversationLastMessage,
+                allConversationIds,
 
                 // Messages
                 messages,
@@ -296,12 +279,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 addMessages,
                 removeMessage,
                 replaceMessage,
-                addMessagesAtStart,
                 getMessageById,
-                isLoading,
                 fetchOlderMessages,
-                initialFetchMessages,
-                hasMorePages,
+                hasMoreMessages,
 
                 // Typing Users
                 typingUsers,
