@@ -7,19 +7,24 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
+import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Form, FormControl, FormField, FormItem } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
+import { PaginatedData } from "@/types";
+import { UserResource } from "@/types/model";
 
+interface UserListPageProps {
+    users: PaginatedData<UserResource>;
+}
 const searchSchema = z.object({
     search: z.string().optional(),
 });
 
 type SearchInputs = z.infer<typeof searchSchema>;
 
-export default function UserListPage({ users }) {
-    console.log(users);
+export default function UserListPage({ users }: UserListPageProps) {
     const [filteredUsers, setFilteredUsers] = useState(users.data);
 
     const form = useForm<SearchInputs>({
@@ -30,7 +35,7 @@ export default function UserListPage({ users }) {
     });
 
     const onSubmit = (data: SearchInputs) => {
-        const filtered = users.filter((user) => {
+        const filtered = users.data.filter((user) => {
             const searchTerm = data.search?.toLowerCase() || "";
             return (
                 user.name.toLowerCase().includes(searchTerm) ||
@@ -60,11 +65,11 @@ export default function UserListPage({ users }) {
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
-                                            <div className="relative">
+                                            <div className="relative ">
                                                 <Search className="absolute w-6 h-6 left-3 top-3 text-zinc-400" />
                                                 <Input
                                                     placeholder="Search users..."
-                                                    className="pl-12 text-lg border-none rounded-full h-14 bg-zinc-100 dark:bg-zinc-800"
+                                                    className="pl-12 text-lg border-none rounded-full h-14 bg-zinc-100 dark:bg-zinc-800 "
                                                     {...field}
                                                     onChange={(e) => {
                                                         field.onChange(e);
@@ -105,9 +110,13 @@ export default function UserListPage({ users }) {
                                     <p className="text-sm text-zinc-500">
                                         {user.email}
                                     </p>
-                                    <p className="mt-1 text-xs text-zinc-400">
-                                        Last active: {user.lastActive}
-                                    </p>
+
+                                    <Badge
+                                        variant={"secondary"}
+                                        className="mt-1 "
+                                    >
+                                        Last active: {user.last_seen}
+                                    </Badge>
                                 </div>
                                 <Button
                                     variant="outline"

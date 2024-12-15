@@ -1,11 +1,11 @@
 import AdminLayout from "@/Layouts/AdminLayout";
 import { PaginatedData } from "@/types";
-import { User } from "@/types/model";
+import { UserResource } from "@/types/model";
 import React from "react";
 import UserListPage from "./partials/UserFilterForm";
 
 interface UsersProps {
-    users: PaginatedData<User>;
+    users: PaginatedData<UserResource>;
 }
 
 export default function Users({ users }: UsersProps) {
