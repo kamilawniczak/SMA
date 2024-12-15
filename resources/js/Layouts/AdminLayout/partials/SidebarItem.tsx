@@ -1,9 +1,11 @@
 import { Button } from "@/Components/ui/button";
+import { Separator } from "@/Components/ui/separator";
 import { cn } from "@/lib/utils";
 import { Link, usePage } from "@inertiajs/react";
 
 interface SidebarItemProps {
     data: {
+        type: "item" | "separator";
         title: string;
         icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
         route: string;
@@ -16,6 +18,10 @@ export default function SidebarItem({ data }: SidebarItemProps) {
     const { title, icon: Icon, route } = data;
 
     const isActive = url === route;
+
+    if (data.type === "separator") {
+        return <Separator />;
+    }
 
     return (
         <Button

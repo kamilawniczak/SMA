@@ -1,50 +1,62 @@
 import { Option } from "@/Components/DropdownMenu";
 import { Row } from "@tanstack/react-table";
 import {
-    Home,
-    Users,
-    Settings,
-    LayoutDashboard,
-    Trash,
     Copy,
-    MessagesSquare,
-    MessageSquare,
     FolderOpen,
+    Home,
+    MessageSquare,
+    MessagesSquare,
+    Settings,
+    Trash,
+    UserRoundPen,
+    Users,
 } from "lucide-react";
+import { ComponentType, SVGProps } from "react";
 import { toast } from "react-toastify";
+
+type SidebarItem = {
+    type: "item" | "separator";
+    title: string;
+    icon: ComponentType<SVGProps<SVGSVGElement>>;
+    route: string;
+};
 
 export const sidebarItems = [
     {
-        title: "Dashboard",
-        icon: LayoutDashboard,
-        route: route("conversations.index"),
-    },
-    {
+        type: "item",
         title: "Conversations",
         icon: MessagesSquare,
         route: route("conversations.index"),
     },
     {
-        title: "Settings",
-        icon: Settings,
-        route: "/settings",
+        type: "item",
+        title: "Profile",
+        icon: UserRoundPen,
+        route: route("profile.edit", 1),
     },
     {
+        type: "item",
         title: "Users",
         icon: Users,
         route: route("users.index"),
     },
     {
+        type: "separator",
+    },
+    {
+        type: "item",
         title: "Conversations",
         icon: MessagesSquare,
         route: route("conversationss.index"),
     },
     {
+        type: "item",
         title: "Messages",
         icon: MessageSquare,
         route: route("messages.index"),
     },
     {
+        type: "item",
         title: "Files",
         icon: FolderOpen,
         route: route("files.index"),
