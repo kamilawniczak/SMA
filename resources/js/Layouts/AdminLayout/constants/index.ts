@@ -45,21 +45,27 @@ export const sidebarItems = [
     },
     {
         type: "item",
+        title: "Manage Users",
+        icon: Users,
+        route: route("admin.users.index"),
+    },
+    {
+        type: "item",
         title: "Conversations",
         icon: MessagesSquare,
-        route: route("conversationss.index"),
+        route: route("admin.conversations.index"),
     },
     {
         type: "item",
         title: "Messages",
         icon: MessageSquare,
-        route: route("messages.index"),
+        route: route("admin.messages.index"),
     },
     {
         type: "item",
         title: "Files",
         icon: FolderOpen,
-        route: route("files.index"),
+        route: route("admin.files.index"),
     },
 ];
 export const usersDataTableRowMenu = (row: Row<any>): Option[] => [

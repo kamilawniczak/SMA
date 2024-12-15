@@ -12,10 +12,9 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $allowedFilters = ['name', 'surname', 'email'];
-        $allowedSorts = ['id', 'name', 'surname', 'email', 'phone', 'role', 'created_at'];
         $users = User::query()
-            ->filterAndSort($request, $allowedFilters, $allowedSorts)
-            ->paginate();
+            ->filterAndSort($request, $allowedFilters)->paginate();
+
 
         return Inertia::render('Users/IndexPage', [
             'users' => $users,

@@ -12,47 +12,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Form, FormControl, FormField, FormItem } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
 
-const users = [
-    {
-        id: 1,
-        name: "Alice Johnson",
-        email: "alice@example.com",
-        lastActive: "2 minutes ago",
-    },
-    {
-        id: 2,
-        name: "Bob Smith",
-        email: "bob@example.com",
-        lastActive: "1 hour ago",
-    },
-    {
-        id: 3,
-        name: "Charlie Brown",
-        email: "charlie@example.com",
-        lastActive: "Just now",
-    },
-    {
-        id: 4,
-        name: "Diana Prince",
-        email: "diana@example.com",
-        lastActive: "30 minutes ago",
-    },
-    {
-        id: 5,
-        name: "Ethan Hunt",
-        email: "ethan@example.com",
-        lastActive: "2 days ago",
-    },
-];
-
 const searchSchema = z.object({
     search: z.string().optional(),
 });
 
 type SearchInputs = z.infer<typeof searchSchema>;
 
-export default function UserListPage() {
-    const [filteredUsers, setFilteredUsers] = useState(users);
+export default function UserListPage({ users }) {
+    console.log(users);
+    const [filteredUsers, setFilteredUsers] = useState(users.data);
 
     const form = useForm<SearchInputs>({
         resolver: zodResolver(searchSchema),

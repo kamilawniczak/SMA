@@ -7,7 +7,7 @@ use App\Models\Conversation;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class ConversationsController extends Controller
+class AdminConversationController extends Controller
 {
     public function index(Request $request)
     {
@@ -20,7 +20,7 @@ class ConversationsController extends Controller
 
         // dd($conversations);
 
-        return Inertia::render('Conversations/IndexPage', [
+        return Inertia::render('Admin/Conversations/IndexPage', [
             'conversations' => $conversations,
         ]);
     }

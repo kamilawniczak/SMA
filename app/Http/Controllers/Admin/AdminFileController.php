@@ -3,23 +3,23 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Message;
+use App\Models\File;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class MessagesController extends Controller
+class AdminFileController extends Controller
 {
     public function index(Request $request)
     {
-        $allowedFilters = ['content', 'status'];
-        $allowedSorts = ['id', 'content', 'status', 'sender_id', 'created_at'];
+        $allowedFilters = ['name', 'type', 'mime'];
+        $allowedSorts = ['id', 'name', 'type', 'size', 'created_at'];
 
-        $messages = Message::query()
+        $files = File::query()
             ->filterAndSort($request, $allowedFilters, $allowedSorts)
             ->paginate($request->input('per_page', 10));
 
-        return Inertia::render('Messages/IndexPage', [
-            'messages' => $messages,
+        return Inertia::render('Admin/Files/IndexPage', [
+            'files' => $files,
         ]);
     }
 }

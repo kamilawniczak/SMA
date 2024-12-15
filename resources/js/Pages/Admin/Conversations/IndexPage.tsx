@@ -1,12 +1,8 @@
 import { DataTable } from "@/Components/DataTable";
 import AdminLayout from "@/Layouts/AdminLayout";
-import { cn } from "@/lib/utils";
 import { PaginatedData } from "@/types";
-import { User } from "@/types/model";
-import { ColumnDef } from "@tanstack/react-table";
-import React, { useState } from "react";
+import React from "react";
 import { columns } from "./constants";
-import { ScrollArea } from "@/Components/ui/scroll-area";
 
 export interface Conversation {
     id: number;
@@ -22,7 +18,7 @@ interface ConversationsProps {
     conversations: PaginatedData<Conversation>;
 }
 
-export default function Conversations({ conversations }: ConversationsProps) {
+export default function Conversation({ conversations }: ConversationsProps) {
     return (
         <div>
             <h1 className="mb-4 text-2xl font-bold">Conversations List</h1>
@@ -35,6 +31,6 @@ export default function Conversations({ conversations }: ConversationsProps) {
     );
 }
 
-Conversations.layout = (page: React.ReactNode) => (
+Conversation.layout = (page: React.ReactNode) => (
     <AdminLayout children={page} title="Conversations" />
 );
