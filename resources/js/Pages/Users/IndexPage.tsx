@@ -2,7 +2,7 @@ import AdminLayout from "@/Layouts/AdminLayout";
 import { PaginatedData } from "@/types";
 import { UserResource } from "@/types/model";
 import React from "react";
-import UserListPage from "./partials/UserFilterForm";
+import UsersList from "./partials/UsersList";
 
 interface UsersProps {
     users: PaginatedData<UserResource>;
@@ -11,7 +11,7 @@ interface UsersProps {
 export default function Users({ users }: UsersProps) {
     return (
         <div>
-            <UserListPage users={users} />
+            <UsersList users={users} />
         </div>
     );
 }
