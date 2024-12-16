@@ -8,18 +8,21 @@ import {
 import { Input } from "@/Components/ui/input";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react";
+import React, { InputHTMLAttributes } from "react";
+import { Control, FieldValues, Path } from "react-hook-form";
 
-interface FormInputFieldProps {
-    control: any;
-    name: string;
+interface FormInputFieldProps<TFieldValues extends FieldValues> {
+    control: Control<TFieldValues>;
+    name: Path<TFieldValues>;
     label: string;
-    placeholder: string;
-    type?: string;
+    placeholder?: string;
+    type?: InputHTMLAttributes<HTMLInputElement>["type"];
     Icon?: LucideIcon;
     className?: string;
+    inputProps?: React.ComponentProps<typeof Input>;
 }
 
-export function FormInputField({
+export function FormInputField<TFieldValues extends FieldValues>({
     control,
     name,
     label,
@@ -27,14 +30,15 @@ export function FormInputField({
     type = "text",
     Icon,
     className,
-}: FormInputFieldProps) {
+    inputProps,
+}: FormInputFieldProps<TFieldValues>) {
     return (
         <FormField
             control={control}
             name={name}
             render={({ field }) => (
                 <FormItem>
-                    <FormLabel className="text-zinc-300">{label}</FormLabel>
+                    <FormLabel>{label}</FormLabel>
                     <FormControl>
                         <div className="relative">
                             {Icon && (
@@ -44,11 +48,12 @@ export function FormInputField({
                                 type={type}
                                 placeholder={placeholder}
                                 className={cn(
-                                    "bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white",
-                                    { "pl-10": Icon },
+                                    "focus:border-[#00A3FF] transition-colors text-white",
+                                    Icon ? "pl-10" : "",
                                     className,
                                 )}
                                 {...field}
+                                {...inputProps}
                             />
                         </div>
                     </FormControl>

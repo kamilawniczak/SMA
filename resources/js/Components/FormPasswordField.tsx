@@ -1,31 +1,28 @@
 import { Button } from "@/Components/ui/button";
-import {
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/Components/ui/form";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
 import { cn } from "@/lib/utils";
-import { Eye, EyeOff } from "lucide-react";
-import * as React from "react";
+import { Eye, EyeOff, Lock } from "lucide-react";
+import React from "react";
+import { Control, FieldValues, Path } from "react-hook-form";
 
-interface FormPasswordFieldProps {
-    control: any;
-    name: string;
+interface FormPasswordFieldProps<TFieldValues extends FieldValues> {
+    control: Control<TFieldValues>;
+    name: Path<TFieldValues>;
     label: string;
-    placeholder: string;
+    placeholder?: string;
     className?: string;
+    inputProps?: React.ComponentProps<typeof Input>;
 }
 
-export function FormPasswordField({
+export function FormPasswordField<TFieldValues extends FieldValues>({
     control,
     name,
     label,
     placeholder,
     className,
-}: FormPasswordFieldProps) {
+    inputProps,
+}: FormPasswordFieldProps<TFieldValues>) {
     const [showPassword, setShowPassword] = React.useState(false);
 
     return (
@@ -34,17 +31,20 @@ export function FormPasswordField({
             name={name}
             render={({ field }) => (
                 <FormItem>
-                    <FormLabel className="text-zinc-300">{label}</FormLabel>
+                    <FormLabel>{label}</FormLabel>
                     <FormControl>
                         <div className="relative">
+                            <Lock className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
                             <Input
                                 type={showPassword ? "text" : "password"}
                                 placeholder={placeholder}
                                 className={cn(
-                                    "pr-10 bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white",
+                                    "focus:border-[#00A3FF] transition-colors text-white pr-10 pl-10",
                                     className,
+                                    inputProps?.className,
                                 )}
                                 {...field}
+                                {...inputProps}
                             />
                             <Button
                                 type="button"
@@ -52,6 +52,7 @@ export function FormPasswordField({
                                 size="sm"
                                 className="absolute top-0 right-0 h-full px-3 py-2 hover:bg-transparent"
                                 onClick={() => setShowPassword(!showPassword)}
+                                tabIndex={-1}
                             >
                                 {showPassword ? (
                                     <EyeOff className="w-4 h-4 text-zinc-500" />

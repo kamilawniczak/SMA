@@ -28,7 +28,6 @@ class ConversationController extends Controller
             ->orderBy('updated_at', 'desc')
             ->paginate();
 
-
         $paginated->getCollection()->transform(fn ($conversation) => ConversationResource::make($conversation)->resolve()
         );
 

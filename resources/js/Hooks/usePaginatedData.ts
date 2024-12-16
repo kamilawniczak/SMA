@@ -1,6 +1,6 @@
-import { useState } from "react";
-import axios from "axios";
 import { PaginatedData } from "@/types";
+import axios from "axios";
+import { useState } from "react";
 
 interface UsePaginatedDataOptions<T> {
     url: string;

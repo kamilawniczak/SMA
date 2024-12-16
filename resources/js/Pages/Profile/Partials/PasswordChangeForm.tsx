@@ -1,28 +1,19 @@
+import { FormPasswordField } from "@/Components/FormPasswordField";
 import PrimaryButton from "@/Components/PrimaryButton";
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/Components/ui/form";
-import { Input } from "@/Components/ui/input";
+import { Form } from "@/Components/ui/form";
+import { useAction } from "@/Hooks/useAction";
+import { useFieldErrors } from "@/Hooks/useFieldErrors";
+import { User } from "@/types/model";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock } from "lucide-react";
-import React from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { router } from "@inertiajs/react";
+import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 const passwordChangeSchema = z
     .object({
         currentPassword: z.string().min(1, "Current password is required"),
-        newPassword: z
-            .string()
-            .min(8, "New password must be at least 8 characters"),
-        confirmNewPassword: z
-            .string()
-            .min(8, "Confirm new password must be at least 8 characters"),
+        newPassword: z.string().min(8, "New password must be at least 8 characters"),
+        confirmNewPassword: z.string().min(8, "Confirm new password must be at least 8 characters"),
     })
     .refine((data) => data.newPassword === data.confirmNewPassword, {
         message: "Passwords don't match",
@@ -31,8 +22,8 @@ const passwordChangeSchema = z
 
 type PasswordChangeInputs = z.infer<typeof passwordChangeSchema>;
 
-export const PasswordChangeForm: React.FC = () => {
-    const passwordChangeForm = useForm<PasswordChangeInputs>({
+export const PasswordChangeForm = ({ user }: { user: User }) => {
+    const form = useForm<PasswordChangeInputs>({
         resolver: zodResolver(passwordChangeSchema),
         defaultValues: {
             currentPassword: "",
@@ -41,84 +32,60 @@ export const PasswordChangeForm: React.FC = () => {
         },
     });
 
-    const onPasswordChangeSubmit: SubmitHandler<PasswordChangeInputs> = (
-        data,
-    ) => {
-        console.log(data);
+    const { execute, fieldErrors, isLoading } = useAction<PasswordChangeInputs, any>((values) => {
+        return new Promise((resolve) => {
+            router.put(route("profile.updatePassword", user.id), values, {
+                onSuccess: (page) => {
+                    resolve({ data: page.props });
+                    form.reset();
+                },
+                onError: (errors) => {
+                    resolve({ fieldErrors: errors });
+                },
+            });
+        });
+    });
+
+    useFieldErrors(form, fieldErrors);
+
+    const onSubmit = async (data: PasswordChangeInputs) => {
+        await execute(data);
     };
 
     return (
-        <Form {...passwordChangeForm}>
-            <form
-                onSubmit={passwordChangeForm.handleSubmit(
-                    onPasswordChangeSubmit,
-                )}
-                className="space-y-4"
-            >
-                <FormField
-                    control={passwordChangeForm.control}
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormPasswordField
+                    control={form.control}
                     name="currentPassword"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Current Password</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Lock className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                    <Input
-                                        type="password"
-                                        placeholder="Your current password"
-                                        className="pl-10"
-                                        {...field}
-                                    />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Current Password"
+                    placeholder="Your current password"
+                    inputProps={{
+                        disabled: isLoading,
+                    }}
                 />
-                <FormField
-                    control={passwordChangeForm.control}
+                <FormPasswordField
+                    control={form.control}
                     name="newPassword"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>New Password</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Lock className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                    <Input
-                                        type="password"
-                                        placeholder="Your new password"
-                                        className="pl-10"
-                                        {...field}
-                                    />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="New Password"
+                    placeholder="Your new password"
+                    inputProps={{
+                        disabled: isLoading,
+                    }}
                 />
-                <FormField
-                    control={passwordChangeForm.control}
+                <FormPasswordField
+                    control={form.control}
                     name="confirmNewPassword"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Confirm New Password</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Lock className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                    <Input
-                                        type="password"
-                                        placeholder="Confirm your new password"
-                                        className="pl-10"
-                                        {...field}
-                                    />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Confirm New Password"
+                    placeholder="Confirm your new password"
+                    inputProps={{
+                        disabled: isLoading,
+                    }}
                 />
-                <PrimaryButton type="submit">Change Password</PrimaryButton>
+
+                <PrimaryButton type="submit" isLoading={isLoading}>
+                    Change Password
+                </PrimaryButton>
             </form>
         </Form>
     );

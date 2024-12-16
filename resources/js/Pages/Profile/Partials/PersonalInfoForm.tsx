@@ -1,28 +1,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, MapPin, Phone, Upload, User } from "lucide-react";
+import { Mail, MapPin, Phone, Upload, User as UserIcon } from "lucide-react";
 import React, { useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import * as z from "zod";
 
+import { FormInputField } from "@/Components/FormInputField";
+import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import PrimaryButton from "@/Components/PrimaryButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { Button } from "@/Components/ui/button";
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/Components/ui/form";
+import { Form } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/Components/ui/select";
+import { useAction } from "@/Hooks/useAction";
+import { useFieldErrors } from "@/Hooks/useFieldErrors";
+import { User } from "@/types/model";
+import { router } from "@inertiajs/react";
 
 const personalInfoSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -31,55 +23,70 @@ const personalInfoSchema = z.object({
     phone: z.string().optional(),
     address: z.string().optional(),
     sex: z.enum(["male", "female", "other"]),
-    avatar: z.string().optional(),
+    avatar: z.any().optional(),
 });
 
 type PersonalInfoInputs = z.infer<typeof personalInfoSchema>;
 
-export const PersonalInfoForm: React.FC = () => {
-    const [avatar, setAvatar] = useState<string | null>(null);
+export const PersonalInfoForm = ({ user }: { user: User }) => {
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
-    const personalInfoForm = useForm<PersonalInfoInputs>({
+    const form = useForm<PersonalInfoInputs>({
         resolver: zodResolver(personalInfoSchema),
         defaultValues: {
-            name: "",
-            surname: "",
-            email: "",
-            phone: "",
-            address: "",
-            sex: "male",
-            avatar: "",
+            name: user.name ?? "",
+            surname: user.surname ?? "",
+            email: user.email ?? "",
+            phone: user.phone ?? "",
+            address: user.address ?? "",
+            sex: user.sex ?? "other",
+            avatar: null,
         },
     });
 
-    const onPersonalInfoSubmit: SubmitHandler<PersonalInfoInputs> = (data) => {
-        console.log(data);
-    };
+    const { execute, fieldErrors, isLoading } = useAction<PersonalInfoInputs, any>((values) => {
+        return new Promise((resolve) => {
+            router.post(
+                route("profile.update", { profile: user.id }),
+                { ...values, _method: "put" },
+                {
+                    onSuccess: (page) => {
+                        resolve({ data: page.props });
+                    },
+                    onError: (errors) => {
+                        resolve({ fieldErrors: errors });
+                    },
+                    onFinish: () => {
+                        router.reload({ only: ["profile"] });
+                    },
+                },
+            );
+        });
+    });
+
+    useFieldErrors(form, fieldErrors);
 
     const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setAvatar(reader.result as string);
-                personalInfoForm.setValue("avatar", reader.result as string);
-            };
-            reader.readAsDataURL(file);
+            setAvatarPreview(URL.createObjectURL(file));
+            form.setValue("avatar", file);
         }
     };
 
+    const submit = () => {
+        execute(form.getValues());
+    };
+
     return (
-        <Form {...personalInfoForm}>
-            <form
-                onSubmit={personalInfoForm.handleSubmit(onPersonalInfoSubmit)}
-                className="space-y-4"
-            >
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
                 <div className="flex items-center mb-4 space-x-4">
                     <Avatar className="w-24 h-24">
-                        <AvatarImage src={avatar || "/placeholder.svg"} />
+                        <AvatarImage src={avatarPreview || user.avatar || "/placeholder.svg"} />
                         <AvatarFallback>
-                            {personalInfoForm.getValues("name").charAt(0)}
-                            {personalInfoForm.getValues("surname").charAt(0)}
+                            {user.name?.charAt(0)}
+                            {user.surname?.charAt(0)}
                         </AvatarFallback>
                     </Avatar>
                     <div>
@@ -90,153 +97,79 @@ export const PersonalInfoForm: React.FC = () => {
                             className="hidden"
                             id="avatar-upload"
                         />
-                        <Button asChild>
-                            <label
-                                htmlFor="avatar-upload"
-                                className="cursor-pointer"
-                            >
+                        <Button asChild disabled={isLoading}>
+                            <label htmlFor="avatar-upload" className="cursor-pointer">
                                 <Upload className="w-4 h-4 mr-2" />
-                                Upload New Picture
+                                {isLoading ? "Uploading..." : "Upload New Picture"}
                             </label>
                         </Button>
                     </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                        control={personalInfoForm.control}
+                    <FormInputField
+                        control={form.control}
                         name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Name</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                        <User className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                        <Input
-                                            placeholder="Your name"
-                                            className="pl-10"
-                                            {...field}
-                                        />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        label="Name"
+                        placeholder="Your name"
+                        Icon={UserIcon}
+                        inputProps={{ disabled: isLoading }}
                     />
-                    <FormField
-                        control={personalInfoForm.control}
+                    <FormInputField
+                        control={form.control}
                         name="surname"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Surname</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                        <User className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                        <Input
-                                            placeholder="Your surname"
-                                            className="pl-10"
-                                            {...field}
-                                        />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        label="Surname"
+                        placeholder="Your surname"
+                        Icon={UserIcon}
+                        inputProps={{ disabled: isLoading }}
                     />
                 </div>
-                <FormField
-                    control={personalInfoForm.control}
+                <FormInputField
+                    control={form.control}
                     name="email"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Mail className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                    <Input
-                                        placeholder="Your email"
-                                        className="pl-10"
-                                        {...field}
-                                    />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Email"
+                    placeholder="Your email"
+                    Icon={Mail}
+                    inputProps={{
+                        autoComplete: "email",
+                        disabled: isLoading,
+                    }}
                 />
                 <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                        control={personalInfoForm.control}
+                    <FormInputField
+                        control={form.control}
                         name="phone"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Phone</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                        <Phone className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                        <Input
-                                            placeholder="Your phone number"
-                                            className="pl-10"
-                                            {...field}
-                                        />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        label="Phone"
+                        placeholder="Your phone number"
+                        Icon={Phone}
+                        inputProps={{
+                            autoComplete: "tel",
+                            disabled: isLoading,
+                        }}
                     />
-                    <FormField
-                        control={personalInfoForm.control}
+                    <FormSelectField
+                        control={form.control}
                         name="sex"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Sex</FormLabel>
-                                <Select
-                                    onValueChange={field.onChange}
-                                    defaultValue={field.value}
-                                >
-                                    <FormControl>
-                                        <SelectTrigger className="bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors">
-                                            <SelectValue placeholder="Select your sex" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent className="bg-zinc-900 border-zinc-700">
-                                        <SelectItem value="male">
-                                            Male
-                                        </SelectItem>
-                                        <SelectItem value="female">
-                                            Female
-                                        </SelectItem>
-                                        <SelectItem value="other">
-                                            Other
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        label="Sex"
+                        placeholder="Select your sex"
+                        options={[
+                            { value: "male", label: "Male" },
+                            { value: "female", label: "Female" },
+                            { value: "other", label: "Other" },
+                        ]}
+                        selectProps={{
+                            disabled: isLoading,
+                        }}
                     />
                 </div>
-                <FormField
-                    control={personalInfoForm.control}
+                <FormInputField
+                    control={form.control}
                     name="address"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Address</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <MapPin className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                                    <Input
-                                        placeholder="Your address"
-                                        className="pl-10"
-                                        {...field}
-                                    />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Address"
+                    placeholder="Your address"
+                    Icon={MapPin}
+                    inputProps={{ disabled: isLoading }}
                 />
-                <PrimaryButton type="submit">
+                <PrimaryButton type="submit" className="w-full mt-4" disabled={isLoading}>
                     Update Personal Information
                 </PrimaryButton>
             </form>

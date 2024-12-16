@@ -1,65 +1,53 @@
-import {
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/Components/ui/form";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/Components/ui/select";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/Components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/ui/select";
+import React from "react";
+import { Control, FieldValues, Path } from "react-hook-form";
 
 interface SelectOption {
     value: string;
     label: string;
 }
 
-interface FormSelectFieldProps {
-    control: any;
-    name: string;
+interface FormSelectFieldProps<TFieldValues extends FieldValues> {
+    control: Control<TFieldValues>;
+    name: Path<TFieldValues>;
     label: string;
-    placeholder: string;
+    placeholder?: string;
     options: SelectOption[];
+    className?: string;
+    selectProps?: React.ComponentProps<typeof Select>;
 }
 
-export function FormSelectField({
+export function FormSelectField<TFieldValues extends FieldValues>({
     control,
     name,
     label,
     placeholder,
     options,
-}: FormSelectFieldProps) {
+    className,
+    selectProps,
+}: FormSelectFieldProps<TFieldValues>) {
     return (
         <FormField
             control={control}
             name={name}
             render={({ field }) => (
-                <FormItem>
-                    <FormLabel className="text-zinc-300">{label}</FormLabel>
-                    <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                    >
-                        <FormControl>
-                            <SelectTrigger className="bg-zinc-900/50 border-zinc-700 focus:border-[#00A3FF] transition-colors text-white">
+                <FormItem className={className}>
+                    <FormLabel>{label}</FormLabel>
+                    <FormControl>
+                        <Select onValueChange={field.onChange} value={field.value} {...selectProps}>
+                            <SelectTrigger className="focus:border-[#00A3FF] transition-colors">
                                 <SelectValue placeholder={placeholder} />
                             </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="text-white bg-zinc-900 border-zinc-700">
-                            {options.map((option) => (
-                                <SelectItem
-                                    key={option.value}
-                                    value={option.value}
-                                >
-                                    {option.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                            <SelectContent>
+                                {options.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </FormControl>
                     <FormMessage />
                 </FormItem>
             )}

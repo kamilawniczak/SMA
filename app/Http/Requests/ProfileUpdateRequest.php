@@ -2,29 +2,26 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
+use App\Enums\UserSex;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 class ProfileUpdateRequest extends FormRequest
 {
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\Rule|array|string>
-     */
+    public function authorize(): bool
+    {
+        return $this->user()->can('update', $this->route('profile'));
+    }
+
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+            'name' => 'required|string|min:2|max:255',
+            'surname' => 'required|string|min:2|max:255',
+            'phone' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
+            'sex' => ['required', new Enum(UserSex::class)],
+            'avatar' => 'nullable',
         ];
     }
 }
