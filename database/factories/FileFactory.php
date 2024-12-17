@@ -19,7 +19,7 @@ class FileFactory extends Factory
                 $name = $this->faker->word.'.jpg';
                 $path = 'public/images/'.$name;
                 $mime = 'image/jpeg';
-                $size = $this->faker->numberBetween(10000, 500000); // Size in bytes
+                $size = $this->faker->numberBetween(10000, 500000);
                 break;
             case FileType::DOCUMENT:
                 $name = $this->faker->word.'.pdf';
