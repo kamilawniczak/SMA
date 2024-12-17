@@ -26,11 +26,11 @@ const registerSchema = z
         address: z.string().optional(),
         sex: z.enum(["male", "female", "other"]),
         password: z.string().min(8, "Password must be at least 8 characters"),
-        confirmPassword: z.string(),
+        password_confirmation: z.string(),
     })
-    .refine((data) => data.password === data.confirmPassword, {
+    .refine((data) => data.password === data.password_confirmation, {
         message: "Passwords don't match",
-        path: ["confirmPassword"],
+        path: ["password_confirmation"],
     });
 
 type RegisterInput = z.infer<typeof registerSchema>;
@@ -46,7 +46,7 @@ export default function Register() {
             address: "",
             sex: "male",
             password: "",
-            confirmPassword: "",
+            password_confirmation: "",
         },
     });
 
@@ -83,15 +83,10 @@ export default function Register() {
                 <h1 className="font-sans text-3xl font-bold text-transparent whitespace-nowrap bg-gradient-to-r from-blue-500 via-cyan-500 to-green-500 bg-clip-text">
                     SMAHUB
                 </h1>
-                <p className="text-zinc-400">
-                    Create your account to get started
-                </p>
+                <p className="text-zinc-400">Create your account to get started</p>
             </div>
             <Form {...form}>
-                <form
-                    onSubmit={form.handleSubmit(onSubmit)}
-                    className="space-y-4"
-                >
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <FormInputField
                             control={form.control}
@@ -154,7 +149,7 @@ export default function Register() {
                         />
                         <FormPasswordField
                             control={form.control}
-                            name="confirmPassword"
+                            name="password_confirmation"
                             label="Confirm Password"
                             placeholder="Confirm password"
                         />
@@ -167,10 +162,7 @@ export default function Register() {
             </Form>
             <div className="text-sm text-center text-zinc-400">
                 Already have an account?{" "}
-                <Link
-                    href="/login"
-                    className="text-[#00A3FF] hover:text-[#0058FF] transition-colors hover:underline"
-                >
+                <Link href="/login" className="text-[#00A3FF] hover:text-[#0058FF] transition-colors hover:underline">
                     Login here
                 </Link>
             </div>

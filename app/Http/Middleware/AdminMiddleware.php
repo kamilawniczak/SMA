@@ -19,7 +19,7 @@ class AdminMiddleware
     {
         /** @var User $user */
         $user = Auth::user();
-        if (Auth::check() && $user?->isAdmin() && $user->hasRole('admin') && $user->can('manage_users')) {
+        if (Auth::check() && $user?->isAdmin()) {
             return $next($request);
         }
 

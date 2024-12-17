@@ -1,8 +1,10 @@
 import DropdownMenu from "@/Components/DropdownMenu";
 import { Button } from "@/Components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/Components/ui/select";
 import { usersDataTableRowMenu } from "@/Layouts/AdminLayout/constants";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/model";
+import { router } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreVertical } from "lucide-react";
 
@@ -14,9 +16,45 @@ const roleClasses: { [key: string]: string } = {
 };
 
 function getClassForRole(role: string): string {
+    return roleClasses?.[role.toLowerCase()] || "bg-blue-600 text-white dark:bg-blue-500";
+}
+
+export default function RoleDropdown({ userId, currentRole, className }) {
+    const roles = ["admin", "user"];
+
+    const handleRoleChange = (newRole) => {
+        router.put(
+            `/admin/users/${userId}/role`,
+            {
+                role: newRole,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+            },
+        );
+    };
+
     return (
-        roleClasses?.[role.toLowerCase()] ||
-        "bg-blue-600 text-white dark:bg-blue-500"
+        <Select defaultValue={currentRole} onValueChange={handleRoleChange}>
+            <SelectTrigger className="w-[180px]">
+                <span
+                    className={cn(
+                        "inline-block w-full px-2 py-1 text-sm font-medium text-center capitalize rounded-full",
+                        className,
+                    )}
+                >
+                    {currentRole}
+                </span>
+            </SelectTrigger>
+            <SelectContent>
+                {roles.map((role) => (
+                    <SelectItem key={role} value={role}>
+                        {role}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
     );
 }
 
@@ -45,28 +83,28 @@ export const userColumns: ColumnDef<User>[] = [
         accessorKey: "role",
         header: "Role",
         cell: ({ row }) => {
+            const userId = row.getValue<string>("id");
             const role = row.getValue<string>("role");
             const roleClass = getClassForRole(role);
+
             return (
-                <span
-                    className={cn(
-                        "inline-block w-full px-2 py-1 text-sm font-medium text-center capitalize rounded-full",
-                        roleClass
-                    )}
-                >
-                    {role}
-                </span>
+                <div className="flex items-center justify-center">
+                    <RoleDropdown
+                        userId={userId}
+                        currentRole={role}
+                        className={cn(
+                            "inline-block w-full px-2 py-1 text-sm font-medium text-center capitalize rounded-full",
+                            roleClass,
+                        )}
+                    />
+                </div>
             );
         },
     },
     {
         accessorKey: "created_at",
         header: "Created At",
-        cell: ({ row }) => (
-            <span>
-                {new Date(row.getValue("created_at")).toLocaleDateString()}
-            </span>
-        ),
+        cell: ({ row }) => <span>{new Date(row.getValue("created_at")).toLocaleDateString()}</span>,
     },
     {
         accessorKey: "Actions",

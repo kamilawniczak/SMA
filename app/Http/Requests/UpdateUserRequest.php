@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserSex;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Enum;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -12,6 +10,7 @@ class UpdateUserRequest extends FormRequest
     {
         return $this->user()->can('update', $this->route('user'));
     }
+
     public function rules(): array
     {
         return [
@@ -19,7 +18,6 @@ class UpdateUserRequest extends FormRequest
             'surname' => 'required|string|min:2|max:255',
             'phone' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
-            'sex' => ['required', new Enum(UserSex::class)],
             'avatar' => 'nullable',
         ];
     }

@@ -28,4 +28,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('messages', [AdminMessageController::class, 'index'])->name('messages.index');
 });
 
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'can:manage_users']], function () {
+    Route::put('/users/{user}/role', [UserController::class, 'updateRole'])
+        ->name('admin.users.update-role');
+});
+
 require __DIR__.'/auth.php';
