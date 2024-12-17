@@ -62,6 +62,7 @@ export const PasswordChangeForm = ({ user }: { user: User }) => {
                     placeholder="Your current password"
                     inputProps={{
                         disabled: isLoading,
+                        autoComplete: "new-password",
                     }}
                 />
                 <FormPasswordField

@@ -3,10 +3,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs";
 import AdminLayout from "@/Layouts/AdminLayout";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/model";
-import { DeleteAccountForm } from "./Partials/DeleteAccountForm";
-import { PasswordChangeForm } from "./Partials/PasswordChangeForm";
-import { PersonalInfoForm } from "./Partials/PersonalInfoForm";
-import { SettingsSection } from "./Partials/SettingsSection";
+import { DeleteAccountForm } from "./partials/EditPage/DeleteAccountForm";
+import { PasswordChangeForm } from "./partials/EditPage/PasswordChangeForm";
+import { PersonalInfoForm } from "./partials/EditPage/PersonalInfoForm";
+import { SettingsSection } from "./partials/EditPage/SettingsSection";
 
 type SettingsSectionType = {
     id: string;
@@ -49,7 +49,7 @@ export default function Edit({ user }: { user: User }) {
                     </CardHeader>
                     <CardContent>
                         <Tabs defaultValue={settingsSections[0].id} className="w-full">
-                            <TabsList className={cn("grid w-full ", `grid-cols-${settingsSections.length}`)}>
+                            <TabsList className={cn("grid w-full ", "grid-cols-3")}>
                                 {settingsSections.map((section) => (
                                     <TabsTrigger key={section.id} value={section.id}>
                                         {section.title}

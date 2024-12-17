@@ -32,7 +32,7 @@ export const sidebarItems = [
         type: "item",
         title: "Profile",
         icon: UserRoundPen,
-        route: route("profile.edit", 1),
+        route: route("users.edit", 1),
     },
     {
         type: "item",

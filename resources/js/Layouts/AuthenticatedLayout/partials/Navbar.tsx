@@ -21,7 +21,7 @@ export default function Navbar() {
                         {
                             label: "Profile",
                             onSelect: () => {
-                                router.visit(route("profile.edit", user.id));
+                                router.visit(route("users.edit", user.id));
                             },
                         },
                         {
@@ -38,15 +38,9 @@ export default function Navbar() {
                         },
                     ]}
                 >
-                    <Button
-                        variant="ghost"
-                        className="relative rounded-full size-12"
-                    >
+                    <Button variant="ghost" className="relative rounded-full size-12">
                         <Avatar>
-                            <AvatarImage
-                                src="/images/placeholder.svg"
-                                alt="User"
-                            />
+                            <AvatarImage src="/images/placeholder.svg" alt="User" />
                             <AvatarFallback>JD</AvatarFallback>
                         </Avatar>
                     </Button>

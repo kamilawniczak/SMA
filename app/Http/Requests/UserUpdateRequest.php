@@ -6,11 +6,11 @@ use App\Enums\UserSex;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
-class ProfileUpdateRequest extends FormRequest
+class UserUpdateRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('profile'));
+        return $this->user()->can('update', $this->route('user'));
     }
 
     public function rules(): array

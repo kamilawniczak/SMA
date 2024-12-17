@@ -47,7 +47,7 @@ export const PersonalInfoForm = ({ user }: { user: User }) => {
     const { execute, fieldErrors, isLoading } = useAction<PersonalInfoInputs, any>((values) => {
         return new Promise((resolve) => {
             router.post(
-                route("profile.update", { profile: user.id }),
+                route("users.update", user.id),
                 { ...values, _method: "put" },
                 {
                     onSuccess: (page) => {
@@ -56,9 +56,7 @@ export const PersonalInfoForm = ({ user }: { user: User }) => {
                     onError: (errors) => {
                         resolve({ fieldErrors: errors });
                     },
-                    onFinish: () => {
-                        router.reload({ only: ["profile"] });
-                    },
+                    onFinish: () => {},
                 },
             );
         });
