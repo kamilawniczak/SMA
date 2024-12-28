@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminConversationController;
-use App\Http\Controllers\Admin\AdminFileController;
-use App\Http\Controllers\Admin\AdminMessageController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\FileController;
@@ -23,12 +20,9 @@ Route::middleware(['auth'])->group(function () {
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
-    Route::get('conversations', [AdminConversationController::class, 'index'])->name('conversations.index');
-    Route::get('files', [AdminFileController::class, 'index'])->name('files.index');
-    Route::get('messages', [AdminMessageController::class, 'index'])->name('messages.index');
 });
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'can:manage_users']], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     Route::put('/users/{user}/role', [UserController::class, 'updateRole'])
         ->name('admin.users.update-role');
 });

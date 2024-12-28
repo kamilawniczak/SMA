@@ -1,25 +1,7 @@
 import { Option } from "@/Components/DropdownMenu";
 import { Row } from "@tanstack/react-table";
-import {
-    Copy,
-    FolderOpen,
-    Home,
-    MessageSquare,
-    MessagesSquare,
-    Settings,
-    Trash,
-    UserRoundPen,
-    Users,
-} from "lucide-react";
-import { ComponentType, SVGProps } from "react";
+import { Copy, Home, MessagesSquare, Settings, Trash, UserRoundPen, Users } from "lucide-react";
 import { toast } from "react-toastify";
-
-type SidebarItem = {
-    type: "item" | "separator";
-    title: string;
-    icon: ComponentType<SVGProps<SVGSVGElement>>;
-    route: string;
-};
 
 export const sidebarItems = [
     {
@@ -48,24 +30,6 @@ export const sidebarItems = [
         title: "Manage Users",
         icon: Users,
         route: route("admin.users.index"),
-    },
-    {
-        type: "item",
-        title: "Conversations",
-        icon: MessagesSquare,
-        route: route("admin.conversations.index"),
-    },
-    {
-        type: "item",
-        title: "Messages",
-        icon: MessageSquare,
-        route: route("admin.messages.index"),
-    },
-    {
-        type: "item",
-        title: "Files",
-        icon: FolderOpen,
-        route: route("admin.files.index"),
     },
 ];
 export const usersDataTableRowMenu = (row: Row<any>): Option[] => [
