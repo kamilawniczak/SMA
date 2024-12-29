@@ -70,7 +70,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     } = usePaginatedData<Conversation>({
         url: route("api.conversations.index"),
     });
-
+    console.log(conversations);
     const {
         data: messages,
         setData: setMessages,

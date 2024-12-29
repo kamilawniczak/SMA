@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/Components/ui/button";
 import { useChat } from "@/Context/ChatContext";
 import SidebarHeader from "@/Layouts/Components/SidebarHeader";
 import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
+import { debounce } from "@/lib/debounce";
 import { Link } from "@inertiajs/react";
 import { LogOut, SearchIcon } from "lucide-react";
 import { Input } from "../../../Components/ui/input";
@@ -12,20 +13,23 @@ import ConversationList from "./ConversationList";
 
 export default function Sidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
-    const [searchTerm, setSearchTerm] = useState("");
 
     const { fetchMoreConversations, resetConversations } = useChat();
 
-    // useEffect(() => {
-    // fetchMoreConversations({
-    //     global: searchTerm,
-    // });
-    // }, [searchTerm]);
+    const debouncedFetch = useMemo(
+        () =>
+            debounce((term: string) => {
+                resetConversations();
+                fetchMoreConversations({
+                    global: term,
+                    page: 1,
+                });
+            }, 300),
+        [],
+    );
 
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-        // const searchTerm = e.target.value;
-        // resetConversations();
-        // setSearchTerm(searchTerm);
+        debouncedFetch(e.target.value);
     };
 
     return (
@@ -35,10 +39,7 @@ export default function Sidebar() {
                 isCollapsed ? "w-20" : "w-80",
             )}
         >
-            <SidebarToggleButton
-                isCollapsed={isCollapsed}
-                onToggle={() => setIsCollapsed(!isCollapsed)}
-            />
+            <SidebarToggleButton isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
             <SidebarHeader />
 
             <div className="p-2">
@@ -56,11 +57,7 @@ export default function Sidebar() {
 
             <ConversationList />
             <div className="p-4 mt-auto border-t">
-                <Button
-                    asChild
-                    variant="ghost"
-                    className="justify-start w-full"
-                >
+                <Button asChild variant="ghost" className="justify-start w-full">
                     <Link href={route("logout")} method="post">
                         <LogOut className="w-4 h-4 mr-2" />
                         {!isCollapsed && <span>Logout</span>}
