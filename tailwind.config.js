@@ -1,5 +1,5 @@
-import defaultTheme from "tailwindcss/defaultTheme";
 import forms from "@tailwindcss/forms";
+import defaultTheme from "tailwindcss/defaultTheme";
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -10,7 +10,6 @@ export default {
         "./resources/views/**/*.blade.php",
         "./resources/js/**/*.tsx",
     ],
-
     theme: {
         extend: {
             fontFamily: {
@@ -63,8 +62,23 @@ export default {
                     5: "hsl(var(--chart-5))",
                 },
             },
+            keyframes: {
+                size: {
+                    "0%, 100%": { transform: "scale(1) rotate(0deg)" },
+                    "50%": { transform: "scale(1.2) rotate(180deg)" },
+                },
+                "size-reverse": {
+                    "0%, 100%": { transform: "scale(1) rotate(0deg)" },
+                    "50%": { transform: "scale(0.8) rotate(-180deg)" },
+                },
+            },
+            animation: {
+                "spin-slow": "spin 3s linear infinite",
+                "spin-reverse": "spin 2s linear infinite reverse",
+                "size-pulse": "size 4s ease-in-out infinite",
+                "size-pulse-reverse": "size-reverse 3s ease-in-out infinite",
+            },
         },
     },
-
     plugins: [forms, require("tailwindcss-animate")],
 };

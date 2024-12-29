@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 
+import EmptyState from "@/Components/EmptyState";
+import Spinner from "@/Components/Spinner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import { usePaginatedData } from "@/Hooks/usePaginatedData";
 import { debounce } from "@/lib/debounce";
 import { UserResource } from "@/types/model";
-import { UsersIcon } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import UserCard from "./UserCard";
 import UserSearchForm from "./UserSearchForm";
 
 export default function UsersList() {
-    const [searchTerm, setSearchTerm] = useState<string | undefined>("");
+    const [searchTerm, setSearchTerm] = useState<string | undefined>();
     const {
         data: users,
+        isLoading,
         hasMorePages,
         fetchData: fetchMoreUsers,
         resetData: resetUsers,
@@ -41,6 +44,8 @@ export default function UsersList() {
         debouncedFetch(search);
     };
 
+    const showEmptyState = users.length === 0 && !isLoading;
+
     return (
         <div className="container px-4 py-10 mx-auto">
             <Card className="w-full max-w-4xl mx-auto">
@@ -60,25 +65,16 @@ export default function UsersList() {
                             dataLength={users.length}
                             next={fetchMoreUsers}
                             hasMore={hasMorePages}
-                            loader={
-                                <div className="flex justify-center my-4">
-                                    <div className="w-8 h-8 border-4 border-gray-200 rounded-full border-t-blue-500 animate-spin"></div>
-                                </div>
-                            }
+                            loader={<Spinner />}
                             scrollableTarget="usersScrollableDiv"
                         >
-                            {users.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center p-8 text-center">
-                                    <div className="text-muted-foreground">
-                                        <UsersIcon className="w-12 h-12 mx-auto mb-4" />
-                                        <h3 className="text-lg font-medium">No users found</h3>
-                                        {searchTerm && (
-                                            <p className="text-sm">
-                                                No results for "{searchTerm}". Try different search terms.
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
+                            {showEmptyState ? (
+                                <EmptyState
+                                    icon={MessageSquare}
+                                    title="No users found"
+                                    description={`No results for "${searchTerm}". Try different search terms.`}
+                                    iconClassName="text-muted-foreground/50"
+                                />
                             ) : (
                                 <div className="space-y-4">
                                     {users.map((user) => (
