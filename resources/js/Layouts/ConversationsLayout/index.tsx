@@ -13,7 +13,6 @@ interface AuthenticatedLayoutProps {
 }
 
 export default function ConversationsLayout({ children, title }: AuthenticatedLayoutProps) {
-    // const { currentConversationId } = useChat();
     return (
         <Providers>
             <Head title={title} />

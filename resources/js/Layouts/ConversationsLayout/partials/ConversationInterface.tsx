@@ -1,5 +1,5 @@
 import { useChat } from "@/Context/ChatContext";
-import { MessageSquare } from "lucide-react";
+import { MessageSquareCode } from "lucide-react";
 import ConversationTypingIndicator from "./ConversationTypingIndicator";
 import MessageInput from "./MessageInput";
 
@@ -8,9 +8,11 @@ export default function ConversationInterface() {
 
     if (!currentConversationId) {
         return (
-            <div className="flex flex-col items-center justify-center flex-1 gap-4 text-muted-foreground">
-                <MessageSquare className="w-16 h-16" />
-                <p className="text-xl font-medium">Select a conversation to start messaging</p>
+            <div className="flex flex-col items-center justify-center flex-1 gap-4 duration-500 text-muted-foreground animate-in fade-in slide-in-from-bottom-8">
+                <MessageSquareCode className="duration-1000 size-36 animate-bounce" />
+                <p className="text-xl font-medium duration-700 delay-200 animate-in fade-in slide-in-from-bottom-4">
+                    Select a conversation to start messaging
+                </p>
             </div>
         );
     }
