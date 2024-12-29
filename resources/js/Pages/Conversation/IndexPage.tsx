@@ -1,9 +1,7 @@
-import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import ConversationsLayout from "@/Layouts/ConversationsLayout";
 
 export default function ConversationPage() {
     return null;
 }
 
-ConversationPage.layout = (page: React.ReactNode) => (
-    <AuthenticatedLayout children={page} title="Home" />
-);
+ConversationPage.layout = (page: React.ReactNode) => <ConversationsLayout children={page} title="Home" />;

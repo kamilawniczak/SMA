@@ -2,13 +2,7 @@ import { usePaginatedData } from "@/Hooks/usePaginatedData";
 import { Conversation, Message, UserResource } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import axios from "axios";
-import React, {
-    createContext,
-    ReactNode,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 interface TypingStatus {
     conversationId: number;
@@ -24,14 +18,9 @@ interface ChatContextProps {
     updateConversationStatusByUser: (userId: number, isOnline: boolean) => void;
     currentConversationId: number;
     setCurrentConversationId: React.Dispatch<React.SetStateAction<number>>;
-    updateConversationLastMessage: (
-        conversationId: number,
-        lastMessage: Message,
-    ) => void;
+    updateConversationLastMessage: (conversationId: number, lastMessage: Message) => void;
     allConversationIds: number[];
-    fetchMoreConversations: (
-        additionalParams?: Record<string, any>,
-    ) => Promise<void>;
+    fetchMoreConversations: (additionalParams?: Record<string, any>) => Promise<void>;
     hasMoreConversations: boolean;
     resetConversations: () => void;
 
@@ -42,22 +31,14 @@ interface ChatContextProps {
     replaceMessage: (id: number, newMessage: Message) => void;
     removeMessage: (messageId: string | number) => void;
     getMessageById: (messageId: string | number) => Message | undefined;
-    fetchOlderMessages: (
-        additionalParams?: Record<string, any>,
-    ) => Promise<void>;
+    fetchOlderMessages: (additionalParams?: Record<string, any>) => Promise<void>;
     hasMoreMessages: boolean;
 
     // Typing Users
     typingUsers: { [conversationId: number]: UserResource[] };
-    setTypingUsers: React.Dispatch<
-        React.SetStateAction<{ [conversationId: number]: UserResource[] }>
-    >;
+    setTypingUsers: React.Dispatch<React.SetStateAction<{ [conversationId: number]: UserResource[] }>>;
     handleTyping: (isTyping: boolean) => void;
-    updateTypingStatus: ({
-        conversationId,
-        userId,
-        isTyping,
-    }: TypingStatus) => void;
+    updateTypingStatus: ({ conversationId, userId, isTyping }: TypingStatus) => void;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
@@ -75,12 +56,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }>({});
 
     const [allConversationIds, setAllConversationIds] = useState<number[]>([]);
-    const [currentConversationId, setCurrentConversationId] = useState<number>(
-        () => {
-            const conversationId = url.split("/").pop();
-            return +conversationId!;
-        },
-    );
+    const [currentConversationId, setCurrentConversationId] = useState<number>(() => {
+        const conversationId = url.split("/").pop();
+        return +conversationId!;
+    });
     const {
         data: conversations,
         setData: setConversations,
@@ -106,6 +85,14 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         combineData: (oldData, newData) => [...newData, ...oldData],
         transformData: (data) => data.reverse(),
     });
+
+    useEffect(() => {
+        const newConversationId = +url.split("/").pop()!;
+
+        if (newConversationId !== currentConversationId) {
+            setCurrentConversationId(newConversationId);
+        }
+    }, [url, currentConversationId]);
 
     useEffect(() => {
         initialFetchMessages();
@@ -142,44 +129,25 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         setConversations((prevConversations) => {
             const uniqueNewConversations = newConversations.filter(
                 (newConversation) =>
-                    !prevConversations.some(
-                        (prevConversation) =>
-                            prevConversation.id === newConversation.id,
-                    ),
+                    !prevConversations.some((prevConversation) => prevConversation.id === newConversation.id),
             );
             return [...prevConversations, ...uniqueNewConversations];
         });
     };
 
-    const updateConversationStatusByUser = (
-        userId: number,
-        isOnline: boolean,
-    ) => {
+    const updateConversationStatusByUser = (userId: number, isOnline: boolean) => {
         setConversations((prevConversations) =>
             prevConversations.map((conversation) => {
-                const isUserInConversation = conversation.participants.some(
-                    (participant) => participant.id === userId,
-                );
+                const isUserInConversation = conversation.participants.some((participant) => participant.id === userId);
 
-                return isUserInConversation
-                    ? { ...conversation, is_online: isOnline }
-                    : conversation;
+                return isUserInConversation ? { ...conversation, is_online: isOnline } : conversation;
             }),
         );
     };
-    const updateConversationLastMessage = (
-        conversationId: number,
-        lastMessage: Message,
-    ) => {
-        const content =
-            lastMessage.content ||
-            (lastMessage.files?.length ? "[File Attachment]" : "");
+    const updateConversationLastMessage = (conversationId: number, lastMessage: Message) => {
+        const content = lastMessage.content || (lastMessage.files?.length ? "[File Attachment]" : "");
         setConversations((prevConversations) =>
-            prevConversations.map((conv) =>
-                conv.id === conversationId
-                    ? { ...conv, last_message: content }
-                    : conv,
-            ),
+            prevConversations.map((conv) => (conv.id === conversationId ? { ...conv, last_message: content } : conv)),
         );
     };
 
@@ -188,23 +156,18 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const addMessages = (newMessages: Message[]) => {
         setMessages((prevMessages) => {
             const uniqueNewMessages = newMessages.filter(
-                (newMsg) =>
-                    !prevMessages.some((prevMsg) => prevMsg.id === newMsg.id),
+                (newMsg) => !prevMessages.some((prevMsg) => prevMsg.id === newMsg.id),
             );
             return [...prevMessages, ...uniqueNewMessages];
         });
     };
 
     const replaceMessage = (id: number, newMessage: Message) => {
-        setMessages((prevMessages) =>
-            prevMessages.map((msg) => (msg.id === id ? newMessage : msg)),
-        );
+        setMessages((prevMessages) => prevMessages.map((msg) => (msg.id === id ? newMessage : msg)));
     };
 
     const removeMessage = (messageId: string | number) => {
-        setMessages((prevMessages) =>
-            prevMessages.filter((msg) => msg.id !== messageId),
-        );
+        setMessages((prevMessages) => prevMessages.filter((msg) => msg.id !== messageId));
     };
 
     const getMessageById = (messageId: string | number) => {
@@ -214,28 +177,17 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const handleTyping = (isTyping: boolean) => {
         if (!currentConversationId) return;
 
-        window.Echo.private(`conversation.${currentConversationId}`).whisper(
-            "typing",
-            {
-                user_id: user.id,
-                isTyping,
-            },
-        );
+        window.Echo.private(`conversation.${currentConversationId}`).whisper("typing", {
+            user_id: user.id,
+            isTyping,
+        });
     };
-    const updateTypingStatus = ({
-        conversationId,
-        userId,
-        isTyping,
-    }: TypingStatus) => {
+    const updateTypingStatus = ({ conversationId, userId, isTyping }: TypingStatus) => {
         setTypingUsers((prev) => {
-            const conversation = conversations.find(
-                (c) => c.id === conversationId,
-            );
+            const conversation = conversations.find((c) => c.id === conversationId);
             if (!conversation) return prev;
 
-            const typingUser = conversation.participants.find(
-                (p) => p.id === userId,
-            );
+            const typingUser = conversation.participants.find((p) => p.id === userId);
             if (!typingUser) return prev;
 
             const currentTypingUsers = prev[conversationId] ?? [];
@@ -251,9 +203,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             if (!isTyping && userExists) {
                 return {
                     ...prev,
-                    [conversationId]: currentTypingUsers.filter(
-                        (u) => u.id !== userId,
-                    ),
+                    [conversationId]: currentTypingUsers.filter((u) => u.id !== userId),
                 };
             }
 
