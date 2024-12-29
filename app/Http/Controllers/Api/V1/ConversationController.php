@@ -15,11 +15,6 @@ class ConversationController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        if(!auth()->user()){
-        abort(401);
-        }
-
-
         if ($request->has('ids_only') && $request->boolean('ids_only')) {
             $allConversationIds = Conversation::forParticipant(auth()->user())->pluck('id');
 
