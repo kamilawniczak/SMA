@@ -5,13 +5,12 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 import { Form } from "@/Components/ui/form";
-import { Link, router } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 
 import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
 import PrimaryButton from "@/Components/PrimaryButton";
-import { useAction } from "@/Hooks/useAction";
-import { useFieldErrors } from "@/Hooks/useFieldErrors";
+import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import AuthLayout from "@/Layouts/AuthLayout";
 import { toast } from "react-toastify";
 
@@ -31,28 +30,17 @@ export default function Login() {
         },
     });
 
-    const { execute, fieldErrors, isLoading } = useAction<LoginInput, any>(
-        (values) => {
-            return new Promise((resolve) => {
-                router.post(route("login"), values, {
-                    onSuccess: (page) => {
-                        resolve({ data: page.props });
-                    },
-                    onError: (errors) => {
-                        resolve({ fieldErrors: errors });
-                    },
-                });
-            });
+    const { execute, fieldErrors, isLoading } = useInertiaRequest<LoginInput>({
+        form,
+        url: route("login"),
+        onSuccess: () => {
+            toast.success("Login successful!");
+            form.reset();
         },
-        {
-            onError: () => {
-                toast.error("An unexpected error occurred. Please try again.");
-                form.reset();
-            },
+        onError: (errors) => {
+            toast.error("Login failed. Please check your credentials.");
         },
-    );
-
-    useFieldErrors(form, fieldErrors);
+    });
 
     const onSubmit = (values: LoginInput) => {
         execute(values);
@@ -64,15 +52,10 @@ export default function Login() {
                 <h1 className="font-sans text-4xl font-bold text-transparent whitespace-nowrap bg-gradient-to-r from-blue-500 via-cyan-500 to-green-500 bg-clip-text">
                     SMAHUB
                 </h1>
-                <p className="text-zinc-400">
-                    Enter your credentials to access your account
-                </p>
+                <p className="text-zinc-400">Enter your credentials to access your account</p>
             </div>
             <Form {...form}>
-                <form
-                    onSubmit={form.handleSubmit(onSubmit)}
-                    className="space-y-4"
-                >
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     <FormInputField
                         control={form.control}
                         name="email"
@@ -105,6 +88,4 @@ export default function Login() {
     );
 }
 
-Login.layout = (page: React.ReactNode) => (
-    <AuthLayout title="Login">{page}</AuthLayout>
-);
+Login.layout = (page: React.ReactNode) => <AuthLayout title="Login">{page}</AuthLayout>;

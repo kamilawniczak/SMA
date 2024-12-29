@@ -1,6 +1,6 @@
 import { PaginatedData } from "@/types";
-import axios from "axios";
 import { useState } from "react";
+import { useAxiosRequest } from "./useAxiosRequest";
 
 interface UsePaginatedDataOptions<T> {
     url: string;
@@ -18,24 +18,17 @@ export const usePaginatedData = <T>({
     combineData,
 }: UsePaginatedDataOptions<T>) => {
     const [data, setData] = useState<T[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
     const [hasMorePages, setHasMorePages] = useState(true);
     const [params, setParams] = useState<Record<string, any>>({
         page: 1,
         ...initialParams,
     });
 
-    const fetchData = async (additionalParams: Record<string, any> = {}) => {
-        if (isLoading || !hasMorePages) return;
-
-        const mergedParams = { ...params, ...additionalParams };
-        setIsLoading(true);
-        try {
-            const response = await axios.get(url, {
-                params: mergedParams,
-            });
-
-            const paginatedData: PaginatedData<T> = response.data;
+    const { execute, isLoading } = useAxiosRequest<Record<string, any>, PaginatedData<T>>({
+        url,
+        method: "get",
+        onSuccess: (response) => {
+            const paginatedData = response.data;
             let newData: T[] = paginatedData.data;
 
             if (transformData) {
@@ -44,13 +37,8 @@ export const usePaginatedData = <T>({
 
             if (newData && newData.length > 0) {
                 setData((prevData) => {
-                    let combinedData: T[];
+                    const combinedData = combineData ? combineData(prevData, newData) : [...prevData, ...newData];
 
-                    if (combineData) {
-                        combinedData = combineData(prevData, newData);
-                    } else {
-                        combinedData = [...prevData, ...newData];
-                    }
                     onNewData?.(combinedData);
                     return combinedData;
                 });
@@ -67,11 +55,14 @@ export const usePaginatedData = <T>({
                     page: currentPageFromResponse + 1,
                 }));
             }
-        } catch (error) {
-            console.error("Error fetching data:", error);
-        } finally {
-            setIsLoading(false);
-        }
+        },
+    });
+
+    const fetchData = async (additionalParams: Record<string, any> = {}) => {
+        if (isLoading || !hasMorePages) return;
+
+        const mergedParams = { ...params, ...additionalParams };
+        await execute(mergedParams);
     };
 
     const resetData = () => {

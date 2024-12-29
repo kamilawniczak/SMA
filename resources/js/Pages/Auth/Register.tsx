@@ -11,10 +11,9 @@ import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
 import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import PrimaryButton from "@/Components/PrimaryButton";
-import { useAction } from "@/Hooks/useAction";
-import { useFieldErrors } from "@/Hooks/useFieldErrors";
+import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import AuthLayout from "@/Layouts/AuthLayout";
-import { Link, router } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import { toast } from "react-toastify";
 
 const registerSchema = z
@@ -50,28 +49,17 @@ export default function Register() {
         },
     });
 
-    const { execute, fieldErrors, isLoading } = useAction<RegisterInput, any>(
-        (values) => {
-            return new Promise((resolve) => {
-                router.post(route("register"), values, {
-                    onSuccess: (page) => {
-                        resolve({ data: page.props });
-                    },
-                    onError: (errors) => {
-                        resolve({ fieldErrors: errors });
-                    },
-                });
-            });
+    const { execute, fieldErrors, isLoading } = useInertiaRequest<RegisterInput>({
+        form,
+        url: route("register"),
+        onSuccess: () => {
+            toast.success("Registration successful!");
+            form.reset();
         },
-        {
-            onError: () => {
-                toast.error("An unexpected error occurred. Please try again.");
-                form.reset();
-            },
+        onError: (errors) => {
+            toast.error("Registration failed. Please check the form for errors.");
         },
-    );
-
-    useFieldErrors(form, fieldErrors);
+    });
 
     const onSubmit = (values: RegisterInput) => {
         execute(values);
