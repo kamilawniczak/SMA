@@ -1,8 +1,8 @@
-import { createContext, useContext, ReactNode, useEffect, useRef } from "react";
-import { Message, User } from "@/types/model";
-import { useChat } from "./ChatContext";
-import { usePage } from "@inertiajs/react";
 import { equal } from "@/lib/equal";
+import { Conversation, Message, User } from "@/types/model";
+import { usePage } from "@inertiajs/react";
+import { createContext, ReactNode, useContext, useEffect, useRef } from "react";
+import { useChat } from "./ChatContext";
 
 interface SocketContextProps {}
 
@@ -19,6 +19,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         updateTypingStatus,
         updateConversationLastMessage,
         allConversationIds,
+        addConversations,
         conversations,
     } = useChat();
 
@@ -59,6 +60,21 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     }, [user, prevAllConversationIds.current]);
 
     useEffect(() => {
+        if (!user) return;
+
+        const channelName = `user.${user.id}`;
+        const channel = window.Echo.private(channelName);
+
+        channel.listen(".conversation.created", (data: { conversation: Conversation }) => {
+            addConversations([data.conversation]);
+        });
+
+        return () => {
+            window.Echo.leave(channelName);
+        };
+    }, [user]);
+
+    useEffect(() => {
         subscribeToAllConversations();
 
         return () => {
@@ -80,26 +96,19 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
                     setMessages((prevMessages) =>
-                        prevMessages.map((msg) =>
-                            msg.id === data.message.id ? data.message : msg
-                        )
+                        prevMessages.map((msg) => (msg.id === data.message.id ? data.message : msg)),
                     );
                 })
                 .listen(".message.deleted", (data: { messageId: number }) => {
-                    setMessages((prevMessages) =>
-                        prevMessages.filter((msg) => msg.id !== data.messageId)
-                    );
+                    setMessages((prevMessages) => prevMessages.filter((msg) => msg.id !== data.messageId));
                 })
-                .listenForWhisper(
-                    "typing",
-                    (data: { user_id: number; isTyping: boolean }) => {
-                        updateTypingStatus({
-                            conversationId,
-                            userId: data.user_id,
-                            isTyping: data.isTyping,
-                        });
-                    }
-                );
+                .listenForWhisper("typing", (data: { user_id: number; isTyping: boolean }) => {
+                    updateTypingStatus({
+                        conversationId,
+                        userId: data.user_id,
+                        isTyping: data.isTyping,
+                    });
+                });
         });
     };
 
@@ -118,9 +127,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         updateConversationLastMessage(conversationId, message);
     }
 
-    return (
-        <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>
-    );
+    return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };
 
 export const useSocket = (): SocketContextProps => {

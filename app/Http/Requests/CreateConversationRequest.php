@@ -19,8 +19,8 @@ class CreateConversationRequest extends FormRequest
             'user_id' => [
                 'required',
                 'exists:users,id',
-                $this->validateUniqueConversation(...)
-            ]
+                $this->validateUniqueConversation(...),
+            ],
         ];
     }
 
@@ -30,8 +30,7 @@ class CreateConversationRequest extends FormRequest
             $hasExistingConversation = auth()->user()
                 ->conversations()
                 ->where('type', ConversationType::ONE_TO_ONE)
-                ->whereHas('participants', fn($q) => 
-                    $q->where('user_id', $value)
+                ->whereHas('participants', fn ($q) => $q->where('user_id', $value)
                 )
                 ->exists();
 
@@ -41,12 +40,11 @@ class CreateConversationRequest extends FormRequest
         };
     }
 
-
     public function messages(): array
     {
         return [
             'user_id.required' => 'User is required to start a conversation.',
-            'user_id.exists' => 'Selected user does not exist.'
+            'user_id.exists' => 'Selected user does not exist.',
         ];
     }
 }
