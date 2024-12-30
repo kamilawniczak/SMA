@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\ConversationType;
 use App\Events\ConversationCreated;
+use App\Events\ConversationDeleted;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateConversationRequest;
 use App\Http\Resources\ConversationResource;
@@ -46,6 +47,7 @@ class ConversationController extends Controller
     {
         try {
             $validatedData = $request->validated();
+            $initiatorId = auth()->id();
 
             $conversation = DB::transaction(function () use ($validatedData) {
                 $conversation = Conversation::create([
@@ -60,7 +62,7 @@ class ConversationController extends Controller
                 return $conversation;
             });
 
-            broadcast(new ConversationCreated($conversation))->toOthers();
+            broadcast(new ConversationCreated($conversation, $initiatorId))->toOthers();
 
             return response()->json([
                 'conversation' => ConversationResource::make($conversation),
@@ -81,14 +83,6 @@ class ConversationController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
@@ -99,8 +93,19 @@ class ConversationController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Conversation $conversation): JsonResponse
     {
-        //
+        $initiatorId = auth()->id();
+
+        DB::transaction(function () use ($conversation) {
+            $conversation->delete();
+        });
+
+        broadcast(new ConversationDeleted($conversation, $initiatorId))
+            ->toOthers();
+
+        return response()->json([
+            'message' => 'Conversation deleted successfully',
+        ]);
     }
 }

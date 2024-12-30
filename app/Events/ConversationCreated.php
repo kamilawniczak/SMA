@@ -14,20 +14,23 @@ class ConversationCreated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Conversation $conversation) {}
+    public function __construct(public Conversation $conversation, private int $initiatorId) {}
 
     public function broadcastWith(): array
     {
         return [
-            'conversation' => ConversationResource::make($this->conversation)->resolve(),
+            'conversation' => ConversationResource::make($this->conversation)
+                ->additional(['initiator_id' => $this->initiatorId])
+                ->resolve(),
         ];
     }
 
     public function broadcastOn(): array
     {
-        return $this->conversation->participants->map(function ($participant) {
-            return new PrivateChannel("user.{$participant->user_id}");
-        })->toArray();
+        return $this->conversation->participants
+            ->whereNot('id', $this->initiatorId)
+            ->map(fn ($participant) => new PrivateChannel("user.{$participant->id}"))
+            ->toArray();
     }
 
     public function broadcastAs(): string

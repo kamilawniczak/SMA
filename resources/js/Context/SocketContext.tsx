@@ -18,6 +18,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         setTypingUsers,
         updateTypingStatus,
         updateConversationLastMessage,
+        removeConversation,
         allConversationIds,
         addConversations,
         conversations,
@@ -65,14 +66,18 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         const channelName = `user.${user.id}`;
         const channel = window.Echo.private(channelName);
 
-        channel.listen(".conversation.created", (data: { conversation: Conversation }) => {
-            addConversations([data.conversation]);
-        });
+        channel
+            .listen(".conversation.created", (data: { conversation: Conversation }) => {
+                addConversations([data.conversation]);
+            })
+            .listen(".conversation.deleted", (data: { conversation_id: number }) => {
+                removeConversation(data.conversation_id);
+            });
 
         return () => {
             window.Echo.leave(channelName);
         };
-    }, [user]);
+    }, [user, conversations]);
 
     useEffect(() => {
         subscribeToAllConversations();

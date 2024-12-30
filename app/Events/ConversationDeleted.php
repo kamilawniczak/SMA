@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Models\Conversation;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -12,20 +13,24 @@ class ConversationDeleted implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public int $conversationId, public array $participantIds) {}
+    public function __construct(
+        public Conversation $conversation,
+        private int $initiatorId
+    ) {}
 
     public function broadcastWith(): array
     {
         return [
-            'conversationId' => $this->conversationId,
+            'conversation_id' => $this->conversation->id,
         ];
     }
 
     public function broadcastOn(): array
     {
-        return array_map(function ($userId) {
-            return new PrivateChannel("user.{$userId}");
-        }, $this->participantIds);
+        return $this->conversation->participants
+            ->whereNot('id', $this->initiatorId)
+            ->map(fn ($participant) => new PrivateChannel("user.{$participant->id}"))
+            ->toArray();
     }
 
     public function broadcastAs(): string

@@ -1,6 +1,6 @@
 import { usePaginatedData } from "@/Hooks/usePaginatedData";
 import { Conversation, Message, UserResource } from "@/types/model";
-import { usePage } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 import axios from "axios";
 import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
@@ -23,6 +23,7 @@ interface ChatContextProps {
     fetchMoreConversations: (additionalParams?: Record<string, any>) => Promise<void>;
     hasMoreConversations: boolean;
     resetConversations: () => void;
+    removeConversation: (conversationId: number) => void;
 
     // Messages
     messages: Message[];
@@ -70,7 +71,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     } = usePaginatedData<Conversation>({
         url: route("api.conversations.index"),
     });
-    console.log(conversations);
     const {
         data: messages,
         setData: setMessages,
@@ -133,6 +133,18 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             );
             return [...prevConversations, ...uniqueNewConversations];
         });
+    };
+    const removeConversation = (conversationId: number) => {
+        setConversations((prevConversations) =>
+            prevConversations.filter((conversation) => conversation.id !== conversationId),
+        );
+
+        if (currentConversationId === conversationId) {
+            router.visit(route("conversations.index"));
+
+            setCurrentConversationId(NaN);
+            setMessages([]);
+        }
     };
 
     const updateConversationStatusByUser = (userId: number, isOnline: boolean) => {
@@ -225,6 +237,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 updateConversationLastMessage,
                 allConversationIds,
                 resetConversations,
+                removeConversation,
 
                 // Messages
                 messages,

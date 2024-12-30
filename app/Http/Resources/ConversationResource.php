@@ -17,7 +17,7 @@ class ConversationResource extends JsonResource
      */
     public function toArray($request): array
     {
-        $currentUserId = auth()->id();
+        $currentUserId = $this->additional['initiator_id'] ?? auth()->id();
         $otherParticipant = $this->getOtherParticipant($currentUserId);
 
         if ($this->type === ConversationType::ONE_TO_ONE->value) {
