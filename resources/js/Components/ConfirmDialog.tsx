@@ -10,59 +10,58 @@ import {
     AlertDialogTrigger,
 } from "@/Components/ui/alert-dialog";
 import { Button, ButtonProps } from "@/Components/ui/button";
-import { useState } from "react";
+import { Loader } from "lucide-react";
+import { ReactNode, useState } from "react";
 
 interface ConfirmDialogProps {
-    triggerButtonText: string;
-    title: string;
-    description: string;
-    confirmButtonText: string;
-    onConfirm: () => void;
-    loading?: boolean;
+    triggerElement: ReactNode;
+    dialogTitle: string;
+    dialogDescription: string;
+    confirmLabel: string;
+    onConfirmClick: () => void;
+    isLoading?: boolean;
+    disabled?: boolean;
     triggerButtonProps?: ButtonProps;
     confirmButtonProps?: ButtonProps;
 }
 
 export const ConfirmDialog = ({
-    triggerButtonText,
-    title,
-    description,
-    confirmButtonText,
-    onConfirm,
-    loading = false,
+    triggerElement,
+    dialogTitle,
+    dialogDescription,
+    confirmLabel,
+    onConfirmClick,
+    isLoading = false,
+    disabled = false,
     triggerButtonProps,
     confirmButtonProps,
 }: ConfirmDialogProps) => {
-    const [open, setOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
             <AlertDialogTrigger asChild>
-                <Button {...triggerButtonProps} disabled={loading}>
-                    {triggerButtonText}
+                <Button {...triggerButtonProps} disabled={isLoading || disabled}>
+                    {isLoading ? <Loader className="animate-spin " /> : triggerElement}
                 </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>{title}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        {description}
-                    </AlertDialogDescription>
+                    <AlertDialogTitle>{dialogTitle}</AlertDialogTitle>
+                    <AlertDialogDescription>{dialogDescription}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>
-                        Cancel
-                    </AlertDialogCancel>
+                    <AlertDialogCancel disabled={disabled || isLoading}>Cancel</AlertDialogCancel>
                     <AlertDialogAction asChild>
                         <Button
                             onClick={() => {
-                                onConfirm();
-                                setOpen(false);
+                                onConfirmClick();
+                                setIsOpen(false);
                             }}
-                            disabled={loading}
+                            disabled={disabled || isLoading}
                             {...confirmButtonProps}
                         >
-                            {confirmButtonText}
+                            {confirmLabel}
                         </Button>
                     </AlertDialogAction>
                 </AlertDialogFooter>

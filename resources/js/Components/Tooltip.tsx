@@ -1,31 +1,20 @@
 import React from "react";
-import {
-    Tooltip as ShadTooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "./ui/tooltip";
+import { Tooltip as ShadTooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 
-import { cn } from "@/lib/utils";
-
-export default function Tooltip({
-    children,
-    tooltipContent,
-    className,
-}: TooltipProps) {
-    return (
-        <TooltipProvider>
-            <ShadTooltip>
-                <TooltipTrigger asChild>{children}</TooltipTrigger>
-                <TooltipContent className={cn(className)}>
-                    {tooltipContent}
-                </TooltipContent>
-            </ShadTooltip>
-        </TooltipProvider>
-    );
-}
 interface TooltipProps {
     children: React.ReactNode;
     tooltipContent: string;
     className?: string;
+    tooltipProps?: React.ComponentProps<typeof TooltipContent>;
+}
+
+export default function Tooltip({ children, tooltipContent, tooltipProps }: TooltipProps) {
+    return (
+        <TooltipProvider>
+            <ShadTooltip>
+                <TooltipTrigger asChild>{children}</TooltipTrigger>
+                <TooltipContent {...tooltipProps}>{tooltipContent}</TooltipContent>
+            </ShadTooltip>
+        </TooltipProvider>
+    );
 }

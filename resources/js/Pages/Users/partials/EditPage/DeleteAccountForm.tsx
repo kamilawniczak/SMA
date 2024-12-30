@@ -66,14 +66,17 @@ export function DeleteAccountForm({ user }: { user: User }) {
                 />
 
                 <ConfirmDialog
-                    triggerButtonText="Delete Account"
-                    title="Are you absolutely sure?"
-                    description="This action cannot be undone. This will permanently delete your account and remove your data from our servers."
-                    confirmButtonText="Yes, delete my account"
-                    onConfirm={form.handleSubmit(onSubmit)}
-                    loading={isLoading}
+                    triggerElement="Delete Account"
+                    dialogTitle="Are you absolutely sure?"
+                    dialogDescription="This action cannot be undone. This will permanently delete your account and remove your data from our servers."
+                    confirmLabel="Yes, delete my account"
+                    onConfirmClick={form.handleSubmit(onSubmit)}
+                    isLoading={isLoading}
                     triggerButtonProps={{ variant: "destructive" }}
-                    confirmButtonProps={{ variant: "destructive" }}
+                    confirmButtonProps={{
+                        variant: "destructive",
+                        className: "bg-destructive hover:bg-destructive/90",
+                    }}
                 />
             </form>
         </Form>
