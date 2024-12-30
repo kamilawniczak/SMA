@@ -4,17 +4,11 @@ namespace App\Events;
 
 use App\Http\Resources\ConversationResource;
 use App\Models\Conversation;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
-class ConversationCreated implements ShouldBroadcast
+class ConversationCreated extends BaseEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
-
-    public function __construct(public Conversation $conversation, private int $initiatorId) {}
+    public function __construct(public Conversation $conversation, public int $initiatorId) {}
 
     public function broadcastWith(): array
     {
@@ -28,7 +22,7 @@ class ConversationCreated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return $this->conversation->participants
-            ->whereNot('id', $this->initiatorId)
+            ->reject(fn ($participant) => $participant->id === $this->initiatorId)
             ->map(fn ($participant) => new PrivateChannel("user.{$participant->id}"))
             ->toArray();
     }

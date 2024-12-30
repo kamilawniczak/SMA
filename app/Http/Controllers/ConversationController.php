@@ -34,7 +34,6 @@ class ConversationController extends Controller
     {
         try {
             $validatedData = $request->validated();
-            $initiatorId = auth()->id();
 
             $conversation = DB::transaction(function () use ($validatedData) {
                 $conversation = Conversation::create([
@@ -49,7 +48,7 @@ class ConversationController extends Controller
                 return $conversation;
             });
 
-            broadcast(new ConversationCreated($conversation, $initiatorId))->toOthers();
+            broadcast(new ConversationCreated($conversation, auth()->id()))->toOthers();
 
             return to_route('conversations.show', $conversation);
 
@@ -65,15 +64,17 @@ class ConversationController extends Controller
 
     public function destroy(Conversation $conversation): RedirectResponse
     {
+        $this->authorize('delete', $conversation);
+
         try {
-            $initiatorId = auth()->id();
+            $participantIds = $conversation->participants
+                ->reject(fn ($participant) => $participant->id === auth()->id())
+                ->pluck('id')
+                ->toArray();
 
-            DB::transaction(function () use ($conversation) {
-                $conversation->delete();
-            });
+            DB::transaction(fn () => $conversation->delete());
 
-            broadcast(new ConversationDeleted($conversation, $initiatorId))
-                ->toOthers();
+            broadcast(new ConversationDeleted($participantIds, $conversation->id))->toOthers();
 
             return to_route('conversations.index');
 

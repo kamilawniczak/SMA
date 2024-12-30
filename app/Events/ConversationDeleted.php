@@ -2,34 +2,26 @@
 
 namespace App\Events;
 
-use App\Models\Conversation;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
-class ConversationDeleted implements ShouldBroadcast
+class ConversationDeleted extends BaseEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
-
     public function __construct(
-        public Conversation $conversation,
-        private int $initiatorId
+        private readonly array $participantIds,
+        private readonly int $conversationId,
     ) {}
 
     public function broadcastWith(): array
     {
         return [
-            'conversation_id' => $this->conversation->id,
+            'conversation_id' => $this->conversationId,
         ];
     }
 
     public function broadcastOn(): array
     {
-        return $this->conversation->participants
-            ->whereNot('id', $this->initiatorId)
-            ->map(fn ($participant) => new PrivateChannel("user.{$participant->id}"))
+        return collect($this->participantIds)
+            ->map(fn ($id) => new PrivateChannel("user.{$id}"))
             ->toArray();
     }
 

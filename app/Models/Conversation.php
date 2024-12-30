@@ -88,7 +88,7 @@ class Conversation extends Model
      */
     public function isCreator(User $user): bool
     {
-        if ($this->created_by === true) {
+        if ($this->type === ConversationType::ONE_TO_ONE->value) {
             return true;
         }
 
