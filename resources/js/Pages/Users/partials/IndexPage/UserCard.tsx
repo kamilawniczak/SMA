@@ -3,9 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import { Card } from "@/Components/ui/card";
-import { useAxiosRequest } from "@/Hooks/useAxiosRequest";
+import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import { UserResource } from "@/types/model";
-import { router } from "@inertiajs/react";
 import { MessageCircle } from "lucide-react";
 
 interface UserCardProps {
@@ -13,12 +12,9 @@ interface UserCardProps {
 }
 
 export default function UserCard({ user }: UserCardProps) {
-    const { execute, isLoading } = useAxiosRequest({
-        url: route("api.conversations.store"),
+    const { execute, isLoading } = useInertiaRequest({
+        url: route("conversations.store"),
         method: "post",
-        onSuccess: (response) => {
-            router.visit(route("conversations.show", response.data.conversation.id));
-        },
     });
 
     const handleCreateConversation = () => {

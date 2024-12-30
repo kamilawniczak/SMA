@@ -1,7 +1,7 @@
 import { ScrollArea } from "@/Components/ui/scroll-area";
 import { Head } from "@inertiajs/react";
 import React from "react";
-import Navbar from "../ConversationsLayout/partials/Navbar";
+import Navbar from "./partials/Navbar";
 import Sidebar from "./partials/Sidebar";
 
 interface AdminLayoutProps {

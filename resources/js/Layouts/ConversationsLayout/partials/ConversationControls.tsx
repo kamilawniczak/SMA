@@ -3,9 +3,8 @@ import TooltipWithButton from "@/Components/TooltipWithButton";
 import { Input } from "@/Components/ui/input";
 import { Separator } from "@/Components/ui/separator";
 import { useChat } from "@/Context/ChatContext";
-import { useAxiosRequest } from "@/Hooks/useAxiosRequest";
+import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import { cn } from "@/lib/utils";
-import { router } from "@inertiajs/react";
 import { Search, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { ParticipantsList } from "./ParticipantsList";
@@ -16,12 +15,12 @@ interface ConversationControlsProps {
 
 export function ConversationControls({ isOpen }: ConversationControlsProps) {
     const [showParticipants, setShowParticipants] = useState(false);
-    const { currentConversationId, conversations } = useChat();
-    const { execute, isLoading } = useAxiosRequest({
-        url: route("api.conversations.destroy", { conversation: currentConversationId }),
+    const { currentConversationId, removeConversation, conversations } = useChat();
+    const { execute, isLoading } = useInertiaRequest({
+        url: route("conversations.destroy", currentConversationId),
         method: "delete",
         onSuccess: () => {
-            router.visit(route("conversations.index"));
+            removeConversation(currentConversationId);
         },
     });
 

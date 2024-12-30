@@ -10,14 +10,14 @@ type FieldErrors<T> = {
 type RequestMethod = "get" | "post" | "put" | "patch" | "delete";
 
 interface RequestOptions<TFormData extends FieldValues, TResponse> {
-    form: UseFormReturn<TFormData>;
+    form?: UseFormReturn<TFormData>;
     url: string;
     method?: RequestMethod;
     onSuccess?: (response: TResponse) => void;
     onError?: (fieldErrors: FieldErrors<TFormData>, error?: string) => void;
     onStart?: () => void;
     onFinish?: () => void;
-    transform?: (data: TFormData) => any;
+    transform?: (data?: TFormData) => any;
 }
 
 export function useInertiaRequest<TData extends object = any, TResponse = any>(
@@ -27,10 +27,12 @@ export function useInertiaRequest<TData extends object = any, TResponse = any>(
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    useFieldErrors(defaultOptions.form, fieldErrors as Record<string, string[]>);
+    if (defaultOptions.form) {
+        useFieldErrors(defaultOptions.form, fieldErrors as Record<string, string[]>);
+    }
 
     const execute = useCallback(
-        async (data: TData, options?: Partial<RequestOptions<TData, TResponse>>) => {
+        async (data?: TData, options?: Partial<RequestOptions<TData, TResponse>>) => {
             const mergedOptions = { ...defaultOptions, ...options };
             const { url = "", method = "post", onSuccess, onError, onStart, onFinish, transform } = mergedOptions;
 
@@ -41,7 +43,9 @@ export function useInertiaRequest<TData extends object = any, TResponse = any>(
 
             const transformedData = transform ? transform(data) : data;
 
-            router[method](url, transformedData, {
+            router.visit(url, {
+                method,
+                data: transformedData,
                 preserveScroll: true,
                 preserveState: true,
                 onSuccess: (response) => {
