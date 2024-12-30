@@ -4,16 +4,10 @@ namespace App\Events;
 
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
-class UserOnline implements ShouldBroadcast
+class UserOnline extends BaseEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
-
     public function __construct(public User $user) {}
 
     public function broadcastWith(): array

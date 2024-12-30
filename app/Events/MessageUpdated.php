@@ -4,16 +4,10 @@ namespace App\Events;
 
 use App\Http\Resources\MessageResource;
 use App\Models\Message;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
-class MessageUpdated implements ShouldBroadcast
+class MessageUpdated extends BaseEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
-
     public function __construct(public Message $message) {}
 
     public function broadcastWith(): array

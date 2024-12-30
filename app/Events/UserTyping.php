@@ -4,16 +4,10 @@ namespace App\Events;
 
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
-class UserTyping implements ShouldBroadcast
+class UserTyping extends BaseEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
-
     public function __construct(public User $user, public int $conversationId, public bool $isTyping) {}
 
     public function broadcastWith(): array
