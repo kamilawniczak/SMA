@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ConversationType;
 use App\Enums\UserRole;
 use App\Enums\UserSex;
 use App\Traits\Filterable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use InvalidArgumentException;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -60,5 +62,18 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === UserRole::ADMIN;
+    }
+
+    public function hasConversationWith(int $userId): bool
+    {
+        if ($this->id === $userId) {
+            return true;
+        }
+
+        return $this->conversations()
+            ->where('type', ConversationType::ONE_TO_ONE)
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $userId))
+            ->exists();
+
     }
 }

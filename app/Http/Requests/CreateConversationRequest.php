@@ -19,7 +19,7 @@ class CreateConversationRequest extends FormRequest
             'user_id' => [
                 'required',
                 'exists:users,id',
-                $this->validateUniqueConversation(...),
+                $this->validateUniqueConversation(),
             ],
         ];
     }

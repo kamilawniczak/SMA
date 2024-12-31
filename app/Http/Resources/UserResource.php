@@ -17,6 +17,7 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $currentUser = auth()->user();
 
         return [
             'id' => $this->id,
@@ -25,6 +26,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'avatar' => $this->avatar,
             'last_seen' => $this->getFormattedTimestamp($this->last_seen),
+            'has_conversation' => auth()->user()->hasConversationWith($this->id),
         ];
     }
 }
