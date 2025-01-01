@@ -48,6 +48,7 @@ export type UserResource = {
     email: string;
     avatar?: string;
     last_seen: string;
+    has_conversation: boolean;
 };
 export type User = {
     id: number;

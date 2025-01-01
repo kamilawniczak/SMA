@@ -15,7 +15,6 @@
         "laravel/tinker": "^2.9",
         "opcodesio/log-viewer": "^3.11",
         "spatie/enum": "^3.13",
-        "spatie/laravel-permission": "^6.10",
         "spatie/laravel-typescript-transformer": "^2.5",
         "tightenco/ziggy": "^2.0"
     },
