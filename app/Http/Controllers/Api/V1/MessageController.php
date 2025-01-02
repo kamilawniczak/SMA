@@ -28,13 +28,31 @@ class MessageController extends Controller
     {
         $this->authorize('view', $conversation);
 
-        $paginated = $conversation->messages()->latest()->paginate();
+        $query = $conversation->messages();
+        $limit = 15;
 
-        $paginated->getCollection()->transform(function ($message) {
-            return MessageResource::make($message)->resolve();
-        });
+        if ($request->has('newer_id')) {
+            $query->where('id', '>', $request->newer_id)->oldest();
+        } elseif ($request->has('older_id')) {
+            $query->where('id', '<', $request->older_id)->latest();
+        } else {
+            $query->latest();
+        }
 
-        return response()->json($paginated);
+        $messages = $query->limit($limit)->get();
+        $direction = $request->newer_id ? 'newer' : 'older';
+
+        $reachedOldest = $request->older_id && $messages->count() < $limit;
+        $reachedNewest = $request->newer_id && $messages->count() < $limit;
+
+        return response()->json([
+            'data' => MessageResource::collection($messages)->resolve(),
+            'direction' => $direction,
+            'meta' => [
+                'reached_oldest' => $reachedOldest,
+                'reached_newest' => $reachedNewest,
+            ],
+        ]);
     }
 
     /**

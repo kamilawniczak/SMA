@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class MessageSeeder extends Seeder
@@ -21,17 +22,20 @@ class MessageSeeder extends Seeder
             if (empty($participantIds)) {
                 continue;
             }
-            $messageCount = rand(50, 200);
+            $messageCount = rand(200, 300);
+            $startDate = Carbon::now()->subMonths(6);
 
-            Message::factory()
-                ->count($messageCount)
-                ->state(function () use ($participantIds, $conversation) {
-                    return [
+            for ($i = 0; $i < $messageCount; $i++) {
+                Message::factory()
+                    ->state([
                         'sender_id' => $participantIds[array_rand($participantIds)],
                         'conversation_id' => $conversation->id,
-                    ];
-                })
-                ->create();
+                        'created_at' => $startDate->copy()->addMinutes($i * 30),
+                        'updated_at' => $startDate->copy()->addMinutes($i * 30),
+                    ]
+                    )
+                    ->create();
+            }
         }
     }
 }

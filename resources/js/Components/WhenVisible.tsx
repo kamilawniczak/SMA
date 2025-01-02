@@ -1,23 +1,40 @@
 import { useEffect, useRef } from "react";
 
 interface WhenVisibleProps {
-    onVisible: () => void;
-    children: React.ReactNode;
+    onVisible: (element: HTMLDivElement) => void;
+    children?: React.ReactNode;
+    rootMargin?: string;
+    threshold?: number | number[];
+    once?: boolean;
+    className?: string;
 }
 
-export default function WhenVisible({ onVisible, children }: WhenVisibleProps) {
+export default function WhenVisible({
+    onVisible,
+    children,
+    rootMargin = "0px",
+    threshold = 0.1,
+    once = false,
+    className = "",
+}: WhenVisibleProps) {
     const elementRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        onVisible();
+                    if (entry.isIntersecting && elementRef.current) {
+                        onVisible(elementRef.current);
+                        if (once && elementRef.current) {
+                            observer.unobserve(elementRef.current);
+                        }
                     }
                 });
             },
-            { threshold: 0.1 },
+            {
+                threshold,
+                rootMargin,
+            },
         );
 
         if (elementRef.current) {
@@ -29,7 +46,11 @@ export default function WhenVisible({ onVisible, children }: WhenVisibleProps) {
                 observer.unobserve(elementRef.current);
             }
         };
-    }, [onVisible]);
+    }, [onVisible, rootMargin, threshold, once]);
 
-    return <div ref={elementRef}>{children}</div>;
+    return (
+        <div ref={elementRef} className={className}>
+            {children}
+        </div>
+    );
 }

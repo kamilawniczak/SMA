@@ -19,19 +19,12 @@ export default function Message({ message }: MessageProps) {
     });
 
     return (
-        <div className={cn("flex gap-3", isOwn && "justify-end")}>
+        <div id={`message-${message.id}`} className={cn("flex gap-3", isOwn && "justify-end")}>
             {!isOwn && <MessageAvatar senderInitial={sender.name[0]} />}
-            <div
-                className={cn(
-                    "flex max-w-[70%] flex-col gap-1",
-                    isOwn && "items-end",
-                )}
-            >
+            <div className={cn("flex max-w-[70%] flex-col gap-1", isOwn && "items-end")}>
                 {!isOwn && <SenderInfo sender={sender} timestamp={timestamp} />}
                 <MessageContent content={content} files={files} isOwn={isOwn} />
-                {isOwn && (
-                    <MessageStatus timestamp={timestamp} status={status} />
-                )}
+                {isOwn && <MessageStatus timestamp={timestamp} status={status} />}
             </div>
             {message.isOwn && <DropdownMenu options={dopdownOptions} />}
         </div>
