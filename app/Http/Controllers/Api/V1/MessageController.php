@@ -13,6 +13,7 @@ use App\Http\Requests\UpdateMessageRequest;
 use App\Http\Resources\MessageResource;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Services\MessageService;
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,8 @@ use Storage;
 
 class MessageController extends Controller
 {
+    public function __construct(private MessageService $messageService) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -28,31 +31,11 @@ class MessageController extends Controller
     {
         $this->authorize('view', $conversation);
 
-        $query = $conversation->messages();
-        $limit = 15;
-
-        if ($request->has('newer_id')) {
-            $query->where('id', '>', $request->newer_id)->oldest();
-        } elseif ($request->has('older_id')) {
-            $query->where('id', '<', $request->older_id)->latest();
+        if ($request->has('searchTerm')) {
+            return $this->messageService->searchMessages($request, $conversation);
         } else {
-            $query->latest();
+            return $this->messageService->paginateMessages($request, $conversation);
         }
-
-        $messages = $query->limit($limit)->get();
-        $direction = $request->newer_id ? 'newer' : 'older';
-
-        $reachedOldest = $request->older_id && $messages->count() < $limit;
-        $reachedNewest = $request->newer_id && $messages->count() < $limit;
-
-        return response()->json([
-            'data' => MessageResource::collection($messages)->resolve(),
-            'direction' => $direction,
-            'meta' => [
-                'reached_oldest' => $reachedOldest,
-                'reached_newest' => $reachedNewest,
-            ],
-        ]);
     }
 
     /**

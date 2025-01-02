@@ -1,12 +1,12 @@
 import { ConfirmDialog } from "@/Components/ConfirmDialog";
 import TooltipWithButton from "@/Components/TooltipWithButton";
-import { Input } from "@/Components/ui/input";
 import { Separator } from "@/Components/ui/separator";
 import { useChat } from "@/Context/ChatContext";
 import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import { cn } from "@/lib/utils";
-import { Search, Trash2, Users } from "lucide-react";
+import { Trash2, Users } from "lucide-react";
 import { useState } from "react";
+import { MessageSearch } from "./MessageSearch";
 import { ParticipantsList } from "./ParticipantsList";
 
 interface ConversationControlsProps {
@@ -39,12 +39,15 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
                 isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0 pointer-events-none",
             )}
         >
-            <div className="p-4 ">
-                <div className="flex flex-wrap items-center gap-4 md:flex-nowrap">
-                    <div className="relative flex-1 min-w-[200px]">
-                        <Input type="text" placeholder="Search messages..." className="h-8 pl-8" />
-                        <Search className="absolute transform -translate-y-1/2 size-4 left-2 top-1/2 text-muted-foreground" />
-                    </div>
+            <div className="p-4 overflow-hidden ">
+                <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+                    <MessageSearch
+                        totalMatches={10}
+                        currentMatch={1}
+                        onSearch={() => {}}
+                        onPrevious={() => {}}
+                        onNext={() => {}}
+                    />
 
                     <Separator orientation="vertical" className="h-8 " />
 

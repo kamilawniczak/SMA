@@ -25,7 +25,7 @@ export function ParticipantsList({ participants }: ParticipantsListProps) {
     };
 
     return (
-        <ScrollArea className="pr-4 mt-3 max-h-96">
+        <ScrollArea className="mt-3">
             <div className="space-y-2">
                 {participants.map((participant) => (
                     <div
