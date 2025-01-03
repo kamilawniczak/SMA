@@ -16,7 +16,7 @@ export default function ConversationsLayout({ children, title }: AuthenticatedLa
     return (
         <Providers>
             <Head title={title} />
-            <Dropzone className="flex max-h-screen min-h-96 bg-background">
+            <Dropzone className="flex max-h-screen min-h-[max(24rem,100vh)] bg-background">
                 <Sidebar />
                 <div className="flex flex-col flex-1 ">
                     <Navbar />

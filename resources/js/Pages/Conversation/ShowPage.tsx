@@ -1,7 +1,7 @@
 import ConversationsLayout from "@/Layouts/ConversationsLayout";
-import ChatArea from "./partials/ChatArea";
+import BidirectionalInfiniteScroll from "./partials/BidirectionalInfiniteScroll";
 
 export default function ShowConservation() {
-    return <ChatArea />;
+    return <BidirectionalInfiniteScroll />;
 }
 ShowConservation.layout = (page: React.ReactNode) => <ConversationsLayout children={page} title="Conversation" />;

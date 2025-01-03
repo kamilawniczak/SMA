@@ -22,8 +22,10 @@ export interface ScrollState<T> {
     reachedOldest: boolean;
     loadOlder: () => void;
     loadNewer: () => void;
+    loadInitialMessages: () => void;
     direction: DirectionType;
     search: SearchState;
+    isInitialLoading: boolean;
 }
 
 interface ApiResponse<T> {
@@ -54,8 +56,8 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
     const [direction, setDirection] = useState<DirectionType>("older");
     const [reachedNewest, setReachedNewest] = useState(false);
     const [reachedOldest, setReachedOldest] = useState(false);
+    const [isInitialLoading, setIsInitialLoading] = useState(true);
 
-    // New search-related state
     const [searchTerm, setSearchTerm] = useState("");
     const [matchPosition, setMatchPosition] = useState(0);
     const [totalMatches, setTotalMatches] = useState(0);
@@ -67,12 +69,12 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
             const { data: newData, direction, meta } = response.data;
             const transformedData = transformData ? transformData(newData) : newData;
 
+            onNewData?.(transformedData);
+
             if (meta.totalMatches !== undefined) {
-                // Handle search results
                 setTotalMatches(meta.totalMatches);
                 setData(transformedData);
             } else {
-                // Handle normal scroll behavior
                 setData((prevData) => {
                     const isNewer = direction === "newer";
                     const uniqueNewData = transformedData.filter(
@@ -88,6 +90,7 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
                 });
             }
 
+            setIsInitialLoading(false);
             setReachedOldest(meta.reached_oldest ?? reachedOldest);
             setReachedNewest(meta.reached_newest ?? reachedNewest);
         },
@@ -97,7 +100,11 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
         setSearchTerm(term);
         setMatchPosition(0);
         if (term) {
-            execute({ searchTerm: term, matchPosition: 0 });
+            execute({ searchTerm: term });
+        } else {
+            execute({
+                ...initialParams,
+            });
         }
     };
 
@@ -133,10 +140,25 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
 
         execute(params);
     };
+
+    const loadInitialMessages = () => {
+        setIsInitialLoading(true);
+
+        resetData();
+
+        execute({
+            ...initialParams,
+        });
+    };
+
     const resetData = () => {
         setData([]);
+        setDirection("older");
         setReachedNewest(false);
         setReachedOldest(false);
+        setSearchTerm("");
+        setMatchPosition(0);
+        setTotalMatches(0);
     };
 
     return {
@@ -148,7 +170,9 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
         reachedOldest,
         loadOlder: () => loadMessages("older"),
         loadNewer: () => loadMessages("newer"),
+        loadInitialMessages,
         direction,
+        isInitialLoading,
         search: {
             term: searchTerm,
             setTerm: search,

@@ -89,9 +89,12 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
         if (newConversationId !== currentConversationId) {
             setCurrentConversationId(newConversationId);
-            messages.resetData();
         }
     }, [url]);
+
+    useEffect(() => {
+        messages.loadInitialMessages();
+    }, [currentConversationId]);
 
     useEffect(() => {
         fetchAllConversationIds();
