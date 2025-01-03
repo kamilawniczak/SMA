@@ -4,9 +4,9 @@ import ConversationTypingIndicator from "./ConversationTypingIndicator";
 import MessageInput from "./MessageInput";
 
 export default function ConversationInterface() {
-    const { currentConversationId } = useChat();
+    const { currentConversation } = useChat();
 
-    if (!currentConversationId) {
+    if (!currentConversation.id) {
         return (
             <div className="flex flex-col items-center justify-center flex-1 gap-4 duration-500 text-muted-foreground animate-in fade-in slide-in-from-bottom-8">
                 <MessageSquareCode className="duration-1000 size-36 animate-bounce" />

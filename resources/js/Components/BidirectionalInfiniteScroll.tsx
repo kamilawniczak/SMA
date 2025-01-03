@@ -17,7 +17,7 @@ interface InfiniteScrollProps<T> {
     initialScrollPosition?: "top" | "bottom";
 }
 
-export default function InfiniteScroll<T>({
+export default function BidirectionalInfiniteScroll<T>({
     items,
     renderItem,
     onLoadOlder,

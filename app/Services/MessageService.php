@@ -16,11 +16,10 @@ class MessageService
         $searchTerm = $request->searchTerm;
         $matchPosition = $request->matchPosition ?? 0;
 
-        $totalMatches = $query->where('content', 'ILIKE', "%{$searchTerm}%")->count();
+        $searchCondition = fn ($query) => $query->where('content', 'ILIKE', "%{$searchTerm}%")->oldest();
 
-        $matchMessage = $query->where('content', 'ILIKE', "%{$searchTerm}%")
-            ->skip($matchPosition)
-            ->first();
+        $totalMatches = $query->tap($searchCondition)->count();
+        $matchMessage = $query->tap($searchCondition)->skip($matchPosition)->first();
 
         $messages = $matchMessage
             ? $query->where('id', '>=', $matchMessage->id)

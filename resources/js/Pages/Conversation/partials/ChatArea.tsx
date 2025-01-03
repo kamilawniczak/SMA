@@ -1,4 +1,4 @@
-import InfiniteScroll from "@/Components/InfiniteScroll";
+import BidirectionalInfiniteScroll from "@/Components/BidirectionalInfiniteScroll";
 import { useChat } from "@/Context/ChatContext";
 import Message from "./Message";
 
@@ -8,7 +8,7 @@ export default function ChatArea() {
     const { data, loadOlder, loadNewer, isLoading, reachedNewest, reachedOldest, direction } = messages;
 
     return (
-        <InfiniteScroll
+        <BidirectionalInfiniteScroll
             items={data}
             renderItem={(message) => <Message message={message} />}
             onLoadOlder={loadOlder}

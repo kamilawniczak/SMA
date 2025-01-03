@@ -4,12 +4,36 @@ import { useAxiosRequest } from "./useAxiosRequest";
 
 const MESSAGE_LIMIT = 150;
 
+interface SearchState {
+    term: string;
+    setTerm: (term: string) => void;
+    currentMatch: number;
+    totalMatches: number;
+    nextMatch: () => void;
+    previousMatch: () => void;
+}
+
+export interface ScrollState<T> {
+    data: T[];
+    setData: (data: T[] | ((prev: T[]) => T[])) => void;
+    resetData: () => void;
+    isLoading: boolean;
+    reachedNewest: boolean;
+    reachedOldest: boolean;
+    loadOlder: () => void;
+    loadNewer: () => void;
+    direction: DirectionType;
+    search: SearchState;
+}
+
 interface ApiResponse<T> {
     data: T[];
     direction: DirectionType;
     meta: {
         reached_newest: boolean;
         reached_oldest: boolean;
+        total_count?: number;
+        totalMatches?: number;
     };
 }
 
@@ -25,11 +49,16 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
     initialParams = {},
     onNewData,
     transformData,
-}: useBidirectionalInfiniteScrollOptions<T>) => {
+}: useBidirectionalInfiniteScrollOptions<T>): ScrollState<T> => {
     const [data, setData] = useState<T[]>([]);
     const [direction, setDirection] = useState<DirectionType>("older");
     const [reachedNewest, setReachedNewest] = useState(false);
     const [reachedOldest, setReachedOldest] = useState(false);
+
+    // New search-related state
+    const [searchTerm, setSearchTerm] = useState("");
+    const [matchPosition, setMatchPosition] = useState(0);
+    const [totalMatches, setTotalMatches] = useState(0);
 
     const { execute, isLoading } = useAxiosRequest<Record<string, any>, ApiResponse<T>>({
         url,
@@ -38,50 +67,61 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
             const { data: newData, direction, meta } = response.data;
             const transformedData = transformData ? transformData(newData) : newData;
 
-            setData((prevData) => {
-                const isNewer = direction === "newer";
-
-                const uniqueNewData = transformedData.filter(
-                    (newItem) => !prevData.some((existingItem) => existingItem.id === newItem.id),
-                );
-
-                let combinedData = isNewer ? [...prevData, ...uniqueNewData] : [...uniqueNewData, ...prevData];
-
-                if (combinedData.length > MESSAGE_LIMIT) {
-                    if (isNewer) {
-                        combinedData = combinedData.slice(-MESSAGE_LIMIT);
-                    } else {
-                        combinedData = combinedData.slice(0, MESSAGE_LIMIT);
+            if (meta.totalMatches !== undefined) {
+                // Handle search results
+                setTotalMatches(meta.totalMatches);
+                setData(transformedData);
+            } else {
+                // Handle normal scroll behavior
+                setData((prevData) => {
+                    const isNewer = direction === "newer";
+                    const uniqueNewData = transformedData.filter(
+                        (newItem) => !prevData.some((existingItem) => existingItem.id === newItem.id),
+                    );
+                    let combinedData = isNewer ? [...prevData, ...uniqueNewData] : [...uniqueNewData, ...prevData];
+                    if (combinedData.length > MESSAGE_LIMIT) {
+                        combinedData = isNewer
+                            ? combinedData.slice(-MESSAGE_LIMIT)
+                            : combinedData.slice(0, MESSAGE_LIMIT);
                     }
-                }
-
-                const sortedData = combinedData.toSorted((a, b) => a.id - b.id);
-
-                onNewData?.(sortedData);
-                return sortedData;
-            });
-
-            const { reached_newest, reached_oldest } = meta;
-
-            if (meta.reached_oldest !== reachedOldest) {
-                setReachedOldest(reached_oldest);
+                    return combinedData.toSorted((a, b) => a.id - b.id);
+                });
             }
-            if (meta.reached_newest !== reachedNewest) {
-                setReachedNewest(reached_newest);
-            }
+
+            setReachedOldest(meta.reached_oldest ?? reachedOldest);
+            setReachedNewest(meta.reached_newest ?? reachedNewest);
         },
     });
 
+    const search = (term: string) => {
+        setSearchTerm(term);
+        setMatchPosition(0);
+        if (term) {
+            execute({ searchTerm: term, matchPosition: 0 });
+        }
+    };
+
+    const nextMatch = () => {
+        if (matchPosition < totalMatches - 1) {
+            setMatchPosition((prev) => prev + 1);
+            execute({ searchTerm, matchPosition: matchPosition + 1 });
+        }
+    };
+
+    const previousMatch = () => {
+        if (matchPosition > 0) {
+            setMatchPosition((prev) => prev - 1);
+            execute({ searchTerm, matchPosition: matchPosition - 1 });
+        }
+    };
+
     const loadMessages = (direction: DirectionType = "older") => {
         if (isLoading) return;
-
         if (reachedNewest && direction === "newer") return;
         if (reachedOldest && direction === "older") return;
 
         setDirection(direction);
-
         const isNewer = direction === "newer";
-
         const referenceMessage = isNewer ? data[data.length - 1] : data[0];
 
         const params = {
@@ -93,10 +133,6 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
 
         execute(params);
     };
-
-    const loadOlder = () => loadMessages("older");
-    const loadNewer = () => loadMessages("newer");
-
     const resetData = () => {
         setData([]);
         setReachedNewest(false);
@@ -106,12 +142,20 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
     return {
         data,
         setData,
+        resetData,
         isLoading,
         reachedNewest,
         reachedOldest,
-        loadOlder,
-        loadNewer,
-        resetData,
+        loadOlder: () => loadMessages("older"),
+        loadNewer: () => loadMessages("newer"),
         direction,
+        search: {
+            term: searchTerm,
+            setTerm: search,
+            currentMatch: matchPosition + 1,
+            totalMatches,
+            nextMatch,
+            previousMatch,
+        },
     };
 };

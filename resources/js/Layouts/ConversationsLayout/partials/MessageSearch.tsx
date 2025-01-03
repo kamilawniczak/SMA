@@ -1,24 +1,24 @@
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import { useChat } from "@/Context/ChatContext";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 
-interface MessageSearchProps {
-    totalMatches: number;
-    currentMatch: number;
-    onSearch: (term: string) => void;
-    onPrevious: () => void;
-    onNext: () => void;
-}
+export function MessageSearch() {
+    const {
+        messages: { search },
+    } = useChat();
 
-export function MessageSearch({ totalMatches, currentMatch, onSearch, onPrevious, onNext }: MessageSearchProps) {
+    const { term, setTerm, totalMatches, previousMatch, nextMatch, currentMatch } = search;
+
     return (
         <div className="flex items-center flex-grow gap-4">
-            <div className="relative flex-grow ">
+            <div className="relative flex-grow">
                 <Input
                     type="text"
                     placeholder="Search messages..."
                     className="w-full pl-8 h-9"
-                    onChange={(e) => onSearch(e.target.value)}
+                    value={term}
+                    onChange={(e) => setTerm(e.target.value)}
                 />
                 <Search className="absolute transform -translate-y-1/2 size-4 left-2 top-1/2 text-muted-foreground" />
             </div>
@@ -33,7 +33,7 @@ export function MessageSearch({ totalMatches, currentMatch, onSearch, onPrevious
                             variant="outline"
                             size="icon"
                             className="size-9"
-                            onClick={onPrevious}
+                            onClick={previousMatch}
                             disabled={currentMatch <= 1}
                         >
                             <ChevronUp />
@@ -42,7 +42,7 @@ export function MessageSearch({ totalMatches, currentMatch, onSearch, onPrevious
                             variant="outline"
                             size="icon"
                             className="size-9"
-                            onClick={onNext}
+                            onClick={nextMatch}
                             disabled={currentMatch >= totalMatches}
                         >
                             <ChevronDown />

@@ -15,22 +15,22 @@ interface ConversationControlsProps {
 
 export function ConversationControls({ isOpen }: ConversationControlsProps) {
     const [showParticipants, setShowParticipants] = useState(false);
-    const { currentConversationId, removeConversation, conversations } = useChat();
+    const { currentConversation, removeConversation, conversations } = useChat();
     const { execute, isLoading } = useInertiaRequest({
-        url: route("conversations.destroy", currentConversationId),
+        url: route("conversations.destroy", currentConversation.id),
         method: "delete",
         onSuccess: () => {
-            removeConversation(currentConversationId);
+            removeConversation(currentConversation.id);
         },
     });
 
-    const currentConversation = conversations.find((c) => c.id === currentConversationId);
+    const currentConversationData = conversations.find((c) => c.id === currentConversation.id);
 
     const handleDelete = async () => {
         execute();
     };
 
-    if (!currentConversationId) return null;
+    if (!currentConversationData?.id) return null;
 
     return (
         <div
@@ -41,13 +41,7 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
         >
             <div className="px-4 py-2 overflow-hidden ">
                 <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
-                    <MessageSearch
-                        totalMatches={10}
-                        currentMatch={1}
-                        onSearch={() => {}}
-                        onPrevious={() => {}}
-                        onNext={() => {}}
-                    />
+                    <MessageSearch />
 
                     <Separator orientation="vertical" className="h-8 " />
 
@@ -80,8 +74,8 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
                     />
                 </div>
 
-                {showParticipants && currentConversation && (
-                    <ParticipantsList participants={currentConversation.participants} />
+                {showParticipants && currentConversationData && (
+                    <ParticipantsList participants={currentConversationData.participants} />
                 )}
             </div>
         </div>

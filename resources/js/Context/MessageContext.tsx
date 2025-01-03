@@ -91,10 +91,11 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         setInputValue("");
         setFiles([]);
     };
+
     const sendMessage = async () => {
         if (!canSubmit) return;
 
-        const tempId = Math.random() * Math.random();
+        const tempId = Date.now() * 1000 + Math.floor(Math.random() * 1000);
         const formData = new FormData();
 
         if (inputValue.trim()) {

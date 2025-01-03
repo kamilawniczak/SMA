@@ -1,4 +1,4 @@
-import { useBidirectionalInfiniteScroll } from "@/Hooks/useBidirectionalInfiniteScroll";
+import { ScrollState, useBidirectionalInfiniteScroll } from "@/Hooks/useBidirectionalInfiniteScroll";
 import { usePaginatedData } from "@/Hooks/usePaginatedData";
 import { Conversation, Message, UserResource } from "@/types/model";
 import { router, usePage } from "@inertiajs/react";
@@ -12,6 +12,13 @@ interface TypingStatus {
 }
 
 export type DirectionType = "older" | "newer";
+
+interface MessageState extends ScrollState<Message> {
+    add: (newMessages: Message[]) => void;
+    remove: (messageId: string | number) => void;
+    replace: (id: number, newMessage: Message) => void;
+    getById: (messageId: string | number) => Message | undefined;
+}
 
 interface ChatContextType {
     conversations: {
@@ -31,20 +38,7 @@ interface ChatContextType {
         setId: React.Dispatch<React.SetStateAction<number>>;
     };
 
-    messages: {
-        data: Message[];
-        setData: React.Dispatch<React.SetStateAction<Message[]>>;
-        loadOlder: () => void;
-        loadNewer: () => void;
-        isLoading: boolean;
-        reachedNewest: boolean;
-        reachedOldest: boolean;
-        direction: "older" | "newer" | null;
-        add: (newMessages: Message[]) => void;
-        remove: (messageId: string | number) => void;
-        replace: (id: number, newMessage: Message) => void;
-        getById: (messageId: string | number) => Message | undefined;
-    };
+    messages: MessageState;
 
     typing: {
         users: { [conversationId: number]: UserResource[] };
