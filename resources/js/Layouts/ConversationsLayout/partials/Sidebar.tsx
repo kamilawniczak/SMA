@@ -42,7 +42,7 @@ export default function Sidebar() {
             <SidebarToggleButton isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
             <SidebarHeader />
 
-            <div className="p-2">
+            <div className="p-2 px-4">
                 <div className="relative">
                     <Input
                         type="text"
