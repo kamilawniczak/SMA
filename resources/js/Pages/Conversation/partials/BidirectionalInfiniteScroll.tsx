@@ -19,13 +19,14 @@ export default function BidirectionalInfiniteScroll() {
         },
     } = useChat();
 
+    const [hasScrollableContent, setHasScrollableContent] = useState(true);
+
     const scrollViewportRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const boundaryIdsRef = useRef<{ oldestId: number | null; newestId: number | null }>({
         oldestId: null,
         newestId: null,
     });
-    const [hasScrollableContent, setHasScrollableContent] = useState(true);
 
     useEffect(() => {
         const viewport = scrollViewportRef.current;
@@ -97,9 +98,15 @@ export default function BidirectionalInfiniteScroll() {
                     className="h-12"
                     hidden={isLoading || reachedOldest || !hasScrollableContent}
                 />
+                {reachedOldest && (
+                    <div className="flex items-center justify-center h-12">
+                        <p className="text-muted-foreground">No more messages</p>
+                    </div>
+                )}
+
                 {isLoading && <Spinner />}
                 {messages.map((item) => (
-                    <div key={item.id} id={`item-${item}`}>
+                    <div key={item.id} id={`item-${item.id}`}>
                         <Message message={item} />
                     </div>
                 ))}

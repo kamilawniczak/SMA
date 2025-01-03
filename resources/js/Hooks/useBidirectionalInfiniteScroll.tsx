@@ -71,7 +71,7 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
 
             onNewData?.(transformedData);
 
-            if (meta.totalMatches !== undefined) {
+            if (meta.totalMatches) {
                 setTotalMatches(meta.totalMatches);
                 setData(transformedData);
             } else {
