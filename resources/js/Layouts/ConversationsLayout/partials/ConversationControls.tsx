@@ -39,7 +39,7 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
                 isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0 pointer-events-none",
             )}
         >
-            <div className="p-4 overflow-hidden ">
+            <div className="px-4 py-2 overflow-hidden ">
                 <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
                     <MessageSearch
                         totalMatches={10}

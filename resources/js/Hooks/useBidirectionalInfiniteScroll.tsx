@@ -12,7 +12,7 @@ interface ApiResponse<T> {
     };
 }
 
-interface UsePaginatedDataOptions<T> {
+interface useBidirectionalInfiniteScrollOptions<T> {
     url: string;
     initialParams?: Record<string, any>;
     onNewData?: (newData: T[]) => void;
@@ -20,12 +20,12 @@ interface UsePaginatedDataOptions<T> {
 }
 type DirectionType = "older" | "newer";
 
-export const usePaginatedData = <T extends { id: number }>({
+export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
     url,
     initialParams = {},
     onNewData,
     transformData,
-}: UsePaginatedDataOptions<T>) => {
+}: useBidirectionalInfiniteScrollOptions<T>) => {
     const [data, setData] = useState<T[]>([]);
     const [direction, setDirection] = useState<DirectionType>("older");
     const [reachedNewest, setReachedNewest] = useState(false);
@@ -63,11 +63,11 @@ export const usePaginatedData = <T extends { id: number }>({
 
             const { reached_newest, reached_oldest } = meta;
 
-            if (meta.reached_newest !== reachedNewest) {
-                setReachedNewest(reached_newest);
-            }
             if (meta.reached_oldest !== reachedOldest) {
                 setReachedOldest(reached_oldest);
+            }
+            if (meta.reached_newest !== reachedNewest) {
+                setReachedNewest(reached_newest);
             }
         },
     });

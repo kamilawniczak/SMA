@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
 
 interface WhenVisibleProps {
@@ -7,6 +8,7 @@ interface WhenVisibleProps {
     threshold?: number | number[];
     once?: boolean;
     className?: string;
+    hidden?: boolean;
 }
 
 export default function WhenVisible({
@@ -16,6 +18,7 @@ export default function WhenVisible({
     threshold = 0.1,
     once = false,
     className = "",
+    hidden = false,
 }: WhenVisibleProps) {
     const elementRef = useRef<HTMLDivElement | null>(null);
 
@@ -49,7 +52,7 @@ export default function WhenVisible({
     }, [onVisible, rootMargin, threshold, once]);
 
     return (
-        <div ref={elementRef} className={className}>
+        <div ref={elementRef} className={cn(className, hidden && "hidden")}>
             {children}
         </div>
     );
