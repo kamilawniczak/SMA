@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useState } from "react";
+import { Message, MessageStatus } from "@/types/model";
+import { usePage } from "@inertiajs/react";
 import axios from "axios";
+import { format } from "date-fns";
+import React, { createContext, useContext, useState } from "react";
 import { toast } from "react-toastify";
 import { useChat } from "./ChatContext";
-import { Message, MessageStatus } from "@/types/model";
-import { format } from "date-fns";
-import { usePage } from "@inertiajs/react";
 
 interface MessageContextType {
     inputValue: string;
@@ -31,19 +31,10 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     const [files, setFiles] = useState<File[]>([]);
     const [progress, setProgress] = useState(0);
 
-    const [editingMessageId, setEditingMessageId] = useState<number | null>(
-        null
-    );
+    const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
     const [isLoadingFiles, setIsLoadingFiles] = useState(false);
 
-    const {
-        addMessages,
-        getMessageById,
-        currentConversationId,
-        replaceMessage,
-        removeMessage,
-        updateConversationLastMessage,
-    } = useChat();
+    const { currentConversation, messages, updateConversationLastMessage } = useChat();
     const { user } = usePage().props.auth;
 
     const canSubmit = inputValue?.trim()?.length > 0 || files.length > 0;
@@ -65,7 +56,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     };
 
     const startEditing = (messageId: number) => {
-        const message = getMessageById(messageId);
+        const message = messages.getById(messageId);
         if (!message) return;
 
         setEditingMessageId(messageId);
@@ -80,12 +71,10 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                     return new File([blob], fileResource.name, {
                         type: fileResource.mime,
                     });
-                })
+                }),
             )
                 .then((files) => {
-                    const validFiles = files.filter(
-                        (file): file is File => !!file
-                    );
+                    const validFiles = files.filter((file): file is File => !!file);
                     setFiles(validFiles);
                 })
                 .catch((error) => {
@@ -118,7 +107,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
         const tempMessage: Message = {
             id: tempId,
-            conversation_id: currentConversationId,
+            conversation_id: currentConversation.id,
             content: inputValue,
             sender: user,
             timestamp: format(new Date(), "h:mm a"),
@@ -127,38 +116,34 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             files: [],
         };
 
-        addMessages([tempMessage]);
+        messages.add([tempMessage]);
         setInputValue("");
         clearFiles();
 
         try {
             const response = await axios.post(
                 route("api.conversations.messages.store", {
-                    conversation: currentConversationId,
+                    conversation: currentConversation.id,
                 }),
                 formData,
                 {
                     headers: { "Content-Type": "multipart/form-data" },
                     onUploadProgress: (progressEvent) => {
-                        const percentCompleted = Math.round(
-                            (progressEvent.loaded * 100) / progressEvent.total!
-                        );
+                        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total!);
                         setProgress(Math.min(50, percentCompleted / 2));
                     },
                     onDownloadProgress: (progressEvent) => {
-                        const percentCompleted = Math.round(
-                            (progressEvent.loaded * 100) / progressEvent.total!
-                        );
+                        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total!);
                         setProgress(50 + Math.min(50, percentCompleted / 2));
                     },
-                }
+                },
             );
 
-            replaceMessage(tempId, response.data);
-            updateConversationLastMessage(currentConversationId, response.data);
+            messages.replace(tempId, response.data);
+            updateConversationLastMessage(currentConversation.id, response.data);
         } catch (error) {
             console.error(error);
-            removeMessage(tempId);
+            messages.remove(tempId);
             toast.error("Error sending message");
         } finally {
             setProgress(0);
@@ -179,7 +164,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             setProgress(0);
             const response = await axios.post(
                 route("api.conversations.messages.update", {
-                    conversation: currentConversationId,
+                    conversation: currentConversation.id,
                     message: editingMessageId,
                 }),
                 formData,
@@ -188,20 +173,16 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                         "Content-Type": "multipart/form-data",
                     },
                     onUploadProgress: (progressEvent) => {
-                        const percentCompleted = Math.round(
-                            (progressEvent.loaded * 100) / progressEvent.total!
-                        );
+                        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total!);
                         setProgress(Math.min(50, percentCompleted / 2));
                     },
                     onDownloadProgress: (progressEvent) => {
-                        const percentCompleted = Math.round(
-                            (progressEvent.loaded * 100) / progressEvent.total!
-                        );
+                        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total!);
                         setProgress(50 + Math.min(50, percentCompleted / 2));
                     },
-                }
+                },
             );
-            replaceMessage(+editingMessageId, response.data);
+            messages.replace(+editingMessageId, response.data);
             cancelEditing();
             toast.success("Message edited successfully");
         } catch (error) {
@@ -219,11 +200,11 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
             await axios.delete(
                 route("api.conversations.messages.destroy", {
-                    conversation: currentConversationId,
+                    conversation: currentConversation.id,
                     message: messageId,
-                })
+                }),
             );
-            removeMessage(messageId);
+            messages.remove(messageId);
             toast.success("Message deleted successfully");
         } catch (error) {
             toast.error("Failed to delete message");

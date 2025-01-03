@@ -1,30 +1,15 @@
 import InfiniteScroll from "@/Components/InfiniteScroll";
 import { useChat } from "@/Context/ChatContext";
-import { useBidirectionalInfiniteScroll } from "@/Hooks/useBidirectionalInfiniteScroll";
-import { Message as MessageType } from "@/types/model";
 import Message from "./Message";
 
 export default function ChatArea() {
-    const { currentConversationId } = useChat();
+    const { messages } = useChat();
 
-    const {
-        data: messages,
-        loadOlder,
-        loadNewer,
-        isLoading,
-        reachedNewest,
-        reachedOldest,
-        direction,
-    } = useBidirectionalInfiniteScroll<MessageType>({
-        url: route("api.conversations.messages.index", {
-            conversation: currentConversationId,
-        }),
-        transformData: (data) => data.reverse(),
-    });
+    const { data, loadOlder, loadNewer, isLoading, reachedNewest, reachedOldest, direction } = messages;
 
     return (
         <InfiniteScroll
-            items={messages}
+            items={data}
             renderItem={(message) => <Message message={message} />}
             onLoadOlder={loadOlder}
             onLoadNewer={loadNewer}

@@ -1,8 +1,9 @@
+import { useBidirectionalInfiniteScroll } from "@/Hooks/useBidirectionalInfiniteScroll";
 import { usePaginatedData } from "@/Hooks/usePaginatedData";
 import { Conversation, Message, UserResource } from "@/types/model";
 import { router, usePage } from "@inertiajs/react";
 import axios from "axios";
-import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 interface TypingStatus {
     conversationId: number;
@@ -10,39 +11,50 @@ interface TypingStatus {
     isTyping: boolean;
 }
 
-interface ChatContextProps {
-    // Conversations
-    conversations: Conversation[];
-    setConversations: React.Dispatch<React.SetStateAction<Conversation[]>>;
-    addConversations: (newConversations: Conversation[]) => void;
-    updateConversationStatusByUser: (userId: number, isOnline: boolean) => void;
-    currentConversationId: number;
-    setCurrentConversationId: React.Dispatch<React.SetStateAction<number>>;
-    updateConversationLastMessage: (conversationId: number, lastMessage: Message) => void;
-    allConversationIds: number[];
-    fetchMoreConversations: (additionalParams?: Record<string, any>) => Promise<void>;
-    hasMoreConversations: boolean;
-    resetConversations: () => void;
-    removeConversation: (conversationId: number) => void;
+export type DirectionType = "older" | "newer";
 
-    // Messages
-    messages: Message[];
-    setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
-    addMessages: (newMessages: Message[]) => void;
-    replaceMessage: (id: number, newMessage: Message) => void;
-    removeMessage: (messageId: string | number) => void;
-    getMessageById: (messageId: string | number) => Message | undefined;
-    fetchOlderMessages: (additionalParams?: Record<string, any>) => Promise<void>;
-    hasMoreMessages: boolean;
+interface ChatContextType {
+    conversations: {
+        data: Conversation[];
+        add: (newConversations: Conversation[]) => void;
+        updateStatus: (userId: number, isOnline: boolean) => void;
+        updateLastMessage: (conversationId: number, lastMessage: Message) => void;
+        remove: (conversationId: number) => void;
+        reset: () => void;
+        fetchMore: (additionalParams?: Record<string, any>) => Promise<void>;
+        hasMore: boolean;
+        allIds: number[];
+    };
 
-    // Typing Users
-    typingUsers: { [conversationId: number]: UserResource[] };
-    setTypingUsers: React.Dispatch<React.SetStateAction<{ [conversationId: number]: UserResource[] }>>;
-    handleTyping: (isTyping: boolean) => void;
-    updateTypingStatus: ({ conversationId, userId, isTyping }: TypingStatus) => void;
+    currentConversation: {
+        id: number;
+        setId: React.Dispatch<React.SetStateAction<number>>;
+    };
+
+    messages: {
+        data: Message[];
+        setData: React.Dispatch<React.SetStateAction<Message[]>>;
+        loadOlder: () => void;
+        loadNewer: () => void;
+        isLoading: boolean;
+        reachedNewest: boolean;
+        reachedOldest: boolean;
+        direction: "older" | "newer" | null;
+        add: (newMessages: Message[]) => void;
+        remove: (messageId: string | number) => void;
+        replace: (id: number, newMessage: Message) => void;
+        getById: (messageId: string | number) => Message | undefined;
+    };
+
+    typing: {
+        users: { [conversationId: number]: UserResource[] };
+        handle: (isTyping: boolean) => void;
+        setUsers: React.Dispatch<React.SetStateAction<{ [conversationId: number]: UserResource[] }>>;
+        updateStatus: (status: TypingStatus) => void;
+    };
 }
 
-const ChatContext = createContext<ChatContextProps | undefined>(undefined);
+const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const {
@@ -71,18 +83,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     } = usePaginatedData<Conversation>({
         url: route("api.conversations.index"),
     });
-    const {
-        data: messages,
-        setData: setMessages,
-        isLoading: isMessagesLoading,
-        hasMorePages: hasMoreMessages,
-        fetchData: fetchOlderMessages,
-        resetData: resetMessages,
-    } = usePaginatedData<Message>({
+    const messages = useBidirectionalInfiniteScroll<Message>({
         url: route("api.conversations.messages.index", {
             conversation: currentConversationId,
         }),
-        combineData: (oldData, newData) => [...newData, ...oldData],
         transformData: (data) => data.reverse(),
     });
 
@@ -91,22 +95,15 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
         if (newConversationId !== currentConversationId) {
             setCurrentConversationId(newConversationId);
+            messages.resetData();
         }
-    }, [url, currentConversationId]);
+    }, [url]);
 
-    useEffect(() => {
-        initialFetchMessages();
-    }, [currentConversationId]);
     useEffect(() => {
         fetchAllConversationIds();
         initialFetchConversations();
     }, []);
 
-    function initialFetchMessages() {
-        if (!currentConversationId) return;
-        resetMessages();
-        fetchOlderMessages({ page: 1 });
-    }
     function initialFetchConversations() {
         resetConversations();
         fetchMoreConversations({ page: 1 });
@@ -143,7 +140,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             router.visit(route("conversations.index"));
 
             setCurrentConversationId(NaN);
-            setMessages([]);
+            messages.setData([]);
         }
     };
 
@@ -166,7 +163,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     // --- Messages Functions ---
 
     const addMessages = (newMessages: Message[]) => {
-        setMessages((prevMessages) => {
+        messages.setData((prevMessages) => {
             const uniqueNewMessages = newMessages.filter(
                 (newMsg) => !prevMessages.some((prevMsg) => prevMsg.id === newMsg.id),
             );
@@ -175,15 +172,15 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const replaceMessage = (id: number, newMessage: Message) => {
-        setMessages((prevMessages) => prevMessages.map((msg) => (msg.id === id ? newMessage : msg)));
+        messages.setData((prevMessages) => prevMessages.map((msg) => (msg.id === id ? newMessage : msg)));
     };
 
     const removeMessage = (messageId: string | number) => {
-        setMessages((prevMessages) => prevMessages.filter((msg) => msg.id !== messageId));
+        messages.setData((prevMessages) => prevMessages.filter((msg) => msg.id !== messageId));
     };
 
     const getMessageById = (messageId: string | number) => {
-        return messages.find((msg) => msg.id === messageId);
+        return messages.data.find((msg) => msg.id === messageId);
     };
 
     const handleTyping = (isTyping: boolean) => {
@@ -239,21 +236,25 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 resetConversations,
                 removeConversation,
 
-                // Messages
-                messages,
-                setMessages,
-                addMessages,
-                removeMessage,
-                replaceMessage,
-                getMessageById,
-                fetchOlderMessages,
-                hasMoreMessages,
+                currentConversation: {
+                    id: currentConversationId,
+                    setId: setCurrentConversationId,
+                },
 
-                // Typing Users
-                typingUsers,
-                handleTyping,
-                setTypingUsers,
-                updateTypingStatus,
+                messages: {
+                    ...messages,
+                    add: addMessages,
+                    remove: removeMessage,
+                    replace: replaceMessage,
+                    getById: getMessageById,
+                },
+
+                typing: {
+                    users: typingUsers,
+                    handle: handleTyping,
+                    setUsers: setTypingUsers,
+                    updateStatus: updateTypingStatus,
+                },
             }}
         >
             {children}
@@ -261,7 +262,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
-export const useChat = (): ChatContextProps => {
+export const useChat = () => {
     const context = useContext(ChatContext);
     if (context === undefined) {
         throw new Error("useChat must be used within a ChatProvider");

@@ -2,9 +2,9 @@ import { useChat } from "@/Context/ChatContext";
 import TypingIndicator from "./TypingIndicator";
 
 export default function ConversationTypingIndicator() {
-    const { typingUsers, currentConversationId } = useChat();
+    const { typing, currentConversationId } = useChat();
 
-    const currentTypingUsers = typingUsers[currentConversationId] || [];
+    const currentTypingUsers = typing.users[currentConversationId] || [];
 
     if (currentTypingUsers.length === 0) {
         return null;
@@ -17,10 +17,7 @@ export default function ConversationTypingIndicator() {
 
     const userNames = displayedUsers
         .map((user) => {
-            const name =
-                user.name.length > maxNameLength
-                    ? user.name.substring(0, maxNameLength) + "..."
-                    : user.name;
+            const name = user.name.length > maxNameLength ? user.name.substring(0, maxNameLength) + "..." : user.name;
             return name;
         })
         .join(", ");
@@ -29,9 +26,7 @@ export default function ConversationTypingIndicator() {
 
     const typingText =
         additionalUserCount > 0
-            ? `${userNames}, and ${additionalUserCount} other${
-                  additionalUserCount > 1 ? "s" : ""
-              } are typing...`
+            ? `${userNames}, and ${additionalUserCount} other${additionalUserCount > 1 ? "s" : ""} are typing...`
             : `${userNames} is typing`;
 
     return (

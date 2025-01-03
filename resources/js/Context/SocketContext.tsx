@@ -11,12 +11,10 @@ const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const { user } = usePage().props.auth;
     const {
-        currentConversationId,
-        addMessages,
-        setMessages,
+        messages,
+        currentConversation,
         updateConversationStatusByUser,
-        setTypingUsers,
-        updateTypingStatus,
+        typing,
         updateConversationLastMessage,
         removeConversation,
         allConversationIds,
@@ -100,15 +98,15 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-                    setMessages((prevMessages) =>
+                    messages.setData((prevMessages) =>
                         prevMessages.map((msg) => (msg.id === data.message.id ? data.message : msg)),
                     );
                 })
                 .listen(".message.deleted", (data: { messageId: number }) => {
-                    setMessages((prevMessages) => prevMessages.filter((msg) => msg.id !== data.messageId));
+                    messages.setData((prevMessages) => prevMessages.filter((msg) => msg.id !== data.messageId));
                 })
                 .listenForWhisper("typing", (data: { user_id: number; isTyping: boolean }) => {
-                    updateTypingStatus({
+                    typing.updateStatus({
                         conversationId,
                         userId: data.user_id,
                         isTyping: data.isTyping,
@@ -122,12 +120,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             window.Echo.leave(`conversation.${conversationId}`);
         });
 
-        setTypingUsers({});
+        typing.setUsers({});
     };
 
     function handleNewMessage(message: Message, conversationId: number) {
-        if (message.conversation_id === currentConversationId) {
-            addMessages([message]);
+        if (message.conversation_id === currentConversation.id) {
+            messages.add([message]);
         }
         updateConversationLastMessage(conversationId, message);
     }

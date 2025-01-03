@@ -9,17 +9,9 @@ import FilePreview from "./FilePreview";
 
 export default function MessageInput() {
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const { handleTyping } = useChat();
-    const {
-        inputValue,
-        setInputValue,
-        sendMessage,
-        files,
-        editingMessageId,
-        editMessage,
-        cancelEditing,
-        canSubmit,
-    } = useMessage();
+    const { typing } = useChat();
+    const { inputValue, setInputValue, sendMessage, files, editingMessageId, editMessage, cancelEditing, canSubmit } =
+        useMessage();
 
     const isEditing = editingMessageId;
     useEffect(() => {
@@ -44,14 +36,14 @@ export default function MessageInput() {
         setInputValue(e.target.value);
 
         if (isEditing) return;
-        handleTyping(true);
+        typing.handle(true);
 
         if (typingTimeoutRef.current) {
             clearTimeout(typingTimeoutRef.current);
         }
 
         typingTimeoutRef.current = setTimeout(() => {
-            handleTyping(false);
+            typing.handle(false);
         }, 3000);
     };
 
@@ -61,7 +53,7 @@ export default function MessageInput() {
             editMessage();
         } else {
             sendMessage();
-            handleTyping(false);
+            typing.handle(false);
         }
     };
 
@@ -69,13 +61,8 @@ export default function MessageInput() {
         <div className="border-t bg-background">
             {isEditing && (
                 <div className="flex items-center justify-between px-4 py-2 bg-muted/50">
-                    <span className="text-sm text-muted-foreground">
-                        Editing message... (press ESC to cancel)
-                    </span>
-                    <button
-                        onClick={cancelEditing}
-                        className="text-destructive hover:text-destructive/90"
-                    >
+                    <span className="text-sm text-muted-foreground">Editing message... (press ESC to cancel)</span>
+                    <button onClick={cancelEditing} className="text-destructive hover:text-destructive/90">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -85,11 +72,7 @@ export default function MessageInput() {
                 <div className="p-2 border-b">
                     <div className="flex flex-wrap gap-2">
                         {files.map((file, index) => (
-                            <FilePreview
-                                key={index}
-                                file={file}
-                                index={index}
-                            />
+                            <FilePreview key={index} file={file} index={index} />
                         ))}
                     </div>
                 </div>
@@ -107,9 +90,7 @@ export default function MessageInput() {
 
                     <Input
                         className="flex-1 bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-                        placeholder={
-                            isEditing ? "Edit message..." : "Type a message..."
-                        }
+                        placeholder={isEditing ? "Edit message..." : "Type a message..."}
                         value={inputValue}
                         onChange={handleInputChange}
                         onKeyDown={(e) => {
@@ -142,17 +123,12 @@ export default function MessageInput() {
                     />
                     <TooltipWithButton
                         icon={<Send className="size-5" />}
-                        tooltipContent={
-                            isEditing ? "Save changes" : "Send message"
-                        }
+                        tooltipContent={isEditing ? "Save changes" : "Send message"}
                         buttonProps={{
                             size: "icon",
                             disabled: !canSubmit,
                             onClick: handleSubmit,
-                            className: cn(
-                                isEditing &&
-                                    "bg-orange-500 hover:bg-orange-600",
-                            ),
+                            className: cn(isEditing && "bg-orange-500 hover:bg-orange-600"),
                         }}
                     />
                 </div>

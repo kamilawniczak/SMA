@@ -20,10 +20,8 @@ const getLastSeen = (date: string | null) => {
     });
 };
 
-export default function ConversationItem({
-    conversation,
-}: ConversationItemProps) {
-    const { currentConversationId, typingUsers } = useChat();
+export default function ConversationItem({ conversation }: ConversationItemProps) {
+    const { currentConversationId, typing } = useChat();
 
     const isActive = (conversationId: number) => {
         if (!currentConversationId) return false;
@@ -32,14 +30,11 @@ export default function ConversationItem({
     };
     const isTyping = (conversationId: number) => {
         if (!currentConversationId) return false;
-        return typingUsers?.[conversationId]?.length > 0;
+        return typing.users?.[conversationId]?.length > 0;
     };
 
     return (
-        <Link
-            href={route("conversations.show", conversation.id)}
-            key={conversation.id}
-        >
+        <Link href={route("conversations.show", conversation.id)} key={conversation.id}>
             <button
                 className={cn(
                     "relative flex items-center w-full gap-3 px-4 py-2 transition-colors duration-200 rounded-none hover:bg-accent",
@@ -48,29 +43,20 @@ export default function ConversationItem({
             >
                 <div className="relative flex-shrink-0">
                     <Avatar className="w-12 h-12 ">
-                        <AvatarImage
-                            src={conversation.avatar}
-                            className="object-cover w-full h-full "
-                        />
-                        <AvatarFallback>
-                            {conversation.name?.[0]}
-                        </AvatarFallback>
+                        <AvatarImage src={conversation.avatar} className="object-cover w-full h-full " />
+                        <AvatarFallback>{conversation.name?.[0]}</AvatarFallback>
                     </Avatar>
                     <span
                         className={cn(
                             "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background",
-                            conversation.is_online
-                                ? "bg-green-500 "
-                                : "bg-gray-300",
+                            conversation.is_online ? "bg-green-500 " : "bg-gray-300",
                         )}
                     />
                 </div>
 
                 <div className="flex flex-col items-start flex-1 overflow-hidden text-sm">
                     <div className="flex items-center justify-between w-full mb-1">
-                        <span className="font-semibold truncate">
-                            {conversation.name}
-                        </span>
+                        <span className="font-semibold truncate">{conversation.name}</span>
 
                         <span className="ml-2 text-xs text-muted-foreground whitespace-nowrap">
                             {getLastSeen(conversation.last_seen)}

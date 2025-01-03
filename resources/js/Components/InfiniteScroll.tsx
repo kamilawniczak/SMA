@@ -1,3 +1,4 @@
+import { DirectionType } from "@/Context/ChatContext";
 import { ReactNode, useEffect, useRef } from "react";
 import Spinner from "./Spinner";
 import WhenVisible from "./WhenVisible";
@@ -11,7 +12,7 @@ interface InfiniteScrollProps<T> {
     isLoadingNewer: boolean;
     reachedOldest: boolean;
     reachedNewest: boolean;
-    direction?: "older" | "newer";
+    direction?: DirectionType;
     getItemId: (item: T) => number;
     initialScrollPosition?: "top" | "bottom";
 }

@@ -1,3 +1,4 @@
+import { DirectionType } from "@/Context/ChatContext";
 import { useState } from "react";
 import { useAxiosRequest } from "./useAxiosRequest";
 
@@ -5,7 +6,7 @@ const MESSAGE_LIMIT = 150;
 
 interface ApiResponse<T> {
     data: T[];
-    direction: "older" | "newer";
+    direction: DirectionType;
     meta: {
         reached_newest: boolean;
         reached_oldest: boolean;
@@ -18,7 +19,6 @@ interface useBidirectionalInfiniteScrollOptions<T> {
     onNewData?: (newData: T[]) => void;
     transformData?: (data: T[]) => T[];
 }
-type DirectionType = "older" | "newer";
 
 export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
     url,
@@ -99,6 +99,8 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
 
     const resetData = () => {
         setData([]);
+        setReachedNewest(false);
+        setReachedOldest(false);
     };
 
     return {
