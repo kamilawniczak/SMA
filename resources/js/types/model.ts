@@ -7,10 +7,14 @@ export type Conversation = {
     unread_count: number;
     last_seen: string | null;
     is_group: boolean;
-    participants: UserResource[];
+    participants: ConversationParticipant[];
     created_by: null | UserResource;
     is_online: boolean;
 };
+
+export interface ConversationParticipant extends UserResource {
+    has_conversation: boolean;
+}
 
 export type Group = {
     id: number;
@@ -48,8 +52,8 @@ export type UserResource = {
     email: string;
     avatar?: string;
     last_seen: string;
-    has_conversation: boolean;
 };
+
 export type User = {
     id: number;
     name: string;

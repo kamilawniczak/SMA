@@ -2,12 +2,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { Button } from "@/Components/ui/button";
 import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import { cn } from "@/lib/utils";
-import { UserResource } from "@/types/model";
+import { ConversationParticipant } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { Loader2, MessageSquarePlus } from "lucide-react";
 
 interface ParticipantItemProps {
-    participant: UserResource;
+    participant: ConversationParticipant;
 }
 
 export function ParticipantItem({ participant }: ParticipantItemProps) {

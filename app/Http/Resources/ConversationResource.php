@@ -29,7 +29,7 @@ class ConversationResource extends JsonResource
             $avatar = $this->avatar;
         }
 
-        $participants = UserResource::collection($this->participants)->resolve();
+        $participants = ConversationParticipantResource::collection($this->participants)->resolve();
         $creator = $this->creator ? UserResource::make($this->creator)->resolve() : null;
 
         return [

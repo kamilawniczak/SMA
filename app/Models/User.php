@@ -62,7 +62,7 @@ class User extends Authenticatable
         return $this->role === UserRole::ADMIN;
     }
 
-    public function hasConversationWith(int $userId): bool
+    public function hasDirectConversationWith(int $userId): bool
     {
         if ($this->id === $userId) {
             return true;

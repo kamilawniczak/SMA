@@ -6,13 +6,13 @@ export default function ShowConservation() {
     const [items, setItems] = useState<number[]>([...Array(20)].map((_, i) => i));
 
     const loadMoreTop = async () => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        // await new Promise((resolve) => setTimeout(resolve, 1000));
         const newItems = [...Array(10)].map((_, i) => items[0] - i - 1).sort((a, b) => a - b);
         setItems([...newItems, ...items]);
     };
 
     const loadMoreBottom = async () => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        // await new Promise((resolve) => setTimeout(resolve, 1000));
         const newItems = [...Array(10)].map((_, i) => items[items.length - 1] + i + 1);
         setItems([...items, ...newItems]);
     };
@@ -24,10 +24,11 @@ export default function ShowConservation() {
             ))}
             loadMoreTop={loadMoreTop}
             loadMoreBottom={loadMoreBottom}
-            hasMoreTop={false}
-            hasMoreBottom={false}
+            hasMoreTop={true}
+            hasMoreBottom={true}
             height="h-full"
             className="border rounded"
+            initialPosition="bottom"
         />
     );
 

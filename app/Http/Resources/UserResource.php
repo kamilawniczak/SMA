@@ -24,7 +24,6 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'avatar' => $this->avatar,
             'last_seen' => $this->getFormattedTimestamp($this->last_seen),
-            'has_conversation' => auth()->user()->hasConversationWith($this->id),
         ];
     }
 }
