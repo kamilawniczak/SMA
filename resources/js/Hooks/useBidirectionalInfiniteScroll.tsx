@@ -133,9 +133,8 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
 
         const params = {
             ...initialParams,
-            ...(data.length > 0 && {
-                [isNewer ? "newer_id" : "older_id"]: referenceMessage?.id,
-            }),
+            direction,
+            referenceId: referenceMessage.id,
         };
 
         execute(params);
