@@ -31,11 +31,7 @@ class MessageController extends Controller
     {
         $this->authorize('view', $conversation);
 
-        if ($request->has('searchTerm')) {
-            return $this->messageService->searchMessages($request, $conversation);
-        } else {
-            return $this->messageService->paginateMessages($request, $conversation);
-        }
+        return $this->messageService->getMessages($request, $conversation);
     }
 
     /**

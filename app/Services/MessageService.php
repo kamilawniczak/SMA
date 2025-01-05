@@ -9,14 +9,25 @@ use Illuminate\Http\Request;
 
 class MessageService
 {
-    public function searchMessages(Request $request, Conversation $conversation): JsonResponse
+    public function getMessages(Request $request, Conversation $conversation): JsonResponse
     {
         $query = $conversation->messages();
+        
+        if ($request->searchTerm) {
+            return $this->handleSearchResults($query, $request);
+        }
+    
+        return $this->handleRegularPagination($query, $request);
+    }
+
+
+    private function handleSearchResults( $query,Request $request): JsonResponse
+    {
         $limit = 15;
         $searchTerm = $request->searchTerm;
         $matchPosition = $request->matchPosition ?? 0;
 
-        $searchCondition = fn ($query) => $query->where('content', 'ILIKE', "%{$searchTerm}%")->oldest();
+        $searchCondition = fn ($query) => $query->where('content', 'ILIKE', "%{$searchTerm}%")->oldest('id');
 
         $totalMatches = $query->tap($searchCondition)->count();
         $matchMessage = $query->tap($searchCondition)->skip($matchPosition)->first();
@@ -36,18 +47,18 @@ class MessageService
         ]);
     }
 
-    public function paginateMessages(Request $request, Conversation $conversation): JsonResponse
+    private function handleRegularPagination($query,Request $request): JsonResponse
     {
-
-        $query = $conversation->messages();
         $limit = 15;
 
+   
+
         if ($request->has('newer_id')) {
-            $query->where('id', '>', $request->newer_id)->oldest();
+            $query->where('id', '>', $request->newer_id)->oldest('id');
         } elseif ($request->has('older_id')) {
-            $query->where('id', '<', $request->older_id)->latest();
+            $query->where('id', '<', $request->older_id)->latest('id');
         } else {
-            $query->latest();
+            $query->latest('id');
         }
 
         $messages = $query->limit($limit)->get();
@@ -57,7 +68,7 @@ class MessageService
         $reachedNewest = $request->newer_id && $messages->count() < $limit;
 
         return response()->json([
-            'data' => MessageResource::collection($messages)->resolve(),
+            'data' => MessageResource::collection($messages),
             'direction' => $direction,
             'meta' => [
                 'reached_oldest' => $reachedOldest,
