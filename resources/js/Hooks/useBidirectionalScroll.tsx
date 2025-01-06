@@ -26,7 +26,7 @@ interface ApiResponse<T> {
         isSearchMode?: boolean;
     };
 }
-const MESSAGE_LIMIT = 150;
+const MESSAGE_LIMIT = 100;
 
 export function useBidirectionalScroll<T extends { id: number }>({
     url,
@@ -56,7 +56,6 @@ export function useBidirectionalScroll<T extends { id: number }>({
             const transformedData = transformData ? transformData(newData) : newData;
 
             setIsInitialLoad(false);
-            console.log("metadata", metadata);
             if (metadata.isSearchMode) {
                 setData(transformedData);
             }
@@ -117,6 +116,7 @@ export function useBidirectionalScroll<T extends { id: number }>({
         (term: string) => {
             setSearchTerm(term);
             setMatchPosition(0);
+            setIsInitialLoad(true);
 
             if (term) {
                 execute({
@@ -126,6 +126,7 @@ export function useBidirectionalScroll<T extends { id: number }>({
                     isSearchMode: true,
                 });
             } else {
+                setTotalMatches(0);
                 execute(initialParams);
             }
         },

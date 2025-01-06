@@ -36,7 +36,7 @@ export function MessageSearch() {
                             onClick={previousMatch}
                             disabled={currentMatch <= 1}
                         >
-                            <ChevronUp />
+                            <ChevronDown />
                         </Button>
                         <Button
                             variant="outline"
@@ -45,7 +45,7 @@ export function MessageSearch() {
                             onClick={nextMatch}
                             disabled={currentMatch >= totalMatches}
                         >
-                            <ChevronDown />
+                            <ChevronUp />
                         </Button>
                     </div>
                 </div>

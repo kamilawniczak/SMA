@@ -28,7 +28,7 @@ class MessageService
         $matchPosition = $request->matchPosition ?? 0;
 
         $clonedQuery = clone $query;
-        $searchCondition = fn ($query) => $query->where('content', 'ILIKE', "%{$searchTerm}%")->oldest('id');
+        $searchCondition = fn ($query) => $query->where('content', 'ILIKE', "%{$searchTerm}%")->latest('id');
 
         if ($searchMode === 'filteredOnly') {
             $messages = $clonedQuery->tap($searchCondition)->limit($limit)->get();
@@ -45,25 +45,14 @@ class MessageService
         $totalMatches = $clonedQuery->tap($searchCondition)->count();
         $matchMessage = $clonedQuery->tap($searchCondition)->skip($matchPosition)->first();
 
+        $messages = collect();
+
         if ($matchMessage) {
-            $beforeQuery = clone $query;
-
-            $beforeMessages = $beforeQuery
-                ->where('id', '<', $matchMessage->id)
+            $messages = $query
+                ->where('id', '<=', $matchMessage->id)
                 ->latest('id')
-                ->limit((int) floor($limit / 2))
-                ->get()
-                ->reverse();
-
-            $afterMessages = $query
-                ->where('id', '>=', $matchMessage->id)
-                ->oldest('id')
-                ->limit((int) ceil($limit / 2))
+                ->limit($limit)
                 ->get();
-
-            $messages = $beforeMessages->concat($afterMessages);
-        } else {
-            $messages = collect();
         }
 
         return response()->json([

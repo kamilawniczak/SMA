@@ -12,7 +12,9 @@ export default function MessageContent({ content, files, isOwn }: MessageContent
     const highlightContent = (text: string, searchTerm: string) => {
         if (!searchTerm) return text;
 
-        const parts = text.split(new RegExp(`(${searchTerm})`, "gi"));
+        const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const parts = text.split(new RegExp(`(${escapedSearchTerm})`, "gi"));
+
         return parts.map((part, index) =>
             part.toLowerCase() === searchTerm.toLowerCase() ? (
                 <span
