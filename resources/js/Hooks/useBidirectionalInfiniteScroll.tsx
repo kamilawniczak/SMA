@@ -31,7 +31,7 @@ export interface ScrollState<T> {
 interface ApiResponse<T> {
     data: T[];
     direction: DirectionType;
-    meta: {
+    metadata: {
         reached_newest: boolean;
         reached_oldest: boolean;
         total_count?: number;
@@ -66,13 +66,13 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
         url,
         method: "get",
         onSuccess: (response) => {
-            const { data: newData, direction, meta } = response.data;
+            const { data: newData, direction, metadata } = response.data;
             const transformedData = transformData ? transformData(newData) : newData;
 
             onNewData?.(transformedData);
 
-            if (meta.totalMatches !== undefined) {
-                setTotalMatches(meta.totalMatches);
+            if (metadata.totalMatches !== undefined) {
+                setTotalMatches(metadata.totalMatches);
                 setData(transformedData);
             } else {
                 setData((prevData) => {
@@ -91,8 +91,8 @@ export const useBidirectionalInfiniteScroll = <T extends { id: number }>({
             }
 
             setIsInitialLoading(false);
-            setReachedOldest(meta.reached_oldest ?? reachedOldest);
-            setReachedNewest(meta.reached_newest ?? reachedNewest);
+            setReachedOldest(metadata.reached_oldest);
+            setReachedNewest(metadata.reached_newest);
         },
     });
 

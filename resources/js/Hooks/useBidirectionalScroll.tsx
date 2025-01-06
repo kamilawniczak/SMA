@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react";
+import { DirectionType } from "@/Context/ChatContext";
+import { useCallback, useEffect, useState } from "react";
 import { useAxiosRequest } from "./useAxiosRequest";
 
-type SearchMode = "jumpToMatch" | "filterOnly";
+type SearchMode = "jumpToMatch" | "filteredOnly";
 
 interface UseBidirectionalScrollOptions<T> {
     url: string;
@@ -9,7 +10,23 @@ interface UseBidirectionalScrollOptions<T> {
     searchMode: SearchMode;
     transformData?: (data: T[]) => T[];
     onNewData?: (data: T[]) => void;
+    noMatches?: string;
+    noMessages?: string;
 }
+
+interface ApiResponse<T> {
+    data: T[];
+    direction: DirectionType;
+    metadata: {
+        reached_newest: boolean;
+        reached_oldest: boolean;
+        total_count?: number;
+        totalMatches?: number;
+        currentMatch?: number;
+        isSearchMode?: boolean;
+    };
+}
+const MESSAGE_LIMIT = 150;
 
 export function useBidirectionalScroll<T extends { id: number }>({
     url,
@@ -17,61 +34,50 @@ export function useBidirectionalScroll<T extends { id: number }>({
     searchMode,
     transformData,
     onNewData,
+    noMatches = "No matching elements found",
+    noMessages = "No messages in conversation",
 }: UseBidirectionalScrollOptions<T>) {
-    const [items, setItems] = useState<T[]>([]);
+    const [data, setData] = useState<T[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [matchPosition, setMatchPosition] = useState(0);
     const [totalMatches, setTotalMatches] = useState(0);
     const [hasMoreNewer, setHasMoreNewer] = useState(true);
     const [hasMoreOlder, setHasMoreOlder] = useState(true);
 
-    const { execute, isLoading, error } = useAxiosRequest<
-        Record<string, any>,
-        {
-            data: T[];
-            direction?: "newer" | "older";
-            metadata: {
-                reached_newest: boolean;
-                reached_oldest: boolean;
-                totalMatches?: number;
-            };
-        }
-    >({
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const [emptyStateMessage, setEmptyStateMessage] = useState("");
+
+    const { execute, isLoading } = useAxiosRequest<Record<string, any>, ApiResponse<T>>({
         url,
         method: "get",
 
         onSuccess: (response) => {
-            const { data: rawData, metadata, direction } = response.data;
-            const transformedData = transformData ? transformData(rawData) : rawData;
+            const { data: newData, metadata, direction } = response.data;
+            const transformedData = transformData ? transformData(newData) : newData;
 
-            if (searchTerm) {
-                if (searchMode === "jumpToMatch") {
-                    setItems(transformedData);
-                    setTotalMatches(metadata.totalMatches || 0);
-                } else {
-                    setItems((prev) => {
-                        if (direction === "newer") {
-                            return [...prev, ...transformedData];
-                        } else if (direction === "older") {
-                            return [...transformedData, ...prev];
-                        }
-                        return transformedData;
-                    });
+            setIsInitialLoad(false);
+            console.log("metadata", metadata);
+            if (metadata.isSearchMode) {
+                setData(transformedData);
+            }
+
+            setData((prev) => {
+                const existingIds = new Map(prev.map((item) => [item.id, item]));
+                const newItems = transformedData.filter((item) => !existingIds.has(item.id));
+                if (direction === "newer") {
+                    const combinedData = [...prev, ...newItems].sort((a, b) => a.id - b.id);
+                    return combinedData.length > MESSAGE_LIMIT ? combinedData.slice(-MESSAGE_LIMIT) : combinedData;
                 }
-            } else {
-                setItems((prev) => {
-                    const existingIds = new Map(prev.map((item) => [item.id, item]));
+                if (direction === "older") {
+                    const combinedData = [...newItems, ...prev].sort((a, b) => a.id - b.id);
+                    return combinedData.length > MESSAGE_LIMIT ? combinedData.slice(0, MESSAGE_LIMIT) : combinedData;
+                }
 
-                    if (direction === "newer") {
-                        const newItems = transformedData.filter((item) => !existingIds.has(item.id));
-                        return [...prev, ...newItems];
-                    } else if (direction === "older") {
-                        const newItems = transformedData.filter((item) => !existingIds.has(item.id));
-                        return [...newItems, ...prev];
-                    }
+                return transformedData;
+            });
 
-                    return transformedData;
-                });
+            if (metadata.isSearchMode) {
+                setTotalMatches(metadata?.totalMatches || 0);
             }
 
             setHasMoreNewer(!metadata.reached_newest);
@@ -80,22 +86,31 @@ export function useBidirectionalScroll<T extends { id: number }>({
         },
     });
 
+    useEffect(() => {
+        if (data.length === 0) {
+            setEmptyStateMessage(searchTerm ? noMatches : noMessages);
+        } else {
+            setEmptyStateMessage("");
+        }
+    }, [data, searchTerm, url]);
+
     const loadMore = useCallback(
-        (direction: "newer" | "older") => {
+        async (direction: DirectionType) => {
             if (isLoading) return;
 
-            const referenceId = direction === "newer" ? items[items.length - 1]?.id : items[0]?.id;
+            const referenceId = direction === "newer" ? data[data.length - 1]?.id : data[0]?.id;
 
             const params = {
                 ...initialParams,
                 direction,
                 referenceId,
-                ...(searchTerm && { searchTerm }),
+                searchTerm,
+                searchMode,
             };
 
-            execute(params);
+            await execute(params);
         },
-        [execute, initialParams, searchTerm, isLoading, items],
+        [execute, initialParams, searchMode, searchTerm, isLoading, data],
     );
 
     const search = useCallback(
@@ -107,7 +122,8 @@ export function useBidirectionalScroll<T extends { id: number }>({
                 execute({
                     ...initialParams,
                     searchTerm: term,
-                    ...(searchMode === "jumpToMatch" && { includeContext: true }),
+                    searchMode,
+                    isSearchMode: true,
                 });
             } else {
                 execute(initialParams);
@@ -123,7 +139,8 @@ export function useBidirectionalScroll<T extends { id: number }>({
                 ...initialParams,
                 searchTerm,
                 matchPosition: matchPosition + 1,
-                includeContext: true,
+                searchMode,
+                isSearchMode: true,
             });
         }
     }, [execute, matchPosition, totalMatches, searchTerm, initialParams]);
@@ -135,29 +152,35 @@ export function useBidirectionalScroll<T extends { id: number }>({
                 ...initialParams,
                 searchTerm,
                 matchPosition: matchPosition - 1,
-                includeContext: true,
+                searchMode,
+                isSearchMode: true,
             });
         }
     }, [execute, matchPosition, searchTerm, initialParams]);
 
     const reset = useCallback(() => {
-        setItems([]);
+        setData([]);
         setSearchTerm("");
         setMatchPosition(0);
         setTotalMatches(0);
         setHasMoreNewer(true);
         setHasMoreOlder(true);
+        setIsInitialLoad(true);
+        setEmptyStateMessage("");
         execute(initialParams);
     }, [execute, initialParams]);
 
     return {
-        items,
+        data,
+        setData,
         isLoading,
+        isInitialLoad,
         hasMoreNewer,
         hasMoreOlder,
         loadNewer: () => loadMore("newer"),
         loadOlder: () => loadMore("older"),
         reset,
+        emptyStateMessage,
         search: {
             term: searchTerm,
             setTerm: search,

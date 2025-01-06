@@ -1,4 +1,5 @@
-import { ScrollState, useBidirectionalInfiniteScroll } from "@/Hooks/useBidirectionalInfiniteScroll";
+import { ScrollState } from "@/Hooks/useBidirectionalInfiniteScroll";
+import { useBidirectionalScroll } from "@/Hooks/useBidirectionalScroll";
 import { usePaginatedData } from "@/Hooks/usePaginatedData";
 import { Conversation, Message, UserResource } from "@/types/model";
 import { router, usePage } from "@inertiajs/react";
@@ -77,11 +78,16 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     } = usePaginatedData<Conversation>({
         url: route("api.conversations.index"),
     });
-    const messages = useBidirectionalInfiniteScroll<Message>({
+
+    const messages = useBidirectionalScroll({
         url: route("api.conversations.messages.index", {
             conversation: currentConversationId,
         }),
-        transformData: (data) => data.reverse(),
+        transformData: (messages) => messages.reverse(),
+        initialParams: {
+            limit: 20,
+        },
+        searchMode: "jumpToMatch",
     });
 
     useEffect(() => {
@@ -93,7 +99,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }, [url]);
 
     useEffect(() => {
-        messages.loadInitialMessages();
+        messages.reset();
     }, [currentConversationId]);
 
     useEffect(() => {
