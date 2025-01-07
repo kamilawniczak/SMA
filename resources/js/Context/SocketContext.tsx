@@ -1,7 +1,6 @@
-import { equal } from "@/lib/equal";
 import { Conversation, Message, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
-import { createContext, ReactNode, useContext, useEffect, useRef } from "react";
+import { createContext, ReactNode, useContext, useEffect } from "react";
 import { useChat } from "./ChatContext";
 
 interface SocketContextProps {}
@@ -11,14 +10,6 @@ const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const { user } = usePage().props.auth;
     const { messages, conversations, currentConversation, typing } = useChat();
-
-    const prevAllConversationIds = useRef<number[]>([]);
-
-    const ids = conversations.data.map((conversation) => conversation.id).sort();
-
-    if (!equal(ids, prevAllConversationIds.current)) {
-        prevAllConversationIds.current = ids.slice();
-    }
 
     useEffect(() => {
         if (!user) return;
@@ -46,7 +37,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             window.Echo.leave("online");
         };
-    }, [user, prevAllConversationIds.current]);
+    }, [user, conversations.data.length]);
 
     useEffect(() => {
         if (!user) return;
@@ -68,13 +59,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     }, [user, conversations]);
 
     useEffect(() => {
-        subscribeToAllConversations();
-
-        return () => {
-            unsubscribeFromAllConversations();
-        };
-    }, [conversations.listAllIds]);
-    const subscribeToAllConversations = () => {
         if (!user || !conversations.listAllIds.length) return;
 
         conversations.listAllIds.forEach((conversationId) => {
@@ -84,6 +68,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             channel
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
+
                     handleNewMessage(data.message, conversationId);
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
@@ -102,16 +87,16 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                         isTyping: data.isTyping,
                     });
                 });
-        });
-    };
 
-    const unsubscribeFromAllConversations = () => {
-        conversations.listAllIds.forEach((conversationId) => {
-            window.Echo.leave(`conversation.${conversationId}`);
-        });
+            return () => {
+                conversations.listAllIds.forEach((conversationId) => {
+                    window.Echo.leave(`conversation.${conversationId}`);
+                });
 
-        typing.setUsers({});
-    };
+                typing.setUsers({});
+            };
+        });
+    }, [user, conversations.listAllIds, conversations.data]);
 
     function handleNewMessage(message: Message, conversationId: number) {
         if (message.conversation_id === currentConversation.id) {

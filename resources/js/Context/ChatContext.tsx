@@ -88,7 +88,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }, [url]);
 
     useEffect(() => {
-        messages.reset();
+        if (currentConversationId) {
+            messages.reset();
+        }
     }, [currentConversationId]);
 
     useEffect(() => {
