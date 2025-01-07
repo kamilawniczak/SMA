@@ -21,15 +21,15 @@ const getLastSeen = (date: string | null) => {
 };
 
 export default function ConversationItem({ conversation }: ConversationItemProps) {
-    const { currentConversationId, typing } = useChat();
+    const { currentConversation, typing } = useChat();
 
     const isActive = (conversationId: number) => {
-        if (!currentConversationId) return false;
+        if (!currentConversation.id) return false;
 
-        return +conversationId === +currentConversationId;
+        return +conversationId === +currentConversation.id;
     };
     const isTyping = (conversationId: number) => {
-        if (!currentConversationId) return false;
+        if (!currentConversation.id) return false;
         return typing.users?.[conversationId]?.length > 0;
     };
 

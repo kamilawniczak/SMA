@@ -15,16 +15,16 @@ interface ConversationControlsProps {
 
 export function ConversationControls({ isOpen }: ConversationControlsProps) {
     const [showParticipants, setShowParticipants] = useState(false);
-    const { currentConversation, removeConversation, conversations } = useChat();
+    const { currentConversation, conversations } = useChat();
     const { execute, isLoading } = useInertiaRequest({
         url: route("conversations.destroy", currentConversation.id),
         method: "delete",
         onSuccess: () => {
-            removeConversation(currentConversation.id);
+            conversations.remove(currentConversation.id);
         },
     });
 
-    const currentConversationData = conversations.find((c) => c.id === currentConversation.id);
+    const currentConversationData = conversations.data.find((c) => c.id === currentConversation.id);
 
     const handleDelete = async () => {
         execute();

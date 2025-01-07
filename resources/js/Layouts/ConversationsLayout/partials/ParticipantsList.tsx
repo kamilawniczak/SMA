@@ -1,9 +1,9 @@
-import { UserResource } from "@/types/model";
+import { ConversationParticipant } from "@/types/model";
 
 import { ParticipantItem } from "./ParticipantItem.tsx";
 
 interface ParticipantsListProps {
-    participants: UserResource[];
+    participants: ConversationParticipant[];
 }
 
 export function ParticipantsList({ participants }: ParticipantsListProps) {

@@ -10,21 +10,11 @@ const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const { user } = usePage().props.auth;
-    const {
-        messages,
-        currentConversation,
-        updateConversationStatusByUser,
-        typing,
-        updateConversationLastMessage,
-        removeConversation,
-        allConversationIds,
-        addConversations,
-        conversations,
-    } = useChat();
+    const { messages, conversations, currentConversation, typing } = useChat();
 
     const prevAllConversationIds = useRef<number[]>([]);
 
-    const ids = conversations.map((conversation) => conversation.id).sort();
+    const ids = conversations.data.map((conversation) => conversation.id).sort();
 
     if (!equal(ids, prevAllConversationIds.current)) {
         prevAllConversationIds.current = ids.slice();
@@ -39,18 +29,18 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             .here((users: User[]) => {
                 users.forEach((onlineUser) => {
                     if (onlineUser.id !== user.id) {
-                        updateConversationStatusByUser(onlineUser.id, true);
+                        conversations.updateStatusByUser(onlineUser.id, true);
                     }
                 });
             })
             .joining((newUser: User) => {
                 if (newUser.id !== user.id) {
-                    updateConversationStatusByUser(newUser.id, true);
+                    conversations.updateStatusByUser(newUser.id, true);
                 }
             })
             .leaving((leavingUser: User) => {
                 if (leavingUser.id !== user.id) {
-                    updateConversationStatusByUser(leavingUser.id, false);
+                    conversations.updateStatusByUser(leavingUser.id, false);
                 }
             });
         return () => {
@@ -66,10 +56,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
         channel
             .listen(".conversation.created", (data: { conversation: Conversation }) => {
-                addConversations([data.conversation]);
+                conversations.add([data.conversation]);
             })
             .listen(".conversation.deleted", (data: { conversation_id: number }) => {
-                removeConversation(data.conversation_id);
+                conversations.remove(data.conversation_id);
             });
 
         return () => {
@@ -83,11 +73,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             unsubscribeFromAllConversations();
         };
-    }, [allConversationIds]);
+    }, [conversations.listAllIds]);
     const subscribeToAllConversations = () => {
-        if (!user || !allConversationIds.length) return;
+        if (!user || !conversations.listAllIds.length) return;
 
-        allConversationIds.forEach((conversationId) => {
+        conversations.listAllIds.forEach((conversationId) => {
             const channelName = `conversation.${conversationId}`;
             const channel = window.Echo.private(channelName);
 
@@ -116,7 +106,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const unsubscribeFromAllConversations = () => {
-        allConversationIds.forEach((conversationId) => {
+        conversations.listAllIds.forEach((conversationId) => {
             window.Echo.leave(`conversation.${conversationId}`);
         });
 
@@ -127,7 +117,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         if (message.conversation_id === currentConversation.id) {
             messages.add([message]);
         }
-        updateConversationLastMessage(conversationId, message);
+        conversations.updateLastMessage(conversationId, message);
     }
 
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;

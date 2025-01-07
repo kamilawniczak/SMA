@@ -34,7 +34,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
     const [isLoadingFiles, setIsLoadingFiles] = useState(false);
 
-    const { currentConversation, messages, updateConversationLastMessage } = useChat();
+    const { currentConversation, messages, conversations } = useChat();
     const { user } = usePage().props.auth;
 
     const canSubmit = inputValue?.trim()?.length > 0 || files.length > 0;
@@ -141,7 +141,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             );
 
             messages.replace(tempId, response.data);
-            updateConversationLastMessage(currentConversation.id, response.data);
+            conversations.updateLastMessage(currentConversation.id, response.data);
         } catch (error) {
             console.error(error);
             messages.remove(tempId);

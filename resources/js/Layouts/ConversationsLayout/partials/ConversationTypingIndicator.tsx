@@ -2,9 +2,9 @@ import { useChat } from "@/Context/ChatContext";
 import TypingIndicator from "./TypingIndicator";
 
 export default function ConversationTypingIndicator() {
-    const { typing, currentConversationId } = useChat();
+    const { typing, currentConversation } = useChat();
 
-    const currentTypingUsers = typing.users[currentConversationId] || [];
+    const currentTypingUsers = typing.users[currentConversation.id] || [];
 
     if (currentTypingUsers.length === 0) {
         return null;

@@ -13,13 +13,13 @@ interface UserSectionProps {
 }
 
 export function UserSection({ isOpen, setIsOpen }: UserSectionProps) {
-    const { currentConversationId } = useChat();
+    const { currentConversation } = useChat();
     const { user } = usePage().props.auth;
 
     return (
         <div className="flex items-center justify-between px-4 min-h-16">
             <div className="flex items-center gap-2">
-                {!!currentConversationId && (
+                {!!currentConversation.id && (
                     <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
                         {isOpen ? <X className="size-4" /> : <MoreVertical className="size-4" />}
                     </Button>

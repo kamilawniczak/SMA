@@ -14,13 +14,13 @@ import ConversationList from "./ConversationList";
 export default function Sidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
 
-    const { fetchMoreConversations, resetConversations } = useChat();
+    const { conversations } = useChat();
 
     const debouncedFetch = useMemo(
         () =>
             debounce((term: string) => {
-                resetConversations();
-                fetchMoreConversations({
+                conversations.resetData();
+                conversations.fetchData({
                     global: term,
                     page: 1,
                 });

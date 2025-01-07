@@ -2,6 +2,15 @@ import { PaginatedData } from "@/types";
 import { useState } from "react";
 import { useAxiosRequest } from "./useAxiosRequest";
 
+export interface UsePaginatedDataReturn<T> {
+    data: T[];
+    setData: React.Dispatch<React.SetStateAction<T[]>>;
+    isLoading: boolean;
+    hasMorePages: boolean;
+    fetchData: (additionalParams?: Record<string, any>) => Promise<void>;
+    resetData: () => void;
+}
+
 interface UsePaginatedDataOptions<T> {
     url: string;
     initialParams?: Record<string, any>;
@@ -16,7 +25,7 @@ export const usePaginatedData = <T>({
     onNewData,
     transformData,
     combineData,
-}: UsePaginatedDataOptions<T>) => {
+}: UsePaginatedDataOptions<T>): UsePaginatedDataReturn<T> => {
     const [data, setData] = useState<T[]>([]);
     const [hasMorePages, setHasMorePages] = useState(true);
     const [params, setParams] = useState<Record<string, any>>({

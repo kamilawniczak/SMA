@@ -2,6 +2,27 @@ import { DirectionType } from "@/Context/ChatContext";
 import { useCallback, useEffect, useState } from "react";
 import { useAxiosRequest } from "./useAxiosRequest";
 
+export interface UseBidirectionalScrollReturn<T> {
+    data: T[];
+    setData: React.Dispatch<React.SetStateAction<T[]>>;
+    isLoading: boolean;
+    isInitialLoad: boolean;
+    hasMoreNewer: boolean;
+    hasMoreOlder: boolean;
+    loadNewer: () => void;
+    loadOlder: () => void;
+    reset: () => void;
+    emptyStateMessage: string;
+    search: {
+        term: string;
+        setTerm: (term: string) => void;
+        currentMatch: number;
+        totalMatches: number;
+        nextMatch?: () => void;
+        previousMatch?: () => void;
+    };
+}
+
 type SearchMode = "jumpToMatch" | "filteredOnly";
 
 interface UseBidirectionalScrollOptions<T> {
@@ -36,7 +57,7 @@ export function useBidirectionalScroll<T extends { id: number }>({
     onNewData,
     noMatches = "No matching elements found",
     noMessages = "No messages in conversation",
-}: UseBidirectionalScrollOptions<T>) {
+}: UseBidirectionalScrollOptions<T>): UseBidirectionalScrollReturn<T> {
     const [data, setData] = useState<T[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [matchPosition, setMatchPosition] = useState(0);
