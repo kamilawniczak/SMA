@@ -174,16 +174,11 @@ class MessageController extends Controller
 
     private function determineFileType(string $mimeType): FileType
     {
-        if (str_starts_with($mimeType, 'image/')) {
-            return FileType::IMAGE;
-        }
-        if (str_starts_with($mimeType, 'video/')) {
-            return FileType::VIDEO;
-        }
-        if (str_starts_with($mimeType, 'audio/')) {
-            return FileType::AUDIO;
-        }
-
-        return FileType::DOCUMENT;
+        return match (true) {
+            str_starts_with($mimeType, 'image/') => FileType::IMAGE,
+            str_starts_with($mimeType, 'video/') => FileType::VIDEO,
+            str_starts_with($mimeType, 'audio/') => FileType::AUDIO,
+            default => FileType::DOCUMENT,
+        };
     }
 }
