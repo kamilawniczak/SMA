@@ -43,6 +43,7 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
     const [isLoadingBottom, setIsLoadingBottom] = useState(false);
     const scrollViewportRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
+    const prevCountRef = useRef<number>(React.Children.count(children));
 
     useEffect(() => {
         const viewport = scrollViewportRef.current;
@@ -54,6 +55,26 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
             }
         }
     }, [initialPosition, children, isInitialLoad]);
+
+    useEffect(() => {
+        const viewport = scrollViewportRef.current;
+        if (!viewport || initialPosition !== "bottom") return;
+
+        const prevCount = prevCountRef.current;
+        const currentCount = React.Children.count(children);
+
+        const appended = currentCount > prevCount;
+
+        const distanceFromBottom = viewport.scrollHeight - (viewport.scrollTop + viewport.clientHeight);
+        if (distanceFromBottom < 200 && appended) {
+            console.log({ distanceFromBottom });
+            requestAnimationFrame(() => {
+                contentRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+            });
+        }
+
+        prevCountRef.current = currentCount;
+    }, [children, initialPosition]);
 
     const handleScroll = async () => {
         const viewport = scrollViewportRef.current;
@@ -98,6 +119,7 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
             ref={scrollViewportRef}
             className={cn("p-3 overflow-y-auto size-full scrollbar-primary", containerClassName)}
             onScroll={handleScroll}
+            data-conversation-scroll
         >
             <div
                 ref={contentRef}
