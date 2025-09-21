@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\MessageStatus;
 use App\Http\Resources\MessageResource;
 use App\Models\Conversation;
+use App\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -89,6 +91,9 @@ class MessageService
         }
 
         $messages = $query->limit($limit)->get();
+        if ($messages->isNotEmpty()) {
+            Message::whereIn('id', $messages->pluck('id'))->where('status', MessageStatus::SENT)->update(['status' => MessageStatus::DELIVERED]);
+        }
 
         return response()->json([
             'data' => MessageResource::collection($messages),
