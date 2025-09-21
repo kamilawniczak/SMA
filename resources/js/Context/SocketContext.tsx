@@ -1,3 +1,4 @@
+import { markDelivered } from "@/Services/messageStatus";
 import { Conversation, Message, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { createContext, ReactNode, useContext, useEffect } from "react";
@@ -68,17 +69,18 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             channel
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-
                     handleNewMessage(data.message, conversationId);
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
-                    if (data.message.sender.id === user.id) return;
                     messages.setData((prevMessages) =>
                         prevMessages.map((msg) => (msg.id === data.message.id ? data.message : msg)),
                     );
                 })
                 .listen(".message.deleted", (data: { messageId: number }) => {
                     messages.setData((prevMessages) => prevMessages.filter((msg) => msg.id !== data.messageId));
+                })
+                .listen(".message.status_updated", (data: { id: number; status: Message["status"] }) => {
+                    messages.setData((prev) => prev.map((m) => (m.id === data.id ? { ...m, status: data.status } : m)));
                 })
                 .listenForWhisper("typing", (data: { user_id: number; isTyping: boolean }) => {
                     typing.updateStatus({
@@ -96,11 +98,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 typing.setUsers({});
             };
         });
-    }, [user, conversations.listAllIds, conversations.data]);
+    }, [user, conversations.data.length]);
 
     function handleNewMessage(message: Message, conversationId: number) {
         if (message.conversation_id === currentConversation.id) {
             messages.add([message]);
+            markDelivered(message.id);
         }
         conversations.updateLastMessage(conversationId, message);
     }
