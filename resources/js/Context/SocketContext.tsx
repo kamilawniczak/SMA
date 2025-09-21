@@ -69,9 +69,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             channel
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
+
                     handleNewMessage(data.message, conversationId);
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
+                    if (data.message.sender.id === user.id) return;
                     messages.setData((prevMessages) =>
                         prevMessages.map((msg) => (msg.id === data.message.id ? data.message : msg)),
                     );
