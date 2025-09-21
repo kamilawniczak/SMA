@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MessageStatus;
+use App\Events\MessageUpdated;
 use App\Traits\Filterable;
 use App\Traits\HasFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,10 +26,11 @@ class Message extends Model
         'conversation_id',
     ];
 
-    protected function cast(): array
+    protected function casts(): array
     {
         return [
             'status' => MessageStatus::class,
+            // 'content' => 'encrypted',
         ];
     }
 
@@ -62,5 +64,35 @@ class Message extends Model
     public function isParticipant(User $user): bool
     {
         return $this->conversation->participants->contains($user->id);
+    }
+
+    /**
+     * Mark the message as delivered if it is currently sent.
+     */
+    public function markAsDelivered(): bool
+    {
+        if ($this->status === MessageStatus::SENT) {
+            $this->update(['status' => MessageStatus::DELIVERED]);
+            event(new MessageUpdated($this));
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Mark the message as read if it is currently delivered.
+     */
+    public function markAsRead(): bool
+    {
+        if ($this->status === MessageStatus::DELIVERED) {
+            $this->update(['status' => MessageStatus::READ]);
+            event(new MessageUpdated($this));
+
+            return true;
+        }
+
+        return false;
     }
 }
