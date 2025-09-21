@@ -24,7 +24,7 @@ class MessageResource extends JsonResource
             'sender' => UserResource::make($this->sender)->resolve(),
             'timestamp' => $this->getFormattedTimestamp($this->created_at),
             'status' => $this->status,
-            'isOwn' => $this->sender_id === auth()->id(),
+            'isOwn' => optional($request->user())?->id === $this->sender_id,
             'files' => FileResource::collection($this->files)->resolve(),
         ];
     }
