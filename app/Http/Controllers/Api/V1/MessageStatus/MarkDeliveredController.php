@@ -10,14 +10,7 @@ class MarkDeliveredController extends Controller
 {
     public function __invoke(Request $request, Message $message)
     {
-        $user = $request->user();
-
-        $message->with('conversation.participants');
-
-        if ($message->isSender($user) || ! $message->isParticipant($user)) {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
-
+        $this->authorize('markAsDelivered', $message);
         $changed = $message->markAsDelivered();
 
         return response()->json([

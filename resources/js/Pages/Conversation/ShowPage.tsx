@@ -2,22 +2,23 @@ import { BidirectionalInfiniteScroll } from "@/Components/BidirectionalInfiniteS
 import Spinner from "@/Components/Spinner";
 import { useChat } from "@/Context/ChatContext";
 import ConversationsLayout from "@/Layouts/ConversationsLayout";
-import Message from "./partials/Message";
+import { usePage } from "@inertiajs/react";
+import Message from "./partials/Message"; // Upewnij się, że ścieżka do Message jest poprawna
 
 export default function ShowConservation() {
-    const { messages } = useChat();
-
+    const { messages, currentConversation } = useChat();
     const {
-        data,
-        reset,
-        hasMoreNewer,
-        hasMoreOlder,
-        loadNewer,
-        loadOlder,
-        isLoading,
-        isInitialLoad,
-        emptyStateMessage,
-    } = messages;
+        props: {
+            auth: { user },
+        },
+    } = usePage();
+
+    const { data, hasMoreNewer, hasMoreOlder, loadNewer, loadOlder, isInitialLoad, emptyStateMessage } = messages;
+
+    const lastUnreadMessage = [...data]
+        .reverse()
+        .find((msg) => msg.sender.id !== user?.id && String(msg.status).toLowerCase() !== "read");
+    const lastUnreadMessageId = lastUnreadMessage ? lastUnreadMessage.id : null;
 
     return (
         <BidirectionalInfiniteScroll
@@ -31,9 +32,18 @@ export default function ShowConservation() {
             initialPosition="bottom"
         >
             {data.map((message) => (
-                <Message message={message} key={message.id} />
+                <Message
+                    key={message.id}
+                    message={{
+                        ...message,
+                        isOwn: message.sender.id === user?.id,
+                    }}
+                    isLastUnread={message.id === lastUnreadMessageId}
+                    onVisible={messages.markAsRead}
+                />
             ))}
         </BidirectionalInfiniteScroll>
     );
 }
+
 ShowConservation.layout = (page: React.ReactNode) => <ConversationsLayout children={page} title="Conversation" />;

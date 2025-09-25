@@ -1,6 +1,7 @@
 import { useBidirectionalScroll, UseBidirectionalScrollReturn } from "@/Hooks/useBidirectionalScroll";
 import { usePaginatedData, UsePaginatedDataReturn } from "@/Hooks/usePaginatedData";
-import { Conversation, Message, UserResource } from "@/types/model";
+import { markConversationAsRead } from "@/Services/messageStatus";
+import { Conversation, Message, MessageStatus, UserResource } from "@/types/model";
 import { router, usePage } from "@inertiajs/react";
 import axios from "axios";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
@@ -18,6 +19,7 @@ interface MessagesType extends UseBidirectionalScrollReturn<Message> {
     remove: (messageId: string | number) => void;
     replace: (id: number, newMessage: Message) => void;
     getById: (messageId: string | number) => Message | undefined;
+    markAsRead: (lastVisibleMessageId: number) => void;
 }
 interface ConversationsType extends UsePaginatedDataReturn<Conversation> {
     add: (newConversations: Conversation[]) => void;
@@ -29,14 +31,11 @@ interface ConversationsType extends UsePaginatedDataReturn<Conversation> {
 
 interface ChatContextType {
     conversations: ConversationsType;
-
     currentConversation: {
         id: number;
         setId: React.Dispatch<React.SetStateAction<number>>;
     };
-
     messages: MessagesType;
-
     typing: {
         users: { [conversationId: number]: UserResource[] };
         handle: (isTyping: boolean) => void;
@@ -81,11 +80,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
     useEffect(() => {
         const newConversationId = +url.split("/").pop()!;
-
-        if (newConversationId !== currentConversationId) {
+        if (!isNaN(newConversationId) && newConversationId !== currentConversationId) {
             setCurrentConversationId(newConversationId);
         }
-    }, [url]);
+    }, [url, currentConversationId]);
 
     useEffect(() => {
         if (currentConversationId) {
@@ -98,6 +96,18 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         initialFetchConversations();
     }, []);
 
+    const handleMarkAsRead = (lastVisibleMessageId: number) => {
+        if (!currentConversationId || !user) return;
+
+        markConversationAsRead(currentConversationId, lastVisibleMessageId);
+
+        messages.setData((prev) =>
+            prev.map((m) =>
+                m.id <= lastVisibleMessageId && m.sender.id !== user.id ? { ...m, status: MessageStatus.READ } : m,
+            ),
+        );
+    };
+
     function initialFetchConversations() {
         conversations.resetData();
         conversations.fetchData({ page: 1 });
@@ -108,9 +118,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             const response = await axios.get(route("api.conversations.index"), {
                 params: { ids_only: true },
             });
-            const ids = response.data;
-
-            setAllConversationIds(ids);
+            setAllConversationIds(response.data);
         } catch (error) {
             console.error("Error fetching all conversation IDs:", error);
         }
@@ -119,65 +127,52 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const addConversations = (newConversations: Conversation[]) => {
         conversations.setData((prevConversations) => {
             const uniqueNewConversations = newConversations.filter(
-                (newConversation) =>
-                    !prevConversations.some((prevConversation) => prevConversation.id === newConversation.id),
+                (newConv) => !prevConversations.some((prevConv) => prevConv.id === newConv.id),
             );
-            return [...prevConversations, ...uniqueNewConversations];
+            return [...uniqueNewConversations, ...prevConversations];
         });
     };
+
     const removeConversation = (conversationId: number) => {
-        conversations.setData((prevConversations) =>
-            prevConversations.filter((conversation) => conversation.id !== conversationId),
-        );
+        conversations.setData((prev) => prev.filter((conv) => conv.id !== conversationId));
 
         if (currentConversationId === conversationId) {
             router.visit(route("conversations.index"));
-
             setCurrentConversationId(NaN);
             messages.setData([]);
         }
     };
 
     const updateConversationStatusByUser = (userId: number, isOnline: boolean) => {
-        conversations.setData((prevConversations) =>
-            prevConversations.map((conversation) => {
-                const isUserInConversation = conversation.participants.some((participant) => participant.id === userId);
-
-                return isUserInConversation ? { ...conversation, is_online: isOnline } : conversation;
+        conversations.setData((prev) =>
+            prev.map((conv) => {
+                const isUserInConv = conv.participants.some((p) => p.id === userId);
+                return isUserInConv ? { ...conv, is_online: isOnline } : conv;
             }),
         );
     };
+
     const updateConversationLastMessage = (conversationId: number, lastMessage: Message) => {
-        let content = "";
+        let content = lastMessage.content || "[File Attachment]";
 
-        if (lastMessage.content.length !== 0) {
-            content = lastMessage.content;
-        } else if (lastMessage.files?.length) {
-            content = "[File Attachment]";
-        }
-
-        conversations.setData((prevConversations) =>
-            prevConversations.map((conv) => (conv.id === conversationId ? { ...conv, last_message: content } : conv)),
+        conversations.setData((prev) =>
+            prev.map((conv) => (conv.id === conversationId ? { ...conv, last_message: content } : conv)),
         );
     };
 
-    // --- Messages Functions ---
-
     const addMessages = (newMessages: Message[]) => {
-        messages.setData((prevMessages) => {
-            const uniqueNewMessages = newMessages.filter(
-                (newMsg) => !prevMessages.some((prevMsg) => prevMsg.id === newMsg.id),
-            );
-            return [...prevMessages, ...uniqueNewMessages];
+        messages.setData((prev) => {
+            const uniqueNewMessages = newMessages.filter((newMsg) => !prev.some((prevMsg) => prevMsg.id === newMsg.id));
+            return [...prev, ...uniqueNewMessages];
         });
     };
 
     const replaceMessage = (id: number, newMessage: Message) => {
-        messages.setData((prevMessages) => prevMessages.map((msg) => (msg.id === id ? newMessage : msg)));
+        messages.setData((prev) => prev.map((msg) => (msg.id === id ? newMessage : msg)));
     };
 
     const removeMessage = (messageId: string | number) => {
-        messages.setData((prevMessages) => prevMessages.filter((msg) => msg.id !== messageId));
+        messages.setData((prev) => prev.filter((msg) => msg.id !== messageId));
     };
 
     const getMessageById = (messageId: string | number) => {
@@ -185,13 +180,13 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const handleTyping = (isTyping: boolean) => {
-        if (!currentConversationId) return;
-
+        if (!currentConversationId || !user) return;
         window.Echo.private(`conversation.${currentConversationId}`).whisper("typing", {
             user_id: user.id,
             isTyping,
         });
     };
+
     const updateTypingStatus = ({ conversationId, userId, isTyping }: TypingStatus) => {
         setTypingUsers((prev) => {
             const conversation = conversations.data.find((c) => c.id === conversationId);
@@ -200,26 +195,21 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
             const typingUser = conversation.participants.find((p) => p.id === userId);
             if (!typingUser) return prev;
 
-            const currentTypingUsers = prev[conversationId] ?? [];
-            const userExists = currentTypingUsers.some((u) => u.id === userId);
+            const currentTyping = prev[conversationId] ?? [];
+            const userExists = currentTyping.some((u) => u.id === userId);
 
             if (isTyping && !userExists) {
-                return {
-                    ...prev,
-                    [conversationId]: [...currentTypingUsers, typingUser],
-                };
+                return { ...prev, [conversationId]: [...currentTyping, typingUser] };
             }
 
             if (!isTyping && userExists) {
-                return {
-                    ...prev,
-                    [conversationId]: currentTypingUsers.filter((u) => u.id !== userId),
-                };
+                return { ...prev, [conversationId]: currentTyping.filter((u) => u.id !== userId) };
             }
 
             return prev;
         });
     };
+
     return (
         <ChatContext.Provider
             value={{
@@ -231,20 +221,18 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     updateLastMessage: updateConversationLastMessage,
                     listAllIds: allConversationIds,
                 },
-
                 currentConversation: {
                     id: currentConversationId,
                     setId: setCurrentConversationId,
                 },
-
                 messages: {
                     ...messages,
                     add: addMessages,
                     remove: removeMessage,
                     replace: replaceMessage,
                     getById: getMessageById,
+                    markAsRead: handleMarkAsRead,
                 },
-
                 typing: {
                     users: typingUsers,
                     handle: handleTyping,

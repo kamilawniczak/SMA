@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\MessageStatus;
 use App\Models\Message;
 use App\Models\User;
 
@@ -45,6 +46,19 @@ class MessagePolicy
     public function delete(User $user, Message $message): bool
     {
         return $message->isSender($user);
+    }
+
+    public function markAsDelivered(User $user, Message $message): bool
+    {
+        if ($message->isSender($user) || $message->status !== MessageStatus::SENT) {
+            return false;
+        }
+
+        if (! $message->conversation) {
+            return false;
+        }
+
+        return $message->conversation->participants()->where('user_id', $user->id)->exists();
     }
 
     /**

@@ -1,30 +1,19 @@
 import { cn } from "@/lib/utils";
-import React, { useEffect, useRef, useState } from "react";
+import React, { ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 interface BidirectionalInfiniteScrollProps {
-    emptyStateMessage: string;
-    isInitialLoad: boolean;
-    children: React.ReactNode;
+    children: ReactNode;
     loadMoreTop: () => Promise<void>;
     loadMoreBottom: () => Promise<void>;
     hasMoreTop: boolean;
     hasMoreBottom: boolean;
-    loadingComponent?: React.ReactNode;
+    isInitialLoad: boolean;
+    emptyStateMessage: string;
+    loadingComponent?: ReactNode;
     containerClassName?: string;
     contentClassName?: string;
-    thresholdTop?: number;
-    thresholdBottom?: number;
     initialPosition?: "top" | "bottom";
 }
-
-const calculateDynamicThreshold = (contentHeight: number) => {
-    const baseThreshold = 50;
-    const maxThreshold = 500;
-
-    const dynamicComponent = Math.min(maxThreshold, contentHeight * 0.04);
-
-    return Math.max(baseThreshold, dynamicComponent);
-};
 
 export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollProps> = ({
     children,
@@ -32,71 +21,78 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
     loadMoreBottom,
     hasMoreTop,
     hasMoreBottom,
+    isInitialLoad,
+    emptyStateMessage,
     loadingComponent = <div>Loading...</div>,
     containerClassName,
     contentClassName,
     initialPosition = "bottom",
-    emptyStateMessage,
-    isInitialLoad,
 }) => {
     const [isLoadingTop, setIsLoadingTop] = useState(false);
     const [isLoadingBottom, setIsLoadingBottom] = useState(false);
-    const scrollViewportRef = useRef<HTMLDivElement>(null);
-    const contentRef = useRef<HTMLDivElement>(null);
-    const prevCountRef = useRef<number>(React.Children.count(children));
 
-    useEffect(() => {
-        const viewport = scrollViewportRef.current;
-        if (viewport && isInitialLoad) {
-            if (initialPosition === "top") {
-                viewport.scrollTop = 0;
-            } else {
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const scrollState = useRef({
+        prevScrollHeight: 0,
+        shouldPreserveScroll: false,
+    }).current;
+    const prevChildrenCountRef = useRef(React.Children.count(children));
+
+    useLayoutEffect(() => {
+        const viewport = viewportRef.current;
+        if (viewport && scrollState.shouldPreserveScroll) {
+            const newScrollHeight = viewport.scrollHeight;
+            viewport.scrollTop += newScrollHeight - scrollState.prevScrollHeight;
+            scrollState.shouldPreserveScroll = false; // Resetuj flagę po użyciu
+        }
+    }, [children, scrollState]); // Zależy tylko od zmiany `children`
+
+    useLayoutEffect(() => {
+        const viewport = viewportRef.current;
+        const newChildrenCount = React.Children.count(children);
+        const prevChildrenCount = prevChildrenCountRef.current;
+
+        // Warunek: Przewiń na dół przy pierwszym załadowaniu danych.
+        if (viewport && !isInitialLoad && prevChildrenCount === 0 && newChildrenCount > 0) {
+            if (initialPosition === "bottom") {
                 viewport.scrollTop = viewport.scrollHeight;
             }
         }
-    }, [initialPosition, children, isInitialLoad]);
-
-    useEffect(() => {
-        const viewport = scrollViewportRef.current;
-        if (!viewport || initialPosition !== "bottom") return;
-
-        const prevCount = prevCountRef.current;
-        const currentCount = React.Children.count(children);
-
-        const appended = currentCount > prevCount;
-
-        const distanceFromBottom = viewport.scrollHeight - (viewport.scrollTop + viewport.clientHeight);
-        if (distanceFromBottom < 200 && appended) {
-            console.log({ distanceFromBottom });
-            requestAnimationFrame(() => {
-                contentRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-            });
+        // Warunek: Przewiń na dół, jeśli dodano nowe elementy i użytkownik był blisko dołu.
+        else if (viewport && newChildrenCount > prevChildrenCount) {
+            const isNearBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 150;
+            if (isNearBottom) {
+                requestAnimationFrame(() => {
+                    viewport.scroll({
+                        top: viewport.scrollHeight,
+                        behavior: "smooth",
+                    });
+                });
+            }
         }
 
-        prevCountRef.current = currentCount;
-    }, [children, initialPosition]);
+        prevChildrenCountRef.current = newChildrenCount;
+    }, [children, isInitialLoad, initialPosition]);
 
     const handleScroll = async () => {
-        const viewport = scrollViewportRef.current;
-        const content = contentRef.current;
-        if (!viewport || !content) return;
+        const viewport = viewportRef.current;
+        if (!viewport || isLoadingTop || isLoadingBottom) return;
 
         const { scrollTop, scrollHeight, clientHeight } = viewport;
-        const contentHeight = content.getBoundingClientRect().height;
+        const scrollThreshold = 150;
 
-        const dynamicThresholdTop = calculateDynamicThreshold(contentHeight);
-        const dynamicThresholdBottom = calculateDynamicThreshold(contentHeight);
-
-        if (scrollTop <= dynamicThresholdTop && hasMoreTop && !isLoadingTop) {
+        if (scrollTop <= scrollThreshold && hasMoreTop) {
             setIsLoadingTop(true);
             try {
+                scrollState.prevScrollHeight = scrollHeight;
+                scrollState.shouldPreserveScroll = true;
                 await loadMoreTop();
             } finally {
                 setIsLoadingTop(false);
             }
         }
 
-        if (scrollTop + clientHeight >= scrollHeight - dynamicThresholdBottom && hasMoreBottom && !isLoadingBottom) {
+        if (scrollTop + clientHeight >= scrollHeight - scrollThreshold && hasMoreBottom) {
             setIsLoadingBottom(true);
             try {
                 await loadMoreBottom();
@@ -116,23 +112,22 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
 
     return (
         <div
-            ref={scrollViewportRef}
+            ref={viewportRef}
             className={cn("p-3 overflow-y-auto size-full scrollbar-primary", containerClassName)}
             onScroll={handleScroll}
             data-conversation-scroll
         >
             <div
-                ref={contentRef}
                 className={cn(
-                    "flex flex-col  min-h-full gap-4",
+                    "flex flex-col min-h-full gap-4",
                     initialPosition === "bottom" && "justify-end",
                     contentClassName,
                 )}
             >
                 {isLoadingTop && <div className="flex items-center justify-center py-4">{loadingComponent}</div>}
-                {hasMoreTop || (
+                {!hasMoreTop && (
                     <div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
-                        "This is where your conversation began"
+                        This is where your conversation began
                     </div>
                 )}
 

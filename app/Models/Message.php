@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MessageStatus;
-use App\Events\MessageUpdated;
+use App\Events\MessageDelivered; // Używamy specyficznego eventu
 use App\Traits\Filterable;
 use App\Traits\HasFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,9 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Message extends Model
 {
-    use Filterable, HasFactory, HasFiles,SoftDeletes;
-
-    protected $with = ['files', 'sender'];
+    use Filterable, HasFactory, HasFiles, SoftDeletes;
 
     protected $touches = ['conversation'];
 
@@ -34,46 +32,32 @@ class Message extends Model
         ];
     }
 
-    /**
-     * The user who sent the message.
-     */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');
     }
 
-    /**
-     * The conversation this message belongs to.
-     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);
     }
 
-    /**
-     * Check if the user is the sender of the message.
-     */
     public function isSender(User $user): bool
     {
         return $this->sender_id === $user->id;
     }
 
-    /**
-     * Check if a user is a participant in the message's conversation.
-     */
     public function isParticipant(User $user): bool
     {
-        return $this->conversation->participants->contains($user->id);
+        return $this->conversation->participants()->where('user_id', $user->id)->exists();
     }
 
-    /**
-     * Mark the message as delivered if it is currently sent.
-     */
     public function markAsDelivered(): bool
     {
         if ($this->status === MessageStatus::SENT) {
             $this->update(['status' => MessageStatus::DELIVERED]);
-            event(new MessageUpdated($this));
+
+            event(new MessageDelivered($this));
 
             return true;
         }
@@ -81,14 +65,10 @@ class Message extends Model
         return false;
     }
 
-    /**
-     * Mark the message as read if it is currently delivered.
-     */
     public function markAsRead(): bool
     {
-        if ($this->status === MessageStatus::DELIVERED) {
+        if (in_array($this->status, [MessageStatus::SENT, MessageStatus::DELIVERED])) {
             $this->update(['status' => MessageStatus::READ]);
-            event(new MessageUpdated($this));
 
             return true;
         }

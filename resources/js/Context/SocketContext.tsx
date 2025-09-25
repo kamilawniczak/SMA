@@ -1,5 +1,5 @@
 import { markDelivered } from "@/Services/messageStatus";
-import { Conversation, Message, User } from "@/types/model";
+import { Conversation, Message, MessageStatus, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { createContext, ReactNode, useContext, useEffect } from "react";
 import { useChat } from "./ChatContext";
@@ -9,7 +9,11 @@ interface SocketContextProps {}
 const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
-    const { user } = usePage().props.auth;
+    const {
+        props: {
+            auth: { user },
+        },
+    } = usePage();
     const { messages, conversations, currentConversation, typing } = useChat();
 
     useEffect(() => {
@@ -35,6 +39,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     conversations.updateStatusByUser(leavingUser.id, false);
                 }
             });
+
         return () => {
             window.Echo.leave("online");
         };
@@ -43,10 +48,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         if (!user) return;
 
-        const channelName = `user.${user.id}`;
-        const channel = window.Echo.private(channelName);
+        const userChannelName = `user.${user.id}`;
+        const userChannel = window.Echo.private(userChannelName);
 
-        channel
+        userChannel
             .listen(".conversation.created", (data: { conversation: Conversation }) => {
                 conversations.add([data.conversation]);
             })
@@ -55,60 +60,56 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             });
 
         return () => {
-            window.Echo.leave(channelName);
+            window.Echo.leave(userChannelName);
         };
-    }, [user, conversations]);
+    }, [user]);
 
     useEffect(() => {
         if (!user || !conversations.listAllIds.length) return;
 
-        conversations.listAllIds.forEach((conversationId) => {
-            const channelName = `conversation.${conversationId}`;
-            const channel = window.Echo.private(channelName);
-
-            channel
+        conversations.listAllIds.map((id) =>
+            window.Echo.private(`conversation.${id}`)
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
+                    if (data.message.conversation_id === currentConversation.id) {
+                        messages.add([data.message]);
+                        markDelivered(data.message.id);
+                    }
 
-                    handleNewMessage(data.message, conversationId);
+                    conversations.updateLastMessage(data.message.conversation_id, data.message);
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-                    messages.setData((prevMessages) =>
-                        prevMessages.map((msg) => (msg.id === data.message.id ? data.message : msg)),
+                    messages.replace(data.message.id, data.message);
+                })
+                .listen(".message.deleted", (data: { messageId: number; conversationId: number }) => {
+                    if (data.conversationId === currentConversation.id) {
+                        messages.remove(data.messageId);
+                    }
+                })
+                .listen(".messages.read", (data: { reader_id: number; updated_message_ids: number[] }) => {
+                    if (data.reader_id === user.id) return;
+                    const updatedIdsSet = new Set(data.updated_message_ids);
+                    messages.setData((prev) =>
+                        prev.map((m) => (updatedIdsSet.has(m.id) ? { ...m, status: MessageStatus.READ } : m)),
                     );
-                })
-                .listen(".message.deleted", (data: { messageId: number }) => {
-                    messages.setData((prevMessages) => prevMessages.filter((msg) => msg.id !== data.messageId));
-                })
-                .listen(".message.status_updated", (data: { id: number; status: Message["status"] }) => {
-                    messages.setData((prev) => prev.map((m) => (m.id === data.id ? { ...m, status: data.status } : m)));
                 })
                 .listenForWhisper("typing", (data: { user_id: number; isTyping: boolean }) => {
                     typing.updateStatus({
-                        conversationId,
+                        conversationId: id,
                         userId: data.user_id,
                         isTyping: data.isTyping,
                     });
-                });
+                }),
+        );
 
-            return () => {
-                conversations.listAllIds.forEach((conversationId) => {
-                    window.Echo.leave(`conversation.${conversationId}`);
-                });
-
-                typing.setUsers({});
-            };
-        });
-    }, [user, conversations.data.length]);
-
-    function handleNewMessage(message: Message, conversationId: number) {
-        if (message.conversation_id === currentConversation.id) {
-            messages.add([message]);
-            markDelivered(message.id);
-        }
-        conversations.updateLastMessage(conversationId, message);
-    }
+        return () => {
+            conversations.listAllIds.forEach((id) => {
+                window.Echo.leave(`conversation.${id}`);
+            });
+            typing.setUsers({});
+        };
+    }, [user, conversations.listAllIds, currentConversation.id]);
 
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };
