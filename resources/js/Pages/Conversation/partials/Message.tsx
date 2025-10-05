@@ -63,7 +63,7 @@ export default function Message({ message, isLastUnread, onVisible }: MessagePro
             className={cn("flex gap-3", isOwn && "justify-end")}
             data-message-id={id}
         >
-            {!isOwn && <MessageAvatar senderInitial={sender.name[0]} />}
+            {!isOwn && <MessageAvatar senderInitial={sender.name[0]} senderAvatar={sender.avatar} />}
 
             <div className={cn("flex max-w-[70%] flex-col gap-1", isOwn && "items-end")}>
                 {!isOwn && <SenderInfo sender={sender} timestamp={timestamp} />}

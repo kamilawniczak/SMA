@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Enums\ConversationType;
 use App\Events\ConversationCreated;
 use App\Events\ConversationDeleted;
+use App\Events\ConversationUpdated;
+use App\Events\ParticipantAdded;
 use App\Http\Requests\CreateConversationRequest;
 use App\Models\Conversation;
+use App\Models\User;
 use DB;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Log;
 
@@ -62,6 +67,28 @@ class ConversationController extends Controller
         }
     }
 
+    public function update(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $this->authorize('update', $conversation);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:100',
+            'avatar' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        if ($request->hasFile('avatar')) {
+            if ($conversation->avatar && Storage::disk('public')->exists($conversation->avatar)) {
+                Storage::disk('public')->delete($conversation->avatar);
+            }
+            $validated['avatar'] = $request->file('avatar')->store('avatars/groups', 'public');
+        }
+        $conversation->update($validated);
+
+        broadcast(new ConversationUpdated($conversation))->toOthers();
+
+        return back()->with('success', 'Group details updated successfully.');
+    }
+
     public function destroy(Conversation $conversation): RedirectResponse
     {
         $this->authorize('delete', $conversation);
@@ -87,5 +114,31 @@ class ConversationController extends Controller
 
             return back()->with('error', 'Failed to delete conversation. Please try again.');
         }
+    }
+
+    public function addParticipant(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $this->authorize('addParticipant', $conversation);
+
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+
+        $userToAdd = User::findOrFail($validated['user_id']);
+
+        if ($conversation->participants()->where('user_id', $userToAdd->id)->exists()) {
+            throw ValidationException::withMessages([
+                'user_id' => 'This user is already a participant in the conversation.',
+            ]);
+        }
+
+        $conversation->participants()->attach($userToAdd->id);
+
+        $conversation->update(['type' => ConversationType::ONE_TO_MANY]);
+        $conversation->load(['participants']);
+
+        broadcast(new ParticipantAdded($conversation, $userToAdd))->toOthers();
+
+        return back()->with('success', 'Participant added successfully.');
     }
 }

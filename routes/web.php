@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\UserController;
@@ -14,8 +15,14 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('conversations', ConversationController::class);
 
+    Route::post('/conversations/{conversation}/participants', [ConversationController::class, 'addParticipant'])
+        ->name('conversations.participants.store');
+
     Route::get('messages/files/{file}', FileController::class)
         ->name('messages.files.show');
+
+    Route::get('/avatars/{type}/{id}', [AvatarController::class, 'show'])
+        ->name('avatar.show');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {

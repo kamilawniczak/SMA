@@ -12,10 +12,10 @@ class ConversationCreated extends BaseEvent
 
     public function broadcastWith(): array
     {
+        $resource = new ConversationResource($this->conversation, $this->initiatorId);
+
         return [
-            'conversation' => ConversationResource::make($this->conversation)
-                ->additional(['initiator_id' => $this->initiatorId])
-                ->resolve(),
+            'conversation' => $resource->resolve(),
         ];
     }
 

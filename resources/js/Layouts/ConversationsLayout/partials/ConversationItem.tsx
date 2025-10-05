@@ -32,7 +32,7 @@ export default function ConversationItem({ conversation }: ConversationItemProps
         if (!currentConversation.id) return false;
         return typing.users?.[conversationId]?.length > 0;
     };
-
+    console.log(conversation);
     return (
         <Link href={route("conversations.show", conversation.id)} key={conversation.id}>
             <button

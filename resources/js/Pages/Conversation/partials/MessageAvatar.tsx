@@ -1,9 +1,9 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 
-export default function MessageAvatar({ senderInitial }: MessageAvatarProps) {
+export default function MessageAvatar({ senderInitial, senderAvatar }: MessageAvatarProps) {
     return (
         <Avatar className="w-8 h-8">
-            <AvatarImage src="/images/placeholder.svg" />
+            <AvatarImage src={senderAvatar} />
             <AvatarFallback>{senderInitial}</AvatarFallback>
         </Avatar>
     );
@@ -11,4 +11,5 @@ export default function MessageAvatar({ senderInitial }: MessageAvatarProps) {
 
 interface MessageAvatarProps {
     senderInitial: string;
+    senderAvatar?: string;
 }

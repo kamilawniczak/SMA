@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ConversationType;
 use App\Traits\Filterable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,23 @@ class Conversation extends Model
         return [
             'type' => ConversationType::class,
         ];
+    }
+
+    protected $appends = [
+        'avatar_url',
+    ];
+
+    /**
+     * Akcesor do generowania pełnego, publicznego URL-a awatara grupy.
+     */
+    protected function avatarUrl(): Attribute
+    {
+
+        return Attribute::make(
+
+            get: fn () => route('avatar.show', ['type' => 'conversation', 'id' => $this->id]),
+
+        );
     }
 
     /**
@@ -93,5 +111,10 @@ class Conversation extends Model
         }
 
         return $this->created_by === $user->id;
+    }
+
+    public function isGroup(): bool
+    {
+        return $this->type === ConversationType::ONE_TO_MANY;
     }
 }

@@ -22,7 +22,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'surname' => $this->surname,
             'email' => $this->email,
-            'avatar' => $this->avatar,
+            'avatar' => $this->avatar_url,
             'last_seen' => $this->getFormattedTimestamp($this->last_seen),
         ];
     }

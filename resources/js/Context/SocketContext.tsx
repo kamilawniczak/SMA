@@ -1,5 +1,5 @@
 import { markDelivered } from "@/Services/messageStatus";
-import { Conversation, Message, MessageStatus, User } from "@/types/model";
+import { Conversation, ConversationParticipant, Message, MessageStatus, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { createContext, ReactNode, useContext, useEffect } from "react";
 import { useChat } from "./ChatContext";
@@ -78,6 +78,26 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
                     conversations.updateLastMessage(data.message.conversation_id, data.message);
                 })
+                .listen(
+                    ".conversation.participant.added",
+                    (data: { conversation_id: number; participant: ConversationParticipant }) => {
+                        conversations.setData((prev) =>
+                            prev.map((conv) =>
+                                conv.id === data.conversation_id
+                                    ? { ...conv, participants: [...conv.participants, data.participant] }
+                                    : conv,
+                            ),
+                        );
+
+                        conversations.setData((prev) =>
+                            prev.map((conv) =>
+                                conv.id === data.conversation_id && conv.participants.length > 2
+                                    ? { ...conv, is_group: true }
+                                    : conv,
+                            ),
+                        );
+                    },
+                )
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
                     messages.replace(data.message.id, data.message);

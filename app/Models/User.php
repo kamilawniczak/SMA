@@ -6,6 +6,7 @@ use App\Enums\ConversationType;
 use App\Enums\UserRole;
 use App\Enums\UserSex;
 use App\Traits\Filterable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,6 +46,16 @@ class User extends Authenticatable
             'password' => 'hashed',
             'last_seen' => 'datetime',
         ];
+    }
+
+    protected function avatarUrl(): Attribute
+    {
+
+        return Attribute::make(
+
+            get: fn () => route('avatar.show', ['type' => 'user', 'id' => $this->id]),
+
+        );
     }
 
     public function conversations(): BelongsToMany

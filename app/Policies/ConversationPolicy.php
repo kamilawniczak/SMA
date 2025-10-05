@@ -62,4 +62,9 @@ class ConversationPolicy
     {
         //
     }
+
+    public function addParticipant(User $user, Conversation $conversation)
+    {
+        return $conversation->participants()->where('user_id', $user->id)->exists();
+    }
 }

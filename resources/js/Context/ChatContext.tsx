@@ -125,6 +125,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const addConversations = (newConversations: Conversation[]) => {
+        setAllConversationIds((prev) => [...prev, ...newConversations.map((c) => c.id)]);
         conversations.setData((prevConversations) => {
             const uniqueNewConversations = newConversations.filter(
                 (newConv) => !prevConversations.some((prevConv) => prevConv.id === newConv.id),

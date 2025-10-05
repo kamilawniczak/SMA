@@ -32,7 +32,9 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => fn () => $request->user()
+                    ? [...$request->user()->toArray(), 'avatar' => $request->user()->avatar_url]
+                    : null,
             ],
         ];
     }

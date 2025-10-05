@@ -34,7 +34,7 @@ export function UserSection({ isOpen, setIsOpen }: UserSectionProps) {
                 <DropdownMenu options={userSectionDropdownOptions(user.id)}>
                     <Button variant="ghost" className="relative rounded-full size-12">
                         <Avatar>
-                            <AvatarImage src="/images/placeholder.svg" alt="User" />
+                            <AvatarImage src={user.avatar} alt="User" />
                             <AvatarFallback>JD</AvatarFallback>
                         </Avatar>
                     </Button>

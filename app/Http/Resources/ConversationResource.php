@@ -9,6 +9,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ConversationResource extends JsonResource
 {
+    protected ?int $currentUserId;
+
+    public function __construct($resource, ?int $currentUserId = null)
+    {
+        parent::__construct($resource);
+
+        $this->currentUserId = $currentUserId ?? auth()->id();
+    }
+
     /**
      * Transform the resource into an array for JSON representation.
      *
@@ -17,19 +26,17 @@ class ConversationResource extends JsonResource
      */
     public function toArray($request): array
     {
-        $currentUserId = $this->additional['initiator_id'] ?? auth()->id();
-        $otherParticipant = $this->getOtherParticipant($currentUserId);
+        $otherParticipant = $this->getOtherParticipant($this->currentUserId);
 
         if ($this->type === ConversationType::ONE_TO_ONE->value) {
 
             $name = $otherParticipant ? "{$otherParticipant->name} {$otherParticipant->surname}" : 'Unknown User';
-            $avatar = $otherParticipant ? $otherParticipant->avatar : null;
+            $avatar = $otherParticipant ? $otherParticipant->avatar_url : null;
         } else {
             $name = $this->name;
-            $avatar = $this->avatar;
+            $avatar = $this->avatar_url;
         }
-
-        $participants = ConversationParticipantResource::collection($this->participants)->resolve();
+        $participants = ConversationParticipantResource::collection($this->participants)->additional(['current_user_id' => $this->currentUserId])->resolve();
         $creator = $this->creator ? UserResource::make($this->creator)->resolve() : null;
 
         return [
@@ -76,11 +83,10 @@ class ConversationResource extends JsonResource
      */
     protected function getUnreadMessageCount(): int
     {
-        $currentUserId = auth()->id();
 
         return $this->messages()
             ->where('status', 'DELIVERED')
-            ->where('sender_id', '!=', $currentUserId)
+            ->where('sender_id', '!=', $this->currentUserId)
             ->count();
     }
 
