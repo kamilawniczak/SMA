@@ -13,7 +13,7 @@ class CreateMessageRequest extends FormRequest
     {
         $conversation = $this->route('conversation');
 
-        return $conversation->isParticipant($this->user());
+        return $conversation->participants()->where('user_id', $this->user()->id)->exists();
     }
 
     /**
