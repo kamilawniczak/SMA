@@ -18,7 +18,7 @@ export default function ConversationInterface() {
     }
 
     return (
-        <div className="relative">
+        <div className="relative flex-shrink-0 w-full">
             <ConversationTypingIndicator />
             <MessageInput />
         </div>

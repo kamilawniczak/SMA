@@ -43,9 +43,9 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
         if (viewport && scrollState.shouldPreserveScroll) {
             const newScrollHeight = viewport.scrollHeight;
             viewport.scrollTop += newScrollHeight - scrollState.prevScrollHeight;
-            scrollState.shouldPreserveScroll = false; // Resetuj flagę po użyciu
+            scrollState.shouldPreserveScroll = false;
         }
-    }, [children, scrollState]); // Zależy tylko od zmiany `children`
+    }, [children, scrollState]);
 
     useLayoutEffect(() => {
         const viewport = viewportRef.current;
@@ -113,7 +113,7 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
     return (
         <div
             ref={viewportRef}
-            className={cn("p-3 overflow-y-auto size-full scrollbar-primary", containerClassName)}
+            className={cn("p-3 overflow-y-auto w-full h-full min-h-0 scrollbar-primary ", containerClassName)}
             onScroll={handleScroll}
             data-conversation-scroll
         >

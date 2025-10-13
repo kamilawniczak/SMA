@@ -9,11 +9,64 @@ body {
     margin-bottom: 0 !important;
     font-family: "Open Sans", sans-serif !important;
     scroll-behavior: smooth;
+    overflow: hidden    ;
 }
 
 #app {
     width: 100%;
     height: 100%;
+}
+
+.min-h-safe-screen {
+    min-height: 100vh;
+
+}
+
+@supports (min-height: 100svh) {
+    .min-h-safe-screen {
+        min-height: 100svh;
+    }
+}
+
+@supports (min-height: 100dvh) {
+    .min-h-safe-screen {
+        min-height: 100dvh;
+    }
+}
+
+.h-safe-screen {
+    min-height: 100vh;
+    height: 100vh;
+}
+
+@supports (height: 100svh) {
+    .h-safe-screen {
+        min-height: 100svh;
+        height: 100svh;
+    }
+}
+
+@supports (height: 100dvh) {
+    .h-safe-screen {
+        min-height: 100dvh;
+        height: 100dvh;
+    }
+}
+
+.max-h-safe-half {
+    max-height: min(24rem, 50vh);
+}
+
+@supports (max-height: 50svh) {
+    .max-h-safe-half {
+        max-height: min(24rem, 50svh);
+    }
+}
+
+@supports (max-height: 50dvh) {
+    .max-h-safe-half {
+        max-height: min(24rem, 50dvh);
+    }
 }
 
 @layer base {

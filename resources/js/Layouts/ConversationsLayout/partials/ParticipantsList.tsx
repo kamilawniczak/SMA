@@ -8,7 +8,7 @@ interface ParticipantsListProps {
 
 export function ParticipantsList({ participants }: ParticipantsListProps) {
     return (
-        <div className="mt-3 overflow-y-auto   max-h-[min(24rem,calc(50vh))] scrollbar-primary">
+        <div className="mt-3 overflow-y-auto max-h-safe-half scrollbar-primary">
             <div className="space-y-2 h-fit ">
                 {participants.map((participant) => (
                     <ParticipantItem key={participant.id} participant={participant} />

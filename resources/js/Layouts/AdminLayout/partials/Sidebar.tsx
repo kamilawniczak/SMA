@@ -18,10 +18,7 @@ export default function Sidebar() {
                 isCollapsed ? "w-20" : "w-80",
             )}
         >
-            <SidebarToggleButton
-                isCollapsed={isCollapsed}
-                onToggle={() => setIsCollapsed(!isCollapsed)}
-            />
+            <SidebarToggleButton isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
             <SidebarHeader />
 
             <nav className="flex-1 px-3 my-5 overflow-hidden">
@@ -35,11 +32,7 @@ export default function Sidebar() {
             </nav>
 
             <div className="p-4 mt-auto border-t">
-                <Button
-                    asChild
-                    variant="ghost"
-                    className="justify-start w-full"
-                >
+                <Button asChild variant="ghost" className="justify-start w-full">
                     <Link href={route("logout")} method="post">
                         <LogOut className="w-4 h-4 mr-2" />
                         {!isCollapsed && <span>Logout</span>}
