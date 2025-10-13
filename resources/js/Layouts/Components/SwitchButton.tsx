@@ -1,51 +1,39 @@
 import { Button } from "@/Components/ui/button";
+import { cn } from "@/lib/utils";
 import { Laptop, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const themes = ["light", "dark", "system"] as const;
 type Theme = (typeof themes)[number];
+const themeStorageKey = "vite-ui-theme";
 
-const applyTheme = (currentTheme: Theme) => {
-    const rootClasses = document.documentElement.classList;
+const applyTheme = (themeToApply: Theme) => {
+    const root = document.documentElement;
+    root.classList.remove("light", "dark");
 
-    if (currentTheme === "light") {
-        rootClasses.add("light");
-        rootClasses.remove("dark");
-    } else if (currentTheme === "dark") {
-        rootClasses.add("dark");
-        rootClasses.remove("light");
-    } else {
-        const isSystemDark = window.matchMedia(
-            "(prefers-color-scheme: dark)",
-        ).matches;
-        if (isSystemDark) {
-            rootClasses.add("dark");
-            rootClasses.remove("light");
-        } else {
-            rootClasses.add("light");
-            rootClasses.remove("dark");
-        }
+    let effectiveTheme = themeToApply;
+    if (themeToApply === "system") {
+        effectiveTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
-};
-export default function SwitchButton() {
-    const [theme, setTheme] = useState<Theme>("dark");
 
-    const toggleTheme = () => {
-        const currentIndex = themes.indexOf(theme);
-        const nextIndex = (currentIndex + 1) % themes.length;
-        const nextTheme = themes[nextIndex];
-        setTheme(nextTheme);
-    };
+    root.classList.add(effectiveTheme);
+};
+
+export default function SwitchButton() {
+    const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(themeStorageKey) as Theme) || "system");
 
     useEffect(() => {
+        localStorage.setItem(themeStorageKey, theme);
         applyTheme(theme);
+
         const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-        const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-            if (theme === "system") {
+        const handleSystemThemeChange = () => {
+            if (localStorage.getItem(themeStorageKey) === "system") {
                 applyTheme("system");
             }
         };
+
         mediaQuery.addEventListener("change", handleSystemThemeChange);
 
         return () => {
@@ -53,12 +41,17 @@ export default function SwitchButton() {
         };
     }, [theme]);
 
+    const toggleTheme = () => {
+        const currentIndex = themes.indexOf(theme);
+        const nextTheme = themes[(currentIndex + 1) % themes.length];
+        setTheme(nextTheme);
+    };
+
     return (
-        <Button variant="ghost" size="icon" onClick={toggleTheme}>
-            {theme === "light" && <Sun className="w-5 h-5" />}
-            {theme === "dark" && <Moon className="w-5 h-5" />}
-            {theme === "system" && <Laptop className="w-5 h-5" />}
-            <span className="sr-only">Toggle theme</span>
+        <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
+            <Sun className={cn("h-5 w-5", theme !== "light" && "hidden")} />
+            <Moon className={cn("h-5 w-5", theme !== "dark" && "hidden")} />
+            <Laptop className={cn("h-5 w-5", theme !== "system" && "hidden")} />
         </Button>
     );
 }
