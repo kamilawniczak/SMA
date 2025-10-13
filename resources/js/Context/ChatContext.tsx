@@ -26,6 +26,7 @@ interface ConversationsType extends UsePaginatedDataReturn<Conversation> {
     remove: (conversationId: number) => void;
     updateStatusByUser: (userId: number, status: boolean) => void;
     updateLastMessage: (conversationId: number, lastMessage: Message) => void;
+    updateConversationDetails: (conversationId: number, details: { name?: string; avatar?: string }) => void;
     listAllIds: number[];
 }
 
@@ -134,6 +135,20 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
+    const updateConversationDetails = (conversationId: number, details: { name?: string; avatar?: string }) => {
+        conversations.setData((prev) =>
+            prev.map((conv) => {
+                if (conv.id === conversationId) {
+                    return {
+                        ...conv,
+                        ...details,
+                    };
+                }
+                return conv;
+            }),
+        );
+    };
+
     const removeConversation = (conversationId: number) => {
         conversations.setData((prev) => prev.filter((conv) => conv.id !== conversationId));
 
@@ -220,6 +235,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     remove: removeConversation,
                     updateStatusByUser: updateConversationStatusByUser,
                     updateLastMessage: updateConversationLastMessage,
+                    updateConversationDetails: updateConversationDetails,
                     listAllIds: allConversationIds,
                 },
                 currentConversation: {

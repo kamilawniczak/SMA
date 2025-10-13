@@ -10,14 +10,14 @@ use App\Events\ParticipantAdded;
 use App\Http\Requests\CreateConversationRequest;
 use App\Models\Conversation;
 use App\Models\User;
-use DB;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use Log;
 
 class ConversationController extends Controller
 {
@@ -74,13 +74,21 @@ class ConversationController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:100',
             'avatar' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'remove_avatar' => 'sometimes|boolean',
         ]);
 
-        if ($request->hasFile('avatar')) {
+        if ($request->boolean('remove_avatar')) {
+            if ($conversation->avatar && Storage::disk('public')->exists($conversation->avatar)) {
+                Storage::disk('public')->delete($conversation->avatar);
+            }
+            $validated['avatar'] = null;
+        } elseif ($request->hasFile('avatar')) {
             if ($conversation->avatar && Storage::disk('public')->exists($conversation->avatar)) {
                 Storage::disk('public')->delete($conversation->avatar);
             }
             $validated['avatar'] = $request->file('avatar')->store('avatars/groups', 'public');
+        } else {
+            unset($validated['avatar']);
         }
         $conversation->update($validated);
 
