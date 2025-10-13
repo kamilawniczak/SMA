@@ -11,6 +11,6 @@ export const userSectionDropdownOptions = (userId: number) => [
     },
     {
         label: "Logout",
-        onSelect: () => router.get(route("logout")),
+        onSelect: () => router.post(route("logout")),
     },
 ];
