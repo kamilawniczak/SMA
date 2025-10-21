@@ -30,13 +30,11 @@ class ChatFunctionalityTest extends TestCase
         $userA = User::factory()->create();
         $userB = User::factory()->create();
 
-        // Działanie: Zasymuluj zalogowanie się jako użytkownik A i wysłanie żądania POST
-        // w celu utworzenia konwersacji z użytkownikiem B.
+        // Zasymuluj zalogowanie się jako użytkownik A i wysłanie żądania w celu utworzenia konwersacji z użytkownikiem B.
         $response = $this->actingAs($userA)->post(route('conversations.store'), [
             'user_id' => $userB->id,
         ]);
 
-        // Asercje (Weryfikacja):
         // Sprawdź, czy serwer odpowiedział przekierowaniem, zgodnie z oczekiwaniami Inertia.js.
         $response->assertRedirect();
         // Sprawdź, czy w tabeli `conversations` znajduje się dokładnie jeden nowy rekord.
@@ -155,8 +153,6 @@ class ChatFunctionalityTest extends TestCase
         // Sprawdź, czy system podjął próbę rozgłoszenia zdarzenia `ConversationDeleted`.
         Event::assertDispatched(ConversationDeleted::class);
     }
-
-    // Pozostałe 12 testów...
 
     /** @test @description Testuje, czy użytkownik nie może edytować cudzej wiadomości (PT-Czat-02.2 - punkt kontrolny). */
     public function uzytkownik_nie_moze_edytowac_cudzej_wiadomosci(): void
