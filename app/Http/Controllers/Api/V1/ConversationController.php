@@ -4,32 +4,35 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ConversationResource;
-use App\Models\Conversation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ConversationController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request): JsonResponse
     {
         if ($request->has('ids_only') && $request->boolean('ids_only')) {
-            $allConversationIds = Conversation::forParticipant(auth()->user())->pluck('id');
+            $allConversationIds = $request->user()->conversations()->pluck('conversations.id');
 
             return response()->json($allConversationIds);
         }
 
-        $paginated = Conversation::forParticipant(auth()->user())
-            ->with(['lastMessage', 'creator'])
-            ->filterAndSort($request, ['name'])
-            ->orderBy('updated_at', 'desc')
-            ->paginate();
+        $baseQuery = $request->user()->conversations()
+            ->with(['participants', 'lastMessage', 'creator']);
 
-        $paginated->getCollection()->transform(fn ($conversation) => ConversationResource::make($conversation)->resolve()
-        );
+        $query = QueryBuilder::for($baseQuery)
+            ->defaultSort('-updated_at')
+            ->allowedSorts(['name', 'created_at', 'updated_at'])
+            ->allowedFilters(['name', 'description'])
+            ->jsonPaginate();
 
-        return response()->json($paginated);
+        $items = $query->items();
+        $count = $query->total();
+
+        return response()->json([
+            'count' => $count,
+            'data' => ConversationResource::collection($items)->resolve(),
+        ]);
     }
 }
