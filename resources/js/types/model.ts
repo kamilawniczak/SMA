@@ -90,3 +90,8 @@ export enum UserSex {
     MALE = "male",
     FEMALE = "female",
 }
+
+export type ApiResponse<T> = {
+    data: T;
+    count: number;
+};

@@ -12,6 +12,7 @@ class MessageDeleted extends BaseEvent
     {
         return [
             'messageId' => $this->messageId,
+            'conversationId' => $this->conversationId,
         ];
     }
 

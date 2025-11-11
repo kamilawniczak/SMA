@@ -1,5 +1,6 @@
 import ListInfiniteScroll from "@/Layouts/ConversationsLayout/partials/ListInfiniteScroll";
 import clsx from "clsx";
+import { Inbox } from "lucide-react";
 import React, { useCallback, useEffect, useRef } from "react";
 import { usePromiseTracker } from "react-promise-tracker";
 import Spinner from "./Spinner";
@@ -115,7 +116,7 @@ export default function ListRtk({
         if (typeof children === "function") {
             return children(allResults);
         }
-        console.log("called");
+
         return allResults.map((dataItem, index) => {
             const key = dataItem?.id ?? index;
             return (
@@ -156,7 +157,10 @@ export default function ListRtk({
                     {renderListContent()}
                 </ListInfiniteScroll>
             ) : (
-                <div className="flex items-center justify-center flex-1 py-6"> state NO DATA</div>
+                <div className="flex flex-col items-center justify-center flex-1 h-full gap-2 text-center">
+                    <Inbox className="w-12 h-12 text-muted-foreground/60" strokeWidth={1.5} />
+                    <p className="text-lg font-medium text-foreground">No Results</p>
+                </div>
             )}
         </div>
     );

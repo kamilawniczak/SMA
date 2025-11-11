@@ -1,14 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { chatApi } from "./features/chat/chatApi";
+import { userApi } from "./features/users/usersApi";
 
 export const store = configureStore({
     reducer: {
         [chatApi.reducerPath]: chatApi.reducer,
-
-        // chat: chatReducer,
+        [userApi.reducerPath]: userApi.reducer,
     },
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(chatApi.middleware),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat([chatApi.middleware, userApi.middleware]),
 });
 
 setupListeners(store.dispatch);

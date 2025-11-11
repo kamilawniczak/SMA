@@ -1,29 +1,25 @@
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
 
+import ListRtk from "@/Components/ListRtk";
 import { Button } from "@/Components/ui/button";
-import { useChat } from "@/Context/ChatContext";
 import SidebarHeader from "@/Layouts/Components/SidebarHeader";
 import SidebarToggleButton from "@/Layouts/Components/SidebarToggleButton";
 import { debounce } from "@/lib/debounce";
+import { useGetConversationsInfiniteQuery } from "@/store/features/chat/chatApi";
 import { Link } from "@inertiajs/react";
 import { LogOut, SearchIcon } from "lucide-react";
 import { Input } from "../../../Components/ui/input";
-import ConversationList from "./ConversationList";
+import ConversationItem from "./ConversationItem";
 
 export default function Sidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
-
-    const { conversations } = useChat();
+    const [searchTerm, setSearchTerm] = useState("");
 
     const debouncedFetch = useMemo(
         () =>
             debounce((term: string) => {
-                conversations.resetData();
-                conversations.fetchData({
-                    global: term,
-                    page: 1,
-                });
+                setSearchTerm(term);
             }, 300),
         [],
     );
@@ -54,8 +50,16 @@ export default function Sidebar() {
                     <SearchIcon className="absolute w-5 h-5 text-gray-400 transform -translate-y-1/2 left-3 top-1/2" />
                 </div>
             </div>
-
-            <ConversationList />
+            <ListRtk
+                rtkQuery={useGetConversationsInfiniteQuery}
+                item={ConversationItem}
+                dataKey={"data"}
+                provideTag={"Conversations"}
+                height="h-full"
+                paramsRtkQuery={{
+                    name: searchTerm,
+                }}
+            />
             <div className="p-4 mt-auto border-t">
                 <Button asChild variant="ghost" className="justify-start w-full">
                     <Link href={route("logout")} method="post">

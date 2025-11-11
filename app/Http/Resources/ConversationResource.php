@@ -15,7 +15,7 @@ class ConversationResource extends JsonResource
     {
         parent::__construct($resource);
 
-        $this->currentUserId = $currentUserId ?? auth()->id();
+        $this->currentUserId = auth()->id() ?: $currentUserId;
     }
 
     /**
@@ -27,7 +27,6 @@ class ConversationResource extends JsonResource
     public function toArray($request): array
     {
         $otherParticipant = $this->getOtherParticipant($this->currentUserId);
-
         if ($this->type === ConversationType::ONE_TO_ONE->value) {
 
             $name = $otherParticipant ? "{$otherParticipant->name} {$otherParticipant->surname}" : 'Unknown User';
@@ -36,7 +35,7 @@ class ConversationResource extends JsonResource
             $name = $this->name;
             $avatar = $this->avatar_url;
         }
-        $participants = ConversationParticipantResource::collection($this->participants)->additional(['current_user_id' => $this->currentUserId])->resolve();
+
         $creator = $this->creator ? UserResource::make($this->creator)->resolve() : null;
 
         return [
@@ -47,8 +46,8 @@ class ConversationResource extends JsonResource
             'last_message' => $this->getLastMessageContent(),
             'unread_count' => $this->getUnreadMessageCount(),
             'last_seen' => $this->getLastSeen($otherParticipant),
+            'participants' => $this->participants,
             'is_group' => $this->type === ConversationType::ONE_TO_MANY->value,
-            'participants' => $participants,
             'created_by' => $creator,
             'is_online' => false,
         ];
@@ -59,8 +58,8 @@ class ConversationResource extends JsonResource
      */
     protected function getOtherParticipant(int $currentUserId): ?User
     {
-        return $this->participants()
-            ->where('users.id', '!=', $currentUserId)
+        return $this->participants
+            ->where('id', '!=', $currentUserId)
             ->first();
     }
 
@@ -83,11 +82,7 @@ class ConversationResource extends JsonResource
      */
     protected function getUnreadMessageCount(): int
     {
-
-        return $this->messages()
-            ->where('status', 'DELIVERED')
-            ->where('sender_id', '!=', $this->currentUserId)
-            ->count();
+        return $this->messages_count ?? 0;
     }
 
     /**

@@ -67,7 +67,7 @@ export function useBidirectionalScroll<T extends { id: number }>({
 
     const [isInitialLoad, setIsInitialLoad] = useState(true);
     const [emptyStateMessage, setEmptyStateMessage] = useState("");
-
+    // console.log(hasMoreNewer, hasMoreOlder);
     const { execute, isLoading } = useAxiosRequest<Record<string, any>, ApiResponse<T>>({
         url,
         method: "get",

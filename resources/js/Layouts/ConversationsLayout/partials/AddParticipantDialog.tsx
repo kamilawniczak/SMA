@@ -1,37 +1,33 @@
+import ListRtk from "@/Components/ListRtk";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/Components/ui/dialog";
-import { usePaginatedData } from "@/Hooks/usePaginatedData";
-import { Conversation, User } from "@/types/model";
-import { useEffect, useState } from "react";
+import { Input } from "@/Components/ui/input";
+import { useChat } from "@/Context/ChatContext";
+import { useGetPossibleParticipantsInfiniteQuery } from "@/store/features/chat/chatApi";
+import { debounce } from "lodash";
+import { SearchIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import { UserListItem } from "./UserListItem";
 
 interface AddParticipantDialogProps {
     isOpen: boolean;
     setIsOpen: (isOpen: boolean) => void;
-    conversation: Conversation;
 }
 
-export function AddParticipantDialog({ isOpen, setIsOpen, conversation }: AddParticipantDialogProps) {
+export function AddParticipantDialog({ isOpen, setIsOpen }: AddParticipantDialogProps) {
+    const { currentConversation } = useChat();
     const [searchTerm, setSearchTerm] = useState("");
-    const {
-        data: allUsers,
-        fetchData,
-        isLoading,
-    } = usePaginatedData<User>({
-        url: route("api.users.index"),
-        initialParams: { per_page: 10 },
-    });
 
-    useEffect(() => {
-        const debounceTimer = setTimeout(() => {
-            fetchData({ search: searchTerm, page: 1 });
-        }, 300); // Debounce na 300ms, aby nie wysyłać żądania przy każdym naciśnięciu klawisza
+    const debouncedFetch = useMemo(
+        () =>
+            debounce((term: string) => {
+                setSearchTerm(term);
+            }, 300),
+        [],
+    );
 
-        return () => clearTimeout(debounceTimer);
-    }, [searchTerm]);
-
-    // Odfiltruj użytkowników, którzy już są w konwersacji
-    const existingParticipantIds = new Set(conversation.participants.map((p) => p.id));
-    const usersToAdd = allUsers.filter((user) => !existingParticipantIds.has(user.id));
+    const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+        debouncedFetch(e.target.value);
+    };
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -40,22 +36,30 @@ export function AddParticipantDialog({ isOpen, setIsOpen, conversation }: AddPar
                     <DialogTitle>Add Participant</DialogTitle>
                     <DialogDescription>Search for a user to add to this conversation.</DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-col gap-4 py-4">
-                    <div className="flex-1 overflow-y-auto max-h-64 scrollbar-primary">
-                        {isLoading && usersToAdd.length === 0 && <p>Loading users...</p>}
-                        {!isLoading && usersToAdd.length === 0 && <p>No users found.</p>}
-                        <div className="space-y-1">
-                            {usersToAdd.map((user) => (
-                                <UserListItem
-                                    key={user.id}
-                                    user={user}
-                                    conversationId={conversation.id}
-                                    onUserAdded={() => setIsOpen(false)}
-                                />
-                            ))}
-                        </div>
-                    </div>
+
+                <div className="relative">
+                    <Input
+                        type="text"
+                        placeholder="Search conversations"
+                        value={undefined}
+                        onChange={handleSearch}
+                        className="pl-10"
+                    />
+                    <SearchIcon className="absolute w-5 h-5 text-gray-400 transform -translate-y-1/2 left-3 top-1/2" />
                 </div>
+
+                <ListRtk
+                    rtkQuery={useGetPossibleParticipantsInfiniteQuery}
+                    paramsRtkQuery={{ conversationId: currentConversation.id, search: searchTerm }}
+                    item={UserListItem}
+                    extraItemProps={{
+                        conversation: currentConversation.id,
+                        onUserAdded: () => setIsOpen(false),
+                    }}
+                    dataKey={"data"}
+                    provideTag={"Conversations"}
+                    height="max-h-[20rem]"
+                />
             </DialogContent>
         </Dialog>
     );

@@ -6,7 +6,7 @@ import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import { cn } from "@/lib/utils";
 import { Edit2, PlusCircle, Trash2, Users } from "lucide-react";
 import { useState } from "react";
-import { AddParticipantDialog } from "./AddParticipantDialog"; // Importujemy nowy komponent
+import { AddParticipantDialog } from "./AddParticipantDialog";
 import { EditGroupDialog } from "./EditGroupDialog";
 import { MessageSearch } from "./MessageSearch";
 import { ParticipantsList } from "./ParticipantsList";
@@ -29,7 +29,7 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
         },
     });
 
-    const currentConversationData = conversations.data.find((c) => c.id === currentConversation.id);
+    const currentConversationData = conversations.data?.find((c) => c.id === currentConversation.id);
 
     const handleDelete = async () => {
         execute();
@@ -91,24 +91,12 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
                             />
                         )}
                     </div>
-
-                    {showParticipants && currentConversationData && (
-                        <ParticipantsList participants={currentConversationData.participants} />
-                    )}
+                    {showParticipants && currentConversationData && <ParticipantsList />}
                 </div>
             </div>
 
-            <AddParticipantDialog
-                isOpen={isAddDialogOpen}
-                setIsOpen={setIsAddDialogOpen}
-                conversation={currentConversationData}
-            />
+            <AddParticipantDialog isOpen={isAddDialogOpen} setIsOpen={setIsAddDialogOpen} />
 
-            <AddParticipantDialog
-                isOpen={isAddDialogOpen}
-                setIsOpen={setIsAddDialogOpen}
-                conversation={currentConversationData}
-            />
             {currentConversationData.is_group && (
                 <>
                     <EditGroupDialog

@@ -1,9 +1,10 @@
 import waitForCsrfToken from "@/store/Utils";
+import { ApiResponse, Conversation, ConversationParticipant } from "@/types/model";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const chatApi = createApi({
     reducerPath: "chatApi",
-    tagTypes: ["Conversations"],
+    tagTypes: ["Conversations", "Participants"],
     baseQuery: fetchBaseQuery({
         baseUrl: "/api/v1/",
         prepareHeaders: async (headers, { getState }) => {
@@ -31,12 +32,67 @@ export const chatApi = createApi({
                     params: {
                         "page[number]": page.pageParam,
                         "page[size]": page.queryArg.size,
+                        "filter[name]": page.queryArg.name || "",
                     },
                 };
             },
             providesTags: ["Conversations"],
         }),
+
+        getConversationParticipants: builder.query<ApiResponse<ConversationParticipant[]>, { conversationId: number }>({
+            query: ({ conversationId }) => ({
+                url: route("api.conversations.participants.index", {
+                    conversation: conversationId,
+                }),
+                method: "GET",
+            }),
+            providesTags: (result, error, { conversationId }) => [{ type: "Participants", id: conversationId }],
+        }),
+
+        getPossibleParticipants: builder.infiniteQuery({
+            infiniteQueryOptions: {
+                initialPageParam: 1,
+                getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) => lastPageParam + 1,
+                getPreviousPageParam: (firstPage, allPages, firstPageParam, allPageParams) => {
+                    return firstPageParam > 0 ? firstPageParam - 1 : undefined;
+                },
+            },
+            query: (page) => ({
+                url: route("api.conversations.possible-participants", { conversation: page.queryArg.conversationId }),
+                method: "GET",
+                params: {
+                    "page[number]": page.pageParam,
+                    "page[size]": page.queryArg.perPage,
+                    "filter[search]": page.queryArg.search,
+                },
+            }),
+            providesTags: ["Conversations"],
+        }),
+
+        deleteConversation: builder.mutation<void, number>({
+            query: (conversationId) => ({
+                url: `conversations/${conversationId}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: ["Conversations"],
+        }),
+
+        updateConversation: builder.mutation<Conversation, { id: number; data: FormData }>({
+            query: ({ id, data }) => ({
+                url: `conversations/${id}`,
+                method: "POST",
+                body: data,
+            }),
+
+            invalidatesTags: (result, error, { id }) => [{ type: "Conversations", id }],
+        }),
     }),
 });
 
-export const { useGetConversationsInfiniteQuery } = chatApi;
+export const {
+    useGetConversationsInfiniteQuery,
+    useGetConversationParticipantsQuery,
+    useGetPossibleParticipantsInfiniteQuery,
+    useDeleteConversationMutation,
+    useUpdateConversationMutation,
+} = chatApi;

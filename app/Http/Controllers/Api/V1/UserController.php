@@ -6,48 +6,40 @@ use App\Enums\ConversationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Exception;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class UserController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request): JsonResponse
     {
-        try {
-            $currentUser = auth()->user();
-            $allowedFilters = ['name', 'surname', 'email'];
+        $currentUser = $request->user();
 
-            $query = User::query()
-                ->whereNot('id', $currentUser->id)
-                ->whereDoesntHave('conversations', fn ($q) => $q
-                    ->where('type', ConversationType::ONE_TO_ONE)
-                    ->whereHas('participants', fn ($q) => $q->where('user_id', $currentUser->id))
-                )
-                ->filterAndSort($request, $allowedFilters);
+        $baseQuery = User::query()
+            ->where('id', '!=', $currentUser->id)
+            ->whereDoesntHave('conversations', function ($query) use ($currentUser) {
+                $query->where('type', ConversationType::ONE_TO_ONE)
+                    ->whereHas('participants', function ($subQuery) use ($currentUser) {
+                        $subQuery->where('user_id', $currentUser->id);
+                    });
+            });
 
-            $paginated = $query->paginate();
+        $query = QueryBuilder::for($baseQuery)
+            ->allowedFilters([
+                AllowedFilter::scope('search', 'whereNameOrEmail'),
+            ])
+            ->defaultSort('name')
+            ->allowedSorts(['name', 'surname', 'email', 'created_at'])
+            ->jsonPaginate();
 
-            $paginated->getCollection()->transform(
-                fn ($user) => UserResource::make($user)->resolve()
-            );
+        $items = $query->items();
+        $count = $query->total();
 
-            return response()->json($paginated);
-
-        } catch (QueryException $e) {
-            return response()->json([
-                'message' => 'Database error occurred',
-                'error' => config('app.debug') ? $e->getMessage() : null,
-            ], 500);
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => 'An unexpected error occurred',
-                'error' => config('app.debug') ? $e->getMessage() : null,
-            ], 500);
-        }
+        return response()->json([
+            'count' => $count,
+            'data' => UserResource::collection($items)->resolve(),
+        ]);
     }
 }

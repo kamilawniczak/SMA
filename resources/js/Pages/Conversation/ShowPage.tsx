@@ -3,9 +3,10 @@ import Spinner from "@/Components/Spinner";
 import { useChat } from "@/Context/ChatContext";
 import ConversationsLayout from "@/Layouts/ConversationsLayout";
 import { usePage } from "@inertiajs/react";
+import { useEffect } from "react";
 import Message from "./partials/Message"; // Upewnij się, że ścieżka do Message jest poprawna
 
-export default function ShowConservation() {
+export default function ShowConservation({ conversationId }: { conversationId: number }) {
     const { messages, currentConversation } = useChat();
     const {
         props: {
@@ -19,6 +20,14 @@ export default function ShowConservation() {
         .reverse()
         .find((msg) => msg.sender.id !== user?.id && String(msg.status).toLowerCase() !== "read");
     const lastUnreadMessageId = lastUnreadMessage ? lastUnreadMessage.id : null;
+
+    useEffect(() => {
+        currentConversation.setId(conversationId);
+
+        return () => {
+            currentConversation.setId(NaN);
+        };
+    }, [conversationId]);
 
     return (
         <BidirectionalInfiniteScroll

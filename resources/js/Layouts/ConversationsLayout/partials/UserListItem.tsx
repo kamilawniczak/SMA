@@ -5,12 +5,14 @@ import { useForm } from "@inertiajs/react";
 import { Loader2, UserPlus } from "lucide-react";
 
 interface UserListItemProps {
-    user: User;
-    conversationId: number;
-    onUserAdded: () => void;
+    item: User;
+    extraItemProps: {
+        conversationId: number;
+        onUserAdded: () => void;
+    };
 }
 
-export function UserListItem({ user, conversationId, onUserAdded }: UserListItemProps) {
+export function UserListItem({ item: user, extraItemProps: { conversationId, onUserAdded } }: UserListItemProps) {
     const { post, processing, errors } = useForm({
         user_id: user.id,
     });

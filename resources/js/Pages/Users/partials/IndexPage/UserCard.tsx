@@ -4,17 +4,23 @@ import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import { Card } from "@/Components/ui/card";
 import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
+import { chatApi } from "@/store/features/chat/chatApi";
+import { useAppDispatch } from "@/store/hooks";
 import { UserResource } from "@/types/model";
 import { MessageCircle } from "lucide-react";
 
 interface UserCardProps {
-    user: UserResource;
+    item: UserResource;
 }
 
-export default function UserCard({ user }: UserCardProps) {
+export default function UserCard({ item: user }: UserCardProps) {
+    const dispatch = useAppDispatch();
     const { execute, isLoading } = useInertiaRequest({
         url: route("conversations.store"),
         method: "post",
+        onSuccess: () => {
+            dispatch(chatApi.util.invalidateTags(["Conversations"]));
+        },
     });
 
     const handleCreateConversation = () => {
@@ -24,13 +30,8 @@ export default function UserCard({ user }: UserCardProps) {
     return (
         <Card key={user.id} className="flex items-center p-4 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800">
             <Avatar className="w-16 h-16 mr-4">
-                <AvatarImage src={`https://api.dicebear.com/6.x/initials/svg?seed=${encodeURIComponent(user.name)}`} />
-                <AvatarFallback>
-                    {user.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                </AvatarFallback>
+                <AvatarImage src={user.avatar} />
+                <AvatarFallback>{user.name}</AvatarFallback>
             </Avatar>
             <div className="flex-1">
                 <h3 className="text-xl font-semibold">{user.name}</h3>

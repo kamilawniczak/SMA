@@ -6,6 +6,7 @@ use App\Enums\ConversationType;
 use App\Enums\UserRole;
 use App\Enums\UserSex;
 use App\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -84,5 +85,14 @@ class User extends Authenticatable
             ->whereHas('participants', fn ($q) => $q->where('user_id', $userId))
             ->exists();
 
+    }
+
+    public function scopeWhereNameOrEmail(Builder $query, string $searchTerm): Builder
+    {
+        return $query->where(function ($subQuery) use ($searchTerm) {
+            $subQuery->where('name', 'ILIKE', "%{$searchTerm}%")
+                ->orWhere('surname', 'ILIKE', "%{$searchTerm}%")
+                ->orWhere('email', 'ILIKE', "%{$searchTerm}%");
+        });
     }
 }

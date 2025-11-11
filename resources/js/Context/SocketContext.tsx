@@ -1,4 +1,6 @@
 import { markDelivered } from "@/Services/messageStatus";
+import { chatApi } from "@/store/features/chat/chatApi";
+import { useAppDispatch } from "@/store/hooks";
 import { Conversation, ConversationParticipant, Message, MessageStatus, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { createContext, ReactNode, useContext, useEffect } from "react";
@@ -14,6 +16,8 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             auth: { user },
         },
     } = usePage();
+    const dispatch = useAppDispatch();
+
     const { messages, conversations, currentConversation, typing } = useChat();
 
     useEffect(() => {
@@ -43,7 +47,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             window.Echo.leave("online");
         };
-    }, [user, conversations.data.length]);
+    }, [user, conversations.data?.length]);
 
     useEffect(() => {
         if (!user) return;
@@ -65,10 +69,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     }, [user]);
 
     useEffect(() => {
-        if (!user || !conversations.listAllIds.length) return;
+        if (!user || !conversations.data.length) return;
 
-        conversations.listAllIds.map((id) =>
-            window.Echo.private(`conversation.${id}`)
+        conversations.data.map((conversation) =>
+            window.Echo.private(`conversation.${conversation.id}`)
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
                     if (data.message.conversation_id === currentConversation.id) {
@@ -81,21 +85,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 .listen(
                     ".conversation.participant.added",
                     (data: { conversation_id: number; participant: ConversationParticipant }) => {
-                        conversations.setData((prev) =>
-                            prev.map((conv) =>
-                                conv.id === data.conversation_id
-                                    ? { ...conv, participants: [...conv.participants, data.participant] }
-                                    : conv,
-                            ),
-                        );
-
-                        conversations.setData((prev) =>
-                            prev.map((conv) =>
-                                conv.id === data.conversation_id && conv.participants.length > 2
-                                    ? { ...conv, is_group: true }
-                                    : conv,
-                            ),
-                        );
+                        dispatch(chatApi.util.invalidateTags(["Conversations", "Participants"]));
                     },
                 )
                 .listen(".message.updated", (data: { message: Message }) => {
@@ -115,8 +105,9 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     );
                 })
                 .listenForWhisper("typing", (data: { user_id: number; isTyping: boolean }) => {
+                    console.log("typing");
                     typing.updateStatus({
-                        conversationId: id,
+                        conversationId: conversation.id,
                         userId: data.user_id,
                         isTyping: data.isTyping,
                     });
@@ -124,12 +115,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         );
 
         return () => {
-            conversations.listAllIds.forEach((id) => {
-                window.Echo.leave(`conversation.${id}`);
+            conversations.data.forEach((con) => {
+                window.Echo.leave(`conversation.${con.id}`);
             });
             typing.setUsers({});
         };
-    }, [user, conversations.listAllIds, currentConversation.id]);
+    }, [user, conversations.data, currentConversation.id]);
 
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };

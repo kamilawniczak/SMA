@@ -68,6 +68,12 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         url: route("api.conversations.index"),
     });
 
+    //     const { data: conversationsResponse } = useGetConversationsInfiniteQuery({});
+
+    // const conversations = useMemo(
+    //     () => conversationsResponse?.pages?.flatMap((page) => page.data) ?? [],
+    //     [conversationsResponse],
+
     const messages = useBidirectionalScroll<Message>({
         url: route("api.conversations.messages.index", {
             conversation: currentConversationId,
@@ -204,8 +210,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateTypingStatus = ({ conversationId, userId, isTyping }: TypingStatus) => {
+        console.log(conversations.data);
         setTypingUsers((prev) => {
             const conversation = conversations.data.find((c) => c.id === conversationId);
+            console.log(conversationId, isTyping, prev, conversation, conversations.data);
             if (!conversation) return prev;
 
             const typingUser = conversation.participants.find((p) => p.id === userId);

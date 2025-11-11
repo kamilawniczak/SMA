@@ -9,7 +9,7 @@ import { parseISO } from "date-fns/parseISO";
 import { Users } from "lucide-react";
 import TypingIndicator from "./TypingIndicator";
 interface ConversationItemProps {
-    conversation: Conversation;
+    item: Conversation;
 }
 
 const getLastSeen = (date: string | null) => {
@@ -20,7 +20,7 @@ const getLastSeen = (date: string | null) => {
     });
 };
 
-export default function ConversationItem({ conversation }: ConversationItemProps) {
+export default function ConversationItem({ item: conversation }: ConversationItemProps) {
     const { currentConversation, typing } = useChat();
 
     const isActive = (conversationId: number) => {
@@ -32,7 +32,7 @@ export default function ConversationItem({ conversation }: ConversationItemProps
         if (!currentConversation.id) return false;
         return typing.users?.[conversationId]?.length > 0;
     };
-    console.log(conversation);
+
     return (
         <Link href={route("conversations.show", conversation.id)} key={conversation.id}>
             <button

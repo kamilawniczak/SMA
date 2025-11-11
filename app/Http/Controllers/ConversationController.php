@@ -134,6 +134,8 @@ class ConversationController extends Controller
 
         $userToAdd = User::findOrFail($validated['user_id']);
 
+        $oldParticipantIds = $conversation->participants()->pluck('user_id');
+
         if ($conversation->participants()->where('user_id', $userToAdd->id)->exists()) {
             throw ValidationException::withMessages([
                 'user_id' => 'This user is already a participant in the conversation.',
@@ -146,6 +148,7 @@ class ConversationController extends Controller
         $conversation->load(['participants']);
 
         broadcast(new ParticipantAdded($conversation, $userToAdd))->toOthers();
+        broadcast(new ConversationCreated($conversation, auth()->id()))->toOthers();
 
         return back()->with('success', 'Participant added successfully.');
     }
