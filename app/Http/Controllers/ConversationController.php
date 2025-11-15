@@ -147,7 +147,7 @@ class ConversationController extends Controller
         $conversation->update(['type' => ConversationType::ONE_TO_MANY]);
         $conversation->load(['participants']);
 
-        broadcast(new ParticipantAdded($conversation, $userToAdd))->toOthers();
+        broadcast(new ParticipantAdded($conversation))->toOthers();
         broadcast(new ConversationCreated($conversation, auth()->id()))->toOthers();
 
         return back()->with('success', 'Participant added successfully.');

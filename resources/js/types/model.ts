@@ -10,6 +10,7 @@ export type Conversation = {
     participants: ConversationParticipant[];
     created_by: null | UserResource;
     is_online: boolean;
+    can_be_deleted: boolean;
 };
 
 export interface ConversationParticipant extends UserResource {

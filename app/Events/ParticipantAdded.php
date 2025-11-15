@@ -2,9 +2,7 @@
 
 namespace App\Events;
 
-use App\Http\Resources\ConversationParticipantResource;
 use App\Models\Conversation;
-use App\Models\User;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -16,7 +14,6 @@ class ParticipantAdded extends BaseEvent
 
     public function __construct(
         public Conversation $conversation,
-        public User $addedUser
     ) {}
 
     public function broadcastOn(): array
@@ -33,7 +30,6 @@ class ParticipantAdded extends BaseEvent
     {
         return [
             'conversation_id' => $this->conversation->id,
-            'participant' => ConversationParticipantResource::make($this->addedUser)->resolve(),
         ];
     }
 }

@@ -55,6 +55,7 @@ export function ConversationControls({ isOpen }: ConversationControlsProps) {
                             dialogTitle="Delete Conversation"
                             dialogDescription="Are you sure you want to delete this conversation? This action cannot be undone."
                             confirmLabel="Delete"
+                            disabled={!currentConversationData.can_be_deleted}
                             onConfirmClick={handleDelete}
                             triggerButtonProps={{
                                 variant: "outline",

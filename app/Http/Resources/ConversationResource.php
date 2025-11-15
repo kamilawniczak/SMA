@@ -48,6 +48,7 @@ class ConversationResource extends JsonResource
             'last_seen' => $this->getLastSeen($otherParticipant),
             'participants' => $this->participants,
             'is_group' => $this->type === ConversationType::ONE_TO_MANY->value,
+            'can_be_deleted' => $this->can_be_deleted,
             'created_by' => $creator,
             'is_online' => false,
         ];

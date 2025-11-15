@@ -2,7 +2,6 @@
 
 namespace App\Events;
 
-use App\Http\Resources\ConversationResource;
 use App\Models\Conversation;
 use Illuminate\Broadcasting\PrivateChannel;
 
@@ -12,10 +11,8 @@ class ConversationCreated extends BaseEvent
 
     public function broadcastWith(): array
     {
-        $resource = new ConversationResource($this->conversation, $this->initiatorId);
-
         return [
-            'conversation' => $resource->resolve(),
+            'conversation_id' => $this->conversation->id,
         ];
     }
 

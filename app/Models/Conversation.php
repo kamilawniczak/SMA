@@ -38,6 +38,30 @@ class Conversation extends Model
         'avatar_url',
     ];
 
+    protected function canBeDeleted(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $user = auth()->user();
+                if (! $user) {
+                    return false;
+                }
+
+                $isParticipant = $this->relationLoaded('participants') && $this->participants->contains($user);
+
+                if (! $isParticipant) {
+                    return false;
+                }
+
+                if ($this->type === ConversationType::ONE_TO_ONE->value) {
+                    return true;
+                }
+
+                return $this->relationLoaded('creator') && $this->created_by === $user->id;
+            }
+        );
+    }
+
     /**
      * Akcesor do generowania pełnego, publicznego URL-a awatara grupy.
      */
