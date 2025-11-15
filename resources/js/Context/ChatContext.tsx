@@ -171,8 +171,11 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const addMessages = (newMessages: Message[]) => {
+        const finallNewMessages = newMessages.filter((newMsg) => newMsg.conversation_id === currentConversationId);
         messages.setData((prev) => {
-            const uniqueNewMessages = newMessages.filter((newMsg) => !prev.some((prevMsg) => prevMsg.id === newMsg.id));
+            const uniqueNewMessages = finallNewMessages.filter(
+                (newMsg) => !prev.some((prevMsg) => prevMsg.id === newMsg.id),
+            );
             return [...prev, ...uniqueNewMessages];
         });
     };

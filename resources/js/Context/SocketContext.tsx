@@ -93,30 +93,34 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     if (data.message.conversation_id === currentConversation.id) {
                         messages.add([data.message]);
                         markDelivered(data.message.id);
+                    } else {
+                        dispatch((dispatch, getState) => {
+                            const state = getState();
+                            const cacheEntries = state[chatApi.reducerPath].queries;
+
+                            for (const key in cacheEntries) {
+                                const entry = cacheEntries[key];
+                                if (entry?.endpointName === "getConversations") {
+                                    dispatch(
+                                        chatApi.util.updateQueryData(
+                                            "getConversations",
+                                            entry.originalArgs,
+                                            (draft) => {
+                                                const conversation = draft.pages
+                                                    .flatMap((p) => p.data)
+                                                    .find((c) => c.id === data.message.conversation_id);
+                                                if (conversation) {
+                                                    conversation.unread_count = (conversation.unread_count || 0) + 1;
+                                                }
+                                            },
+                                        ),
+                                    );
+                                }
+                            }
+                        });
                     }
 
                     conversations.updateLastMessage(data.message.conversation_id, data.message);
-
-                    dispatch((dispatch, getState) => {
-                        const state = getState();
-                        const cacheEntries = state[chatApi.reducerPath].queries;
-
-                        for (const key in cacheEntries) {
-                            const entry = cacheEntries[key];
-                            if (entry?.endpointName === "getConversations") {
-                                dispatch(
-                                    chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
-                                        const conversation = draft.pages
-                                            .flatMap((p) => p.data)
-                                            .find((c) => c.id === data.message.conversation_id);
-                                        if (conversation) {
-                                            conversation.unread_count = (conversation.unread_count || 0) + 1;
-                                        }
-                                    }),
-                                );
-                            }
-                        }
-                    });
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;

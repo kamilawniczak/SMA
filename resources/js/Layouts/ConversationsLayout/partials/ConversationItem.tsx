@@ -71,7 +71,7 @@ export default function ConversationItem({ item: conversation }: ConversationIte
                     </span>
                 </div>
                 <div className="flex items-center justify-between w-full">
-                    <span className="flex items-center w-full text-sm text-left text-muted-foreground">
+                    <span className="flex items-center w-4/5 text-sm text-left text-muted-foreground">
                         {conversation.is_group && (
                             <Users className="flex-shrink-0 inline w-3 h-3 mr-1 text-muted-foreground" />
                         )}
