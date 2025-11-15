@@ -2,6 +2,9 @@ import { BidirectionalInfiniteScroll } from "@/Components/BidirectionalInfiniteS
 import Spinner from "@/Components/Spinner";
 import { useChat } from "@/Context/ChatContext";
 import ConversationsLayout from "@/Layouts/ConversationsLayout";
+import { chatApi } from "@/store/features/chat/chatApi";
+import { useAppDispatch } from "@/store/hooks";
+import { RootState } from "@/store/store";
 import { usePage } from "@inertiajs/react";
 import { useEffect } from "react";
 import Message from "./partials/Message"; // Upewnij się, że ścieżka do Message jest poprawna
@@ -13,7 +16,7 @@ export default function ShowConservation({ conversationId }: { conversationId: n
             auth: { user },
         },
     } = usePage();
-
+    const dispatch = useAppDispatch();
     const { data, hasMoreNewer, hasMoreOlder, loadNewer, loadOlder, isInitialLoad, emptyStateMessage } = messages;
 
     const lastUnreadMessage = [...data]
@@ -23,6 +26,26 @@ export default function ShowConservation({ conversationId }: { conversationId: n
 
     useEffect(() => {
         currentConversation.setId(conversationId);
+        dispatch((dispatch, getState) => {
+            const state = getState() as RootState;
+            const cacheEntries = state[chatApi.reducerPath].queries;
+
+            for (const key in cacheEntries) {
+                const entry = cacheEntries[key];
+                if (entry?.endpointName === "getConversations") {
+                    dispatch(
+                        chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                            const conversation = draft.pages
+                                .flatMap((p) => p.data)
+                                .find((c) => c.id === conversationId);
+                            if (conversation) {
+                                conversation.unread_count = 0;
+                            }
+                        }),
+                    );
+                }
+            }
+        });
 
         return () => {
             currentConversation.setId(NaN);
