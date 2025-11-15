@@ -150,7 +150,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             typing.setUsers({});
         };
     }, [user, conversationIds, currentConversation.id]);
-    console.log("valid", currentConversation.id);
+
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };
 
