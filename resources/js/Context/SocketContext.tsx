@@ -77,15 +77,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
         conversations.data.map((conversation) =>
             window.Echo.private(`conversation.${conversation.id}`)
-                .listen(".message.sent", (data: { message: Message }) => {
-                    if (data.message.sender.id === user.id) return;
-                    if (data.message.conversation_id === currentConversation.id) {
-                        messages.add([data.message]);
-                        markDelivered(data.message.id);
-                    }
-
-                    conversations.updateLastMessage(data.message.conversation_id, data.message);
-                })
                 .listen(".conversation.participant.added", (data: { conversation_id: number }) => {
                     dispatch(chatApi.util.invalidateTags([{ type: "Participants", id: data.conversation_id }]));
                 })
@@ -96,6 +87,15 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                             { type: "Participants", id: data.conversation_id },
                         ]),
                     );
+                })
+                .listen(".message.sent", (data: { message: Message }) => {
+                    if (data.message.sender.id === user.id) return;
+                    if (data.message.conversation_id === currentConversation.id) {
+                        messages.add([data.message]);
+                        markDelivered(data.message.id);
+                    }
+
+                    conversations.updateLastMessage(data.message.conversation_id, data.message);
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
@@ -129,7 +129,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             typing.setUsers({});
         };
     }, [user, conversationIds, currentConversation.id]);
-
+    console.log("valid", currentConversation.id);
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };
 
