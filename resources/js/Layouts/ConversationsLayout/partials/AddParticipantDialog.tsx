@@ -2,7 +2,8 @@ import ListRtk from "@/Components/ListRtk";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/Components/ui/dialog";
 import { Input } from "@/Components/ui/input";
 import { useChat } from "@/Context/ChatContext";
-import { useGetPossibleParticipantsInfiniteQuery } from "@/store/features/chat/chatApi";
+import { chatApi, useGetPossibleParticipantsInfiniteQuery } from "@/store/features/chat/chatApi";
+import { useAppDispatch } from "@/store/hooks";
 import { debounce } from "lodash";
 import { SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -16,6 +17,7 @@ interface AddParticipantDialogProps {
 export function AddParticipantDialog({ isOpen, setIsOpen }: AddParticipantDialogProps) {
     const { currentConversation } = useChat();
     const [searchTerm, setSearchTerm] = useState("");
+    const dispatch = useAppDispatch();
 
     const debouncedFetch = useMemo(
         () =>
@@ -53,11 +55,15 @@ export function AddParticipantDialog({ isOpen, setIsOpen }: AddParticipantDialog
                     paramsRtkQuery={{ conversationId: currentConversation.id, search: searchTerm }}
                     item={UserListItem}
                     extraItemProps={{
-                        conversation: currentConversation.id,
-                        onUserAdded: () => setIsOpen(false),
+                        conversationId: currentConversation.id,
+                        onUserAdded: () => {
+                            setIsOpen(false);
+                            dispatch(chatApi.util.invalidateTags(["Conversations"]));
+                        },
                     }}
                     dataKey={"data"}
                     provideTag={"Conversations"}
+                    scrollableTarget="possible-participants"
                     height="max-h-[20rem]"
                 />
             </DialogContent>

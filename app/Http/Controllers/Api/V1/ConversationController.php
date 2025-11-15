@@ -45,44 +45,24 @@ class ConversationController extends Controller
         ]);
     }
 
-    public function getParticipants(Conversation $conversation, Request $request)
-    {
-        $this->authorize('view', $conversation);
-
-        $participants = $conversation->participants;
-        $count = $participants->count();
-
-        return response()->json([
-            'count' => $count,
-            'data' => ConversationParticipantResource::collection($participants)
-                ->additional(['current_user_id' => auth()->id()])
-                ->resolve(),
-        ]);
-    }
-
-    public function possibleParticipants(Conversation $conversation, Request $request): JsonResponse
+    public function getParticipants(Conversation $conversation, Request $request): JsonResponse
     {
         $this->authorize('view', $conversation);
         $currentUser = $request->user();
 
-        $baseQuery = User::query()
-            ->whereIn('id', function ($query) use ($currentUser) {
-                $query->select('cp.user_id')
-                    ->from('conversation_participants as cp')
-                    ->join('conversations as c', 'cp.conversation_id', '=', 'c.id')
-                    ->where('c.type', ConversationType::ONE_TO_ONE)
-                    ->where('cp.user_id', '!=', $currentUser->id)
-                    ->whereIn('cp.conversation_id', function ($subQuery) use ($currentUser) {
-                        $subQuery->select('conversation_id')
-                            ->from('conversation_participants')
-                            ->where('user_id', $currentUser->id);
-                    });
-            })
-            ->whereDoesntHave('conversations', function ($query) use ($conversation) {
-                $query->where('conversations.id', $conversation->id);
-            });
-
-        $query = QueryBuilder::for($baseQuery)
+        $query = QueryBuilder::for($conversation->participants())
+            ->addSelect([
+                'has_conversation' => User::query()
+                    ->selectRaw('1')
+                    ->whereColumn('users.id', 'conversation_participants.user_id')
+                    ->whereHas('conversations', function ($query) use ($currentUser) {
+                        $query->where('type', ConversationType::ONE_TO_ONE)
+                            ->whereHas('participants', function ($subQuery) use ($currentUser) {
+                                $subQuery->where('user_id', $currentUser->id);
+                            });
+                    })
+                    ->limit(1),
+            ])
             ->allowedFilters([
                 AllowedFilter::scope('search', 'whereNameOrEmail'),
             ])
@@ -95,8 +75,37 @@ class ConversationController extends Controller
 
         return response()->json([
             'count' => $count,
+            'data' => ConversationParticipantResource::collection($items)->resolve(),
+        ]);
+    }
+
+    public function possibleParticipants(Conversation $conversation, Request $request): JsonResponse
+    {
+        $this->authorize('addParticipant', $conversation);
+        $currentUser = $request->user();
+
+        $baseQuery = User::query()
+            ->whereDoesntHave('conversations', function ($query) use ($currentUser) {
+                $query->where('type', ConversationType::ONE_TO_ONE)
+                    ->whereHas('participants', function ($subQuery) use ($currentUser) {
+                        $subQuery->where('user_id', $currentUser->id);
+                    });
+            });
+        $paginatedQuery = QueryBuilder::for($baseQuery)
+            ->allowedFilters([
+                AllowedFilter::scope('search', 'whereNameOrEmail'),
+            ])
+            ->defaultSort('name')
+            ->allowedSorts(['name', 'email'])
+            ->jsonPaginate();
+
+        $items = $paginatedQuery->items();
+        $count = $paginatedQuery->total();
+
+        return response()->json([
+            'count' => $count,
             'data' => ConversationParticipantResource::collection($items)
-                ->additional(['current_user_id' => auth()->id()])
+                ->additional(['current_user_id' => $currentUser->id])
                 ->resolve(),
         ]);
     }

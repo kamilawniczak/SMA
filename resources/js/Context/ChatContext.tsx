@@ -1,10 +1,12 @@
 import { useBidirectionalScroll, UseBidirectionalScrollReturn } from "@/Hooks/useBidirectionalScroll";
-import { usePaginatedData, UsePaginatedDataReturn } from "@/Hooks/usePaginatedData";
 import { markConversationAsRead } from "@/Services/messageStatus";
+import { chatApi, useGetConversationsInfiniteQuery } from "@/store/features/chat/chatApi";
+import { userApi } from "@/store/features/users/usersApi";
+import { useAppDispatch } from "@/store/hooks";
+import { RootState } from "@/store/store";
 import { Conversation, Message, MessageStatus, UserResource } from "@/types/model";
 import { router, usePage } from "@inertiajs/react";
-import axios from "axios";
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 interface TypingStatus {
     conversationId: number;
@@ -21,13 +23,13 @@ interface MessagesType extends UseBidirectionalScrollReturn<Message> {
     getById: (messageId: string | number) => Message | undefined;
     markAsRead: (lastVisibleMessageId: number) => void;
 }
-interface ConversationsType extends UsePaginatedDataReturn<Conversation> {
-    add: (newConversations: Conversation[]) => void;
+interface ConversationsType {
+    data: Conversation[];
+    add: (conversationId: number) => void;
     remove: (conversationId: number) => void;
     updateStatusByUser: (userId: number, status: boolean) => void;
     updateLastMessage: (conversationId: number, lastMessage: Message) => void;
     updateConversationDetails: (conversationId: number, details: { name?: string; avatar?: string }) => void;
-    listAllIds: number[];
 }
 
 interface ChatContextType {
@@ -59,20 +61,18 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         [conversationId: number]: UserResource[];
     }>({});
 
-    const [allConversationIds, setAllConversationIds] = useState<number[]>([]);
+    const dispatch = useAppDispatch();
+
     const [currentConversationId, setCurrentConversationId] = useState<number>(() => {
         const conversationId = url.split("/").pop();
         return +conversationId!;
     });
-    const conversations = usePaginatedData<Conversation>({
-        url: route("api.conversations.index"),
-    });
 
-    //     const { data: conversationsResponse } = useGetConversationsInfiniteQuery({});
-
-    // const conversations = useMemo(
-    //     () => conversationsResponse?.pages?.flatMap((page) => page.data) ?? [],
-    //     [conversationsResponse],
+    const { data: conversationsResponse } = useGetConversationsInfiniteQuery({ skip: true });
+    const conversations: Conversation[] = useMemo(
+        () => conversationsResponse?.pages?.flatMap((page) => page.data) ?? [],
+        [conversationsResponse],
+    );
 
     const messages = useBidirectionalScroll<Message>({
         url: route("api.conversations.messages.index", {
@@ -86,22 +86,10 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     });
 
     useEffect(() => {
-        const newConversationId = +url.split("/").pop()!;
-        if (!isNaN(newConversationId) && newConversationId !== currentConversationId) {
-            setCurrentConversationId(newConversationId);
-        }
-    }, [url, currentConversationId]);
-
-    useEffect(() => {
         if (currentConversationId) {
             messages.reset();
         }
     }, [currentConversationId]);
-
-    useEffect(() => {
-        fetchAllConversationIds();
-        initialFetchConversations();
-    }, []);
 
     const handleMarkAsRead = (lastVisibleMessageId: number) => {
         if (!currentConversationId || !user) return;
@@ -115,48 +103,17 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         );
     };
 
-    function initialFetchConversations() {
-        conversations.resetData();
-        conversations.fetchData({ page: 1 });
-    }
-
-    async function fetchAllConversationIds() {
-        try {
-            const response = await axios.get(route("api.conversations.index"), {
-                params: { ids_only: true },
-            });
-            setAllConversationIds(response.data);
-        } catch (error) {
-            console.error("Error fetching all conversation IDs:", error);
-        }
-    }
-
-    const addConversations = (newConversations: Conversation[]) => {
-        setAllConversationIds((prev) => [...prev, ...newConversations.map((c) => c.id)]);
-        conversations.setData((prevConversations) => {
-            const uniqueNewConversations = newConversations.filter(
-                (newConv) => !prevConversations.some((prevConv) => prevConv.id === newConv.id),
-            );
-            return [...uniqueNewConversations, ...prevConversations];
-        });
+    const addConversations = (conversationId: number) => {
+        dispatch(chatApi.util.invalidateTags(["Conversations"]));
     };
 
     const updateConversationDetails = (conversationId: number, details: { name?: string; avatar?: string }) => {
-        conversations.setData((prev) =>
-            prev.map((conv) => {
-                if (conv.id === conversationId) {
-                    return {
-                        ...conv,
-                        ...details,
-                    };
-                }
-                return conv;
-            }),
-        );
+        dispatch(chatApi.util.invalidateTags(["Conversations"]));
     };
 
     const removeConversation = (conversationId: number) => {
-        conversations.setData((prev) => prev.filter((conv) => conv.id !== conversationId));
+        dispatch(chatApi.util.invalidateTags(["Conversations", { type: "Participants", id: conversationId }]));
+        dispatch(userApi.util.invalidateTags(["Users"]));
 
         if (currentConversationId === conversationId) {
             router.visit(route("conversations.index"));
@@ -165,22 +122,53 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const updateConversationStatusByUser = (userId: number, isOnline: boolean) => {
-        conversations.setData((prev) =>
-            prev.map((conv) => {
-                const isUserInConv = conv.participants.some((p) => p.id === userId);
-                return isUserInConv ? { ...conv, is_online: isOnline } : conv;
-            }),
-        );
-    };
+    const updateConversationStatusByUser = useCallback((userId: number, isOnline: boolean) => {
+        dispatch((dispatch, getState) => {
+            const state = getState() as RootState;
+            const cacheEntries = state[chatApi.reducerPath].queries;
 
-    const updateConversationLastMessage = (conversationId: number, lastMessage: Message) => {
-        let content = lastMessage.content || "[File Attachment]";
+            for (const key in cacheEntries) {
+                const entry = cacheEntries[key];
+                if (entry?.endpointName === "getConversations") {
+                    dispatch(
+                        chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                            draft.pages.forEach((page) => {
+                                page.data.forEach((conv: Conversation) => {
+                                    if (conv.participants?.some((p) => p.id === userId)) {
+                                        conv.is_online = isOnline;
+                                    }
+                                });
+                            });
+                        }),
+                    );
+                }
+            }
+        });
+    }, []);
 
-        conversations.setData((prev) =>
-            prev.map((conv) => (conv.id === conversationId ? { ...conv, last_message: content } : conv)),
-        );
-    };
+    const updateConversationLastMessage = useCallback((conversationId: number, lastMessage: Message) => {
+        dispatch((dispatch, getState) => {
+            const state = getState() as RootState;
+            const cacheEntries = state[chatApi.reducerPath].queries;
+
+            for (const key in cacheEntries) {
+                const entry = cacheEntries[key];
+                if (entry?.endpointName === "getConversations") {
+                    dispatch(
+                        chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                            const content = lastMessage.content || "[File Attachment]";
+                            const conversation = draft.pages
+                                .flatMap((p) => p.data)
+                                .find((c) => c.id === conversationId);
+                            if (conversation) {
+                                conversation.last_message = content;
+                            }
+                        }),
+                    );
+                }
+            }
+        });
+    }, []);
 
     const addMessages = (newMessages: Message[]) => {
         messages.setData((prev) => {
@@ -210,10 +198,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateTypingStatus = ({ conversationId, userId, isTyping }: TypingStatus) => {
-        console.log(conversations.data);
         setTypingUsers((prev) => {
-            const conversation = conversations.data.find((c) => c.id === conversationId);
-            console.log(conversationId, isTyping, prev, conversation, conversations.data);
+            const conversation = conversations.find((c) => c.id === conversationId);
             if (!conversation) return prev;
 
             const typingUser = conversation.participants.find((p) => p.id === userId);
@@ -238,13 +224,12 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         <ChatContext.Provider
             value={{
                 conversations: {
-                    ...conversations,
+                    data: conversations,
                     add: addConversations,
                     remove: removeConversation,
                     updateStatusByUser: updateConversationStatusByUser,
                     updateLastMessage: updateConversationLastMessage,
                     updateConversationDetails: updateConversationDetails,
-                    listAllIds: allConversationIds,
                 },
                 currentConversation: {
                     id: currentConversationId,
