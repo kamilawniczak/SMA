@@ -7,6 +7,7 @@ use App\Events\ConversationCreated;
 use App\Events\ConversationDeleted;
 use App\Events\ConversationUpdated;
 use App\Events\ParticipantAdded;
+use App\Events\ParticipantRemoved;
 use App\Http\Requests\CreateConversationRequest;
 use App\Models\Conversation;
 use App\Models\User;
@@ -134,8 +135,6 @@ class ConversationController extends Controller
 
         $userToAdd = User::findOrFail($validated['user_id']);
 
-        $oldParticipantIds = $conversation->participants()->pluck('user_id');
-
         if ($conversation->participants()->where('user_id', $userToAdd->id)->exists()) {
             throw ValidationException::withMessages([
                 'user_id' => 'This user is already a participant in the conversation.',
@@ -143,13 +142,35 @@ class ConversationController extends Controller
         }
 
         $conversation->participants()->attach($userToAdd->id);
-
-        $conversation->update(['type' => ConversationType::ONE_TO_MANY]);
         $conversation->load(['participants']);
+
+        if ($conversation->participants()->count() === 3) {
+            $participantNames = $conversation->participants->pluck('name')->implode(', ');
+
+            $conversation->update([
+                'type' => ConversationType::ONE_TO_MANY,
+                'name' => $participantNames,
+            ]);
+        }
 
         broadcast(new ParticipantAdded($conversation))->toOthers();
         broadcast(new ConversationCreated($conversation, auth()->id()))->toOthers();
 
         return back()->with('success', 'Participant added successfully.');
+    }
+
+    public function removeParticipant(Request $request, Conversation $conversation, User $user): RedirectResponse
+    {
+        $this->authorize('removeParticipant', $conversation);
+
+        $conversation->participants()->detach($user->id);
+
+        if ($conversation->participants()->count() === 2) {
+            $conversation->update(['type' => ConversationType::ONE_TO_ONE]);
+        }
+
+        broadcast(new ParticipantRemoved($conversation))->toOthers();
+
+        return redirect()->route('conversations.index');
     }
 }
