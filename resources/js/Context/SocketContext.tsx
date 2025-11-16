@@ -3,7 +3,7 @@ import { chatApi } from "@/store/features/chat/chatApi";
 import { useAppDispatch } from "@/store/hooks";
 import { Message, MessageStatus, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
-import { createContext, ReactNode, useContext, useEffect, useMemo } from "react";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { useChat } from "./ChatContext";
 
 interface SocketContextProps {}
@@ -23,6 +23,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const conversationIds = useMemo(() => {
         return conversations.data.map((c) => c.id);
     }, [conversations.data.length, ...conversations.data.map((c) => c.id)]);
+
+    const currentConversationRef = useRef(currentConversation);
+    useEffect(() => {
+        currentConversationRef.current = currentConversation;
+    }, [currentConversation]);
 
     useEffect(() => {
         if (!user) return;
@@ -100,7 +105,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 })
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-                    if (data.message.conversation_id === currentConversation.id) {
+                    if (data.message.conversation_id === currentConversationRef.current.id) {
                         messages.add([data.message]);
                         markDelivered(data.message.id);
                     } else {
@@ -137,7 +142,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     messages.replace(data.message.id, data.message);
                 })
                 .listen(".message.deleted", (data: { messageId: number; conversationId: number }) => {
-                    if (data.conversationId === currentConversation.id) {
+                    if (data.conversationId === currentConversationRef.current.id) {
                         messages.remove(data.messageId);
                     }
                 })
@@ -163,7 +168,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             });
             typing.setUsers({});
         };
-    }, [user, conversationIds, currentConversation.id]);
+    }, [user, conversationIds]);
 
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };
