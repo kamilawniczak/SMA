@@ -1,7 +1,13 @@
+import { useChat } from "@/Context/ChatContext";
 import { MessageStatus as MessageStatusEnums } from "@/types/model";
 import { Check } from "lucide-react";
 
 export default function MessageStatus({ timestamp, status }: MessageStatusProps) {
+    const { currentConversation } = useChat();
+
+    if (currentConversation.data?.is_group) {
+        return;
+    }
     return (
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <span>{timestamp}</span>

@@ -38,6 +38,7 @@ interface ChatContextType {
     currentConversation: {
         id: number;
         setId: React.Dispatch<React.SetStateAction<number>>;
+        data?: Conversation;
     };
     messages: MessagesType;
     typing: {
@@ -263,6 +264,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 currentConversation: {
                     id: currentConversationId,
                     setId: setCurrentConversationId,
+                    data: conversations.find((c) => c.id === currentConversationId),
                 },
                 messages: {
                     ...messages,
