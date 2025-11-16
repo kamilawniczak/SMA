@@ -33,7 +33,27 @@ class ConversationController extends Controller
             ])
             ->defaultSort('-updated_at')
             ->allowedSorts(['name', 'created_at', 'updated_at'])
-            ->allowedFilters(['name', 'description'])
+            ->allowedFilters([
+                AllowedFilter::callback('name', function ($query, $value) {
+                    $query->where(function ($query) use ($value) {
+                        $query->where(function ($query) use ($value) {
+                            $query->where('type', ConversationType::ONE_TO_MANY)->where('name', 'ILIKE', "%{$value}%");
+                        });
+
+                        $query->orWhere(function ($query) use ($value) {
+                            $query->where('type', ConversationType::ONE_TO_ONE)->whereHas('participants', function ($query) use ($value) {
+                                $query->where('users.id', '!=', auth()->id())
+                                    ->where(function ($query) use ($value) {
+                                        $query->where('name', 'ILIKE', "%{$value}%")
+                                            ->orWhere('surname', 'ILIKE', "%{$value}%")
+                                            ->orWhereRaw("CONCAT(name, ' ', surname) ILIKE ?", ["%{$value}%"]);
+                                    });
+                            });
+                        });
+                    });
+                }),
+                'description',
+            ])
             ->jsonPaginate();
 
         $items = $query->items();
