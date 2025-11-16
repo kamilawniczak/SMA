@@ -8,7 +8,7 @@ export function MessageSearch() {
         messages: { search },
     } = useChat();
 
-    const { term, setTerm, totalMatches, previousMatch, nextMatch, currentMatch } = search;
+    const { term, setTerm, totalMatches, previousMatch, nextMatch, currentMatch } = search || {};
 
     return (
         <div className="flex items-center flex-grow gap-4">

@@ -4,9 +4,7 @@ import { FileResource } from "@/types/model";
 
 export default function MessageContent({ content, files, isOwn }: MessageContentProps) {
     const {
-        messages: {
-            search: { term },
-        },
+        messages: { search: { term = "" } = {} },
     } = useChat();
 
     const highlightContent = (text: string, searchTerm: string) => {
