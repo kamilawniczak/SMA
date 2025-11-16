@@ -11,18 +11,16 @@ interface SocketContextProps {}
 const SocketContext = createContext<SocketContextProps | undefined>(undefined);
 
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
-    const {
-        props: {
-            auth: { user },
-        },
-    } = usePage();
+    const { props } = usePage();
     const dispatch = useAppDispatch();
+
+    const user = useMemo(() => props.auth.user as User, [props.auth.user?.id]);
 
     const { messages, conversations, currentConversation, typing } = useChat();
 
     const conversationIds = useMemo(() => {
         return conversations.data.map((c) => c.id);
-    }, [conversations.data.length, ...conversations.data.map((c) => c.id)]);
+    }, [conversations.data.length]);
 
     const currentConversationRef = useRef(currentConversation);
     useEffect(() => {
@@ -38,18 +36,18 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             .here((users: User[]) => {
                 users.forEach((onlineUser) => {
                     if (onlineUser.id !== user.id) {
-                        conversations.updateStatusByUser(onlineUser.id, true);
+                        conversations.updateStatusByUser(onlineUser, true);
                     }
                 });
             })
             .joining((newUser: User) => {
                 if (newUser.id !== user.id) {
-                    conversations.updateStatusByUser(newUser.id, true);
+                    conversations.updateStatusByUser(newUser, true);
                 }
             })
             .leaving((leavingUser: User) => {
                 if (leavingUser.id !== user.id) {
-                    conversations.updateStatusByUser(leavingUser.id, false);
+                    conversations.updateStatusByUser(leavingUser, false);
                 }
             });
 

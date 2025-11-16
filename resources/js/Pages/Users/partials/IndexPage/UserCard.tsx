@@ -37,7 +37,7 @@ export default function UserCard({ item: user }: UserCardProps) {
                 <h3 className="text-xl font-semibold">{user.name}</h3>
                 <p className="text-sm text-zinc-500">{user.email}</p>
                 <Badge variant="secondary" className="mt-1">
-                    Last active: {user.last_seen}
+                    Last active: {user.last_seen_formatted}
                 </Badge>
             </div>
             <Button

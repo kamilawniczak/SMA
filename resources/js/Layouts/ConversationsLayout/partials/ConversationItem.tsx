@@ -71,7 +71,7 @@ export default function ConversationItem({ item: conversation }: ConversationIte
                     <span className="font-semibold truncate">{conversation.name}</span>
 
                     <span className="ml-2 text-xs text-muted-foreground whitespace-nowrap">
-                        {getLastSeen(conversation.last_seen)}
+                        {conversation.is_online || getLastSeen(conversation.last_seen)}
                     </span>
                 </div>
                 <div className="flex items-center justify-between w-full">

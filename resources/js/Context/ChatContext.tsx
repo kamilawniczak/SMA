@@ -4,7 +4,7 @@ import { chatApi, useGetConversationsInfiniteQuery } from "@/store/features/chat
 import { userApi } from "@/store/features/users/usersApi";
 import { useAppDispatch } from "@/store/hooks";
 import { RootState } from "@/store/store";
-import { Conversation, Message, MessageStatus, UserResource } from "@/types/model";
+import { Conversation, Message, MessageStatus, User, UserResource } from "@/types/model";
 import { router, usePage } from "@inertiajs/react";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
@@ -27,7 +27,7 @@ interface ConversationsType {
     data: Conversation[];
     add: (conversationId: number) => void;
     remove: (conversationId: number) => void;
-    updateStatusByUser: (userId: number, status: boolean) => void;
+    updateStatusByUser: (user: User, status: boolean) => void;
     updateLastMessage: (conversationId: number, lastMessage: Message) => void;
     updateConversationDetails: (conversationId: number, details: { name?: string; avatar?: string }) => void;
     updateCache: (updater: (conversation: Conversation | undefined) => void) => void;
@@ -124,7 +124,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const updateConversationStatusByUser = useCallback((userId: number, isOnline: boolean) => {
+    const updateConversationStatusByUser = useCallback((user: User, status: boolean) => {
         dispatch((dispatch, getState) => {
             const state = getState() as RootState;
             const cacheEntries = state[chatApi.reducerPath].queries;
@@ -135,9 +135,11 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     dispatch(
                         chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
                             draft.pages.forEach((page) => {
+                                console.log(user.last_seen);
                                 page.data.forEach((conv: Conversation) => {
-                                    if (conv.participants?.some((p) => p.id === userId)) {
-                                        conv.is_online = isOnline;
+                                    if (conv.participants?.some((p) => p.id === user.id)) {
+                                        conv.is_online = status;
+                                        conv.last_seen = user.last_seen;
                                     }
                                 });
                             });

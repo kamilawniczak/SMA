@@ -53,6 +53,7 @@ export type UserResource = {
     email: string;
     avatar?: string;
     last_seen: string;
+    last_seen_formatted: string;
 };
 
 export type User = {
@@ -65,6 +66,7 @@ export type User = {
     sex: UserSex;
     role: UserRole;
     avatar?: string;
+    last_seen: string;
     email_verified_at?: string;
     created_at?: string;
     updated_at?: string;
