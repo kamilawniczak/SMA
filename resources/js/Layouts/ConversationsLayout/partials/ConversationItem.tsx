@@ -51,7 +51,11 @@ export default function ConversationItem({ item: conversation }: ConversationIte
         >
             <div className="relative flex-shrink-0">
                 <Avatar className="w-12 h-12 ">
-                    <AvatarImage src={conversation.avatar} className="object-cover w-full h-full " />
+                    <AvatarImage
+                        src={conversation.avatar}
+                        className="object-cover w-full h-full "
+                        key={conversation.avatar}
+                    />
                     <AvatarFallback>{conversation.name?.[0]}</AvatarFallback>
                 </Avatar>
                 <span

@@ -77,6 +77,16 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
         conversations.data.map((conversation) =>
             window.Echo.private(`conversation.${conversation.id}`)
+                .listen(
+                    ".conversation.updated",
+                    (data: { conversation_id: number; name: string; avatar_url: string }) => {
+                        conversations.updateCache((conversation) => {
+                            if (!conversation || conversation.id !== data.conversation_id) return;
+                            conversation.name = data.name;
+                            conversation.avatar = data.avatar_url;
+                        });
+                    },
+                )
                 .listen(".conversation.participant.added", (data: { conversation_id: number }) => {
                     dispatch(chatApi.util.invalidateTags([{ type: "Participants", id: data.conversation_id }]));
                 })

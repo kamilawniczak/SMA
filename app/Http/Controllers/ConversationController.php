@@ -92,7 +92,6 @@ class ConversationController extends Controller
             unset($validated['avatar']);
         }
         $conversation->update($validated);
-
         broadcast(new ConversationUpdated($conversation))->toOthers();
 
         return back()->with('success', 'Group details updated successfully.');

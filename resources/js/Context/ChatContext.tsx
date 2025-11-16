@@ -30,6 +30,7 @@ interface ConversationsType {
     updateStatusByUser: (userId: number, status: boolean) => void;
     updateLastMessage: (conversationId: number, lastMessage: Message) => void;
     updateConversationDetails: (conversationId: number, details: { name?: string; avatar?: string }) => void;
+    updateCache: (updater: (conversation: Conversation | undefined) => void) => void;
 }
 
 interface ChatContextType {
@@ -223,6 +224,30 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
+    const updateConversationCache = useCallback(
+        (updater: (conversation: Conversation | undefined) => void) => {
+            dispatch((dispatch, getState) => {
+                const state = getState();
+                const cacheEntries = state[chatApi.reducerPath].queries ?? {};
+
+                Object.values(cacheEntries).forEach((entry: any) => {
+                    if (entry?.endpointName !== "getConversations") return;
+
+                    dispatch(
+                        chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                            const conversation = draft.pages
+                                .flatMap((p: { data: Conversation[] }) => p.data)
+                                .find((c) => c.id === currentConversationId);
+
+                            updater(conversation);
+                        }),
+                    );
+                });
+            });
+        },
+        [currentConversationId],
+    );
+
     return (
         <ChatContext.Provider
             value={{
@@ -233,6 +258,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     updateStatusByUser: updateConversationStatusByUser,
                     updateLastMessage: updateConversationLastMessage,
                     updateConversationDetails: updateConversationDetails,
+                    updateCache: updateConversationCache,
                 },
                 currentConversation: {
                     id: currentConversationId,

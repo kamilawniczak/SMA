@@ -5,10 +5,11 @@ namespace App\Events;
 use App\Models\Conversation;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class ConversationUpdated
+class ConversationUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -16,7 +17,9 @@ class ConversationUpdated
 
     public function broadcastOn(): array
     {
-        return [new PrivateChannel('conversation.'.$this->conversation->id)];
+        return [
+            new PrivateChannel('conversation.'.$this->conversation->id),
+        ];
     }
 
     public function broadcastAs(): string
@@ -27,7 +30,7 @@ class ConversationUpdated
     public function broadcastWith(): array
     {
         return [
-            'id' => $this->conversation->id,
+            'conversation_id' => $this->conversation->id,
             'name' => $this->conversation->name,
             'avatar_url' => $this->conversation->avatar_url,
         ];
