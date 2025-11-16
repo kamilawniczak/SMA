@@ -52,14 +52,11 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
         const newChildrenCount = React.Children.count(children);
         const prevChildrenCount = prevChildrenCountRef.current;
 
-        // Warunek: Przewiń na dół przy pierwszym załadowaniu danych.
         if (viewport && !isInitialLoad && prevChildrenCount === 0 && newChildrenCount > 0) {
             if (initialPosition === "bottom") {
                 viewport.scrollTop = viewport.scrollHeight;
             }
-        }
-        // Warunek: Przewiń na dół, jeśli dodano nowe elementy i użytkownik był blisko dołu.
-        else if (viewport && newChildrenCount > prevChildrenCount) {
+        } else if (viewport && newChildrenCount > prevChildrenCount) {
             const isNearBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 150;
             if (isNearBottom) {
                 requestAnimationFrame(() => {
@@ -138,3 +135,5 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
         </div>
     );
 };
+
+export default BidirectionalInfiniteScroll;
