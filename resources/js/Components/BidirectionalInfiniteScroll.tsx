@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import React, { ReactNode, useLayoutEffect, useRef, useState } from "react";
+import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Spinner from "./Spinner";
 
 interface BidirectionalInfiniteScrollProps {
     children: ReactNode;
@@ -23,7 +24,7 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
     hasMoreBottom,
     isInitialLoad,
     emptyStateMessage,
-    loadingComponent = <div>Loading...</div>,
+    loadingComponent = <Spinner />,
     containerClassName,
     contentClassName,
     initialPosition = "bottom",
@@ -32,6 +33,9 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
     const [isLoadingBottom, setIsLoadingBottom] = useState(false);
 
     const viewportRef = useRef<HTMLDivElement>(null);
+    const topTriggerRef = useRef<HTMLDivElement>(null);
+    const bottomTriggerRef = useRef<HTMLDivElement>(null);
+
     const scrollState = useRef({
         prevScrollHeight: 0,
         shouldPreserveScroll: false,
@@ -71,33 +75,58 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
         prevChildrenCountRef.current = newChildrenCount;
     }, [children, isInitialLoad, initialPosition]);
 
-    const handleScroll = async () => {
+    useEffect(() => {
         const viewport = viewportRef.current;
-        if (!viewport || isLoadingTop || isLoadingBottom) return;
+        if (!viewport) return;
 
-        const { scrollTop, scrollHeight, clientHeight } = viewport;
-        const scrollThreshold = 150;
-
-        if (scrollTop <= scrollThreshold && hasMoreTop) {
+        const handleLoadTop = async () => {
+            if (isLoadingTop || !hasMoreTop) return;
             setIsLoadingTop(true);
             try {
-                scrollState.prevScrollHeight = scrollHeight;
+                scrollState.prevScrollHeight = viewport.scrollHeight;
                 scrollState.shouldPreserveScroll = true;
                 await loadMoreTop();
             } finally {
                 setIsLoadingTop(false);
             }
-        }
+        };
 
-        if (scrollTop + clientHeight >= scrollHeight - scrollThreshold && hasMoreBottom) {
+        const handleLoadBottom = async () => {
+            if (isLoadingBottom || !hasMoreBottom) return;
             setIsLoadingBottom(true);
             try {
                 await loadMoreBottom();
             } finally {
                 setIsLoadingBottom(false);
             }
-        }
-    };
+        };
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        if (entry.target === topTriggerRef.current) {
+                            handleLoadTop();
+                        } else if (entry.target === bottomTriggerRef.current) {
+                            handleLoadBottom();
+                        }
+                    }
+                });
+            },
+            { root: viewportRef.current, threshold: 1.0 },
+        );
+
+        const topEl = topTriggerRef.current;
+        const bottomEl = bottomTriggerRef.current;
+
+        if (topEl) observer.observe(topEl);
+        if (bottomEl) observer.observe(bottomEl);
+
+        return () => {
+            if (topEl) observer.unobserve(topEl);
+            if (bottomEl) observer.unobserve(bottomEl);
+        };
+    }, [hasMoreTop, hasMoreBottom, isLoadingTop, isLoadingBottom, loadMoreTop, loadMoreBottom, scrollState]);
 
     if (isInitialLoad) {
         return <div className="flex items-center justify-center h-full">{loadingComponent}</div>;
@@ -111,7 +140,6 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
         <div
             ref={viewportRef}
             className={cn("p-3 overflow-y-auto w-full h-full min-h-0 scrollbar-primary ", containerClassName)}
-            onScroll={handleScroll}
             data-conversation-scroll
         >
             <div
@@ -122,6 +150,7 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
                 )}
             >
                 {isLoadingTop && <div className="flex items-center justify-center py-4">{loadingComponent}</div>}
+                <div ref={topTriggerRef} />
                 {!hasMoreTop && (
                     <div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
                         This is where your conversation began
@@ -131,6 +160,7 @@ export const BidirectionalInfiniteScroll: React.FC<BidirectionalInfiniteScrollPr
                 {children}
 
                 {isLoadingBottom && <div className="flex items-center justify-center py-4">{loadingComponent}</div>}
+                <div ref={bottomTriggerRef} />
             </div>
         </div>
     );
