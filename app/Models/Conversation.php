@@ -70,7 +70,7 @@ class Conversation extends Model
 
         return Attribute::make(
 
-            get: fn () => route('avatar.show', ['type' => 'conversation', 'id' => $this->id]),
+            get: fn () => route('avatar.show', ['type' => 'conversation', 'id' => $this->id, 'v' => $this->updated_at->timestamp]),
 
         );
     }

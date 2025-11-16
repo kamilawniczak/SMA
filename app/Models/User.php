@@ -54,7 +54,7 @@ class User extends Authenticatable
 
         return Attribute::make(
 
-            get: fn () => route('avatar.show', ['type' => 'user', 'id' => $this->id]),
+            get: fn () => route('avatar.show', ['type' => 'user', 'id' => $this->id, 'v' => $this->updated_at->timestamp]),
 
         );
     }
