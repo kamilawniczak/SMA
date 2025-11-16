@@ -5,9 +5,12 @@ import { Button } from "@/Components/ui/button";
 import SwitchButton from "@/Layouts/Components/SwitchButton";
 import { userSectionDropdownOptions } from "@/Layouts/ConversationsLayout/constants";
 import { usePage } from "@inertiajs/react";
+import { useMemo } from "react";
 
 export default function Navbar() {
-    const { user } = usePage().props.auth;
+    const { props } = usePage();
+
+    const user = useMemo(() => props.auth.user, [props.auth.user]);
 
     return (
         <header className="flex items-center justify-between px-6 transition-all duration-300 border-b min-h-16 bg-background">

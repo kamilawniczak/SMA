@@ -4,6 +4,7 @@ import { Button } from "@/Components/ui/button";
 import { useChat } from "@/Context/ChatContext";
 import { usePage } from "@inertiajs/react";
 import { MoreVertical, X } from "lucide-react";
+import { useMemo } from "react";
 import SwitchButton from "../../Components/SwitchButton";
 import { userSectionDropdownOptions } from "../constants";
 
@@ -14,7 +15,8 @@ interface UserSectionProps {
 
 export function UserSection({ isOpen, setIsOpen }: UserSectionProps) {
     const { currentConversation } = useChat();
-    const { user } = usePage().props.auth;
+    const { props } = usePage();
+    const user = useMemo(() => props.auth.user, [props.auth.user]);
 
     return (
         <div className="flex items-center justify-between px-4 min-h-16">
@@ -35,7 +37,10 @@ export function UserSection({ isOpen, setIsOpen }: UserSectionProps) {
                     <Button variant="ghost" className="relative rounded-full size-12">
                         <Avatar>
                             <AvatarImage src={user.avatar} alt="User" />
-                            <AvatarFallback>JD</AvatarFallback>
+                            <AvatarFallback>
+                                {user.name[0]}
+                                {user.surname[0]}
+                            </AvatarFallback>
                         </Avatar>
                     </Button>
                 </DropdownMenu>
