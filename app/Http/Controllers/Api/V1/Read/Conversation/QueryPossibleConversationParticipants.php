@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Read;
+namespace App\Http\Controllers\Api\V1\Read\Conversation;
 
 use App\Enums\ConversationType;
 use App\Http\Controllers\Api\ApiController;
