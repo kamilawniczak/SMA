@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Write\Message;
 
 use App\Enums\FileType;
+use App\Enums\MessageStatus;
 use App\Events\MessageSent;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\CreateMessageRequest;
@@ -28,15 +29,19 @@ class StoreMessageController extends ApiController
             $message = $conversation->messages()->create([
                 'sender_id' => auth()->id(),
                 'content' => $validatedData['content'] ?? '',
+                'status' => MessageStatus::SENT,
+                'conversation_id' => $conversation->id,
             ]);
 
             if ($request->hasFile('files')) {
                 foreach ($request->file('files') as $file) {
-                    $path = $file->store('messages', 'public');
-                    $storedFiles[] = $path;
-                    $message->files()->create([
+                    $path = $file->store('messages');
+
+                    $message->attachFile([
                         'name' => $file->getClientOriginalName(),
-                        'path' => $path, 'mime' => $file->getMimeType(), 'size' => $file->getSize(),
+                        'path' => $path,
+                        'mime' => $file->getMimeType(),
+                        'size' => $file->getSize(),
                         'type' => $this->determineFileType($file->getMimeType()),
                     ]);
                 }
