@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\MessageStatus;
+namespace App\Http\Controllers\Api\V1\Write\Conversation;
 
 use App\Enums\MessageStatus;
-use App\Events\ConversationMessagesRead;
+use App\Events\MessagesRead;
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Conversation;
 use App\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class BulkReadConversationController extends ApiController
+class BulkReadController extends ApiController
 {
     public function __invoke(Request $request, Conversation $conversation): JsonResponse
     {
@@ -39,7 +39,7 @@ class BulkReadConversationController extends ApiController
             'status' => MessageStatus::READ->value,
         ]);
 
-        event(new ConversationMessagesRead(
+        event(new MessagesRead(
             $conversation,
             $user,
             $lastReadMessageId,

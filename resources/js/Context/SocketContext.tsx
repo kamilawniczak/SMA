@@ -107,10 +107,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 })
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
+                    console.log(data.message);
+                    markDelivered(data.message.conversation_id);
 
                     if (data.message.conversation_id === currentConversationRef.current.id) {
                         messages.add([data.message]);
-                        markDelivered(data.message.conversation_id, data.message.id);
                     }
 
                     dispatch((dispatch, getState) => {
@@ -183,6 +184,13 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     if (data.conversationId === currentConversationRef.current.id) {
                         messages.remove(data.messageId);
                     }
+                })
+                .listen(".messages.delivered", (data: { deliverer_id: number; updated_message_ids: number[] }) => {
+                    if (data.deliverer_id === user.id) return;
+                    const updatedIdsSet = new Set(data.updated_message_ids);
+                    messages.setData((prev) =>
+                        prev.map((m) => (updatedIdsSet.has(m.id) ? { ...m, status: MessageStatus.DELIVERED } : m)),
+                    );
                 })
                 .listen(".messages.read", (data: { reader_id: number; updated_message_ids: number[] }) => {
                     if (data.reader_id === user.id) return;

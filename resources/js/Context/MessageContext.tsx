@@ -123,7 +123,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
 
         try {
             const response = await axios.post(
-                route("api.conversations.messages.store", {
+                route("api.v1.write.conversations.messages.store", {
                     conversation: currentConversation.id,
                 }),
                 formData,
@@ -140,8 +140,8 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                 },
             );
 
-            messages.replace(tempId, response.data);
-            conversations.updateLastMessage(currentConversation.id, response.data);
+            messages.replace(tempId, response.data.data);
+            conversations.updateLastMessage(currentConversation.id, response.data.data);
         } catch (error) {
             console.error(error);
             messages.remove(tempId);
@@ -164,7 +164,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
         try {
             setProgress(0);
             const response = await axios.post(
-                route("api.conversations.messages.update", {
+                route("api.v1.write.conversations.messages.update", {
                     conversation: currentConversation.id,
                     message: editingMessageId,
                 }),
@@ -183,7 +183,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
                     },
                 },
             );
-            messages.replace(+editingMessageId, response.data);
+            messages.replace(+editingMessageId, response.data.data);
             cancelEditing();
             toast.success("Message edited successfully");
         } catch (error) {
@@ -200,7 +200,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
             }
 
             await axios.delete(
-                route("api.conversations.messages.destroy", {
+                route("api.v1.write.conversations.messages.destroy", {
                     conversation: currentConversation.id,
                     message: messageId,
                 }),
