@@ -59,6 +59,7 @@ export default function Sidebar() {
                 paramsRtkQuery={{
                     name: searchTerm,
                 }}
+                scrollableTarget="conversation-list"
             />
             <div className="p-4 mt-auto border-t">
                 <Button asChild variant="ghost" className="justify-start w-full">
