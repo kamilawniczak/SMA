@@ -4,38 +4,38 @@ namespace App\Http\Controllers\Api\V1\MessageStatus;
 
 use App\Enums\MessageStatus;
 use App\Events\ConversationMessagesRead;
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\ApiController;
 use App\Models\Conversation;
 use App\Models\Message;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class BulkReadConversationController extends Controller
+class BulkReadConversationController extends ApiController
 {
-    public function __invoke(Request $request, Conversation $conversation)
+    public function __invoke(Request $request, Conversation $conversation): JsonResponse
     {
+        $this->authorize('view', $conversation);
+
         $request->validate([
             'last_read_message_id' => 'required|integer|exists:messages,id',
         ]);
 
         $user = $request->user();
         $lastReadMessageId = (int) $request->input('last_read_message_id');
-        if (! $conversation->participants()->where('user_id', $user->id)->exists()) {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
 
-        $messagesToUpdateQuery = Message::query()
+        $messagesToMarkQuery = Message::query()
             ->where('conversation_id', $conversation->id)
             ->where('sender_id', '!=', $user->id)
             ->where('id', '<=', $lastReadMessageId)
             ->whereIn('status', [MessageStatus::SENT->value, MessageStatus::DELIVERED->value]);
 
-        $updatedMessageIds = $messagesToUpdateQuery->pluck('id')->all();
+        $updatedMessageIds = $messagesToMarkQuery->pluck('id')->all();
 
         if (empty($updatedMessageIds)) {
-            return response()->json(['status' => 'ok', 'updated_count' => 0]);
+            return $this->sendSuccess(['updated_count' => 0]);
         }
 
-        $updatedRowsCount = (clone $messagesToUpdateQuery)->update([
+        $updatedRowsCount = (clone $messagesToMarkQuery)->update([
             'status' => MessageStatus::READ->value,
         ]);
 
@@ -46,9 +46,6 @@ class BulkReadConversationController extends Controller
             $updatedMessageIds
         ));
 
-        return response()->json([
-            'status' => 'ok',
-            'updated_count' => $updatedRowsCount,
-        ]);
+        return $this->sendSuccess(['updated_count' => $updatedRowsCount], 'Messages marked as read.');
     }
 }
