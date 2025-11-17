@@ -1,5 +1,5 @@
 import { markDelivered } from "@/Services/messageStatus";
-import { chatApi } from "@/store/features/chat/chatApi";
+import { chatApi, useGetAllConversationIdsQuery } from "@/store/features/chat/chatApi";
 import { useAppDispatch } from "@/store/hooks";
 import { Message, MessageStatus, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
@@ -15,6 +15,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const dispatch = useAppDispatch();
 
     const user = useMemo(() => props.auth.user as User, [props.auth.user?.id]);
+
+    const { data: allConversationIds = [] } = useGetAllConversationIdsQuery(undefined, {
+        skip: !user,
+    });
 
     const { messages, conversations, currentConversation, typing } = useChat();
 
@@ -76,10 +80,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     }, [user]);
 
     useEffect(() => {
-        if (!user || !conversations.data.length) return;
+        if (!user || !allConversationIds.length) return;
 
-        conversations.data.map((conversation) =>
-            window.Echo.private(`conversation.${conversation.id}`)
+        allConversationIds.map((conversationId) =>
+            window.Echo.private(`conversation.${conversationId}`)
                 .listen(
                     ".conversation.updated",
                     (data: { conversation_id: number; name: string; avatar_url: string }) => {
@@ -103,37 +107,73 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 })
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
+
                     if (data.message.conversation_id === currentConversationRef.current.id) {
                         messages.add([data.message]);
                         markDelivered(data.message.id);
-                    } else {
-                        dispatch((dispatch, getState) => {
-                            const state = getState();
-                            const cacheEntries = state[chatApi.reducerPath].queries;
+                    }
 
-                            for (const key in cacheEntries) {
-                                const entry = cacheEntries[key];
-                                if (entry?.endpointName === "getConversations") {
+                    dispatch((dispatch, getState) => {
+                        const state = getState();
+                        const { queries } = state[chatApi.reducerPath];
+
+                        let wasConversationFoundInCache = false;
+                        for (const key in queries) {
+                            const entry = queries[key];
+                            if (entry?.endpointName === "getConversations" && entry.status === "fulfilled") {
+                                const isConversationPresent = entry.data.pages
+                                    .flatMap((p) => p.data)
+                                    .some((c) => c.id === data.message.conversation_id);
+
+                                if (isConversationPresent) {
+                                    wasConversationFoundInCache = true;
                                     dispatch(
                                         chatApi.util.updateQueryData(
                                             "getConversations",
                                             entry.originalArgs,
                                             (draft) => {
-                                                const conversation = draft.pages
-                                                    .flatMap((p) => p.data)
-                                                    .find((c) => c.id === data.message.conversation_id);
-                                                if (conversation) {
-                                                    conversation.unread_count = (conversation.unread_count || 0) + 1;
+                                                const content = data.message.content || "[File Attachment]";
+                                                let conversationToMove: any = null;
+                                                let itemIndex = -1;
+
+                                                for (let i = 0; i < draft.pages.length; i++) {
+                                                    itemIndex = draft.pages[i].data.findIndex(
+                                                        (c) => c.id === data.message.conversation_id,
+                                                    );
+                                                    if (itemIndex !== -1) {
+                                                        conversationToMove = draft.pages[i].data.splice(
+                                                            itemIndex,
+                                                            1,
+                                                        )[0];
+                                                        break;
+                                                    }
+                                                }
+
+                                                if (conversationToMove) {
+                                                    conversationToMove.last_message = content;
+                                                    if (
+                                                        data.message.conversation_id !==
+                                                        currentConversationRef.current.id
+                                                    ) {
+                                                        conversationToMove.unread_count =
+                                                            (conversationToMove.unread_count || 0) + 1;
+                                                    }
+                                                    draft.pages[0].data.unshift(conversationToMove);
                                                 }
                                             },
                                         ),
                                     );
                                 }
                             }
-                        });
-                    }
+                        }
 
-                    conversations.updateLastMessage(data.message.conversation_id, data.message);
+                        if (!wasConversationFoundInCache) {
+                            console.log(
+                                `[Socket] Conversation #${data.message.conversation_id} not in cache. Invalidating.`,
+                            );
+                            dispatch(chatApi.util.invalidateTags(["Conversations"]));
+                        }
+                    });
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
@@ -153,7 +193,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 })
                 .listenForWhisper("typing", (data: { user_id: number; isTyping: boolean }) => {
                     typing.updateStatus({
-                        conversationId: conversation.id,
+                        conversationId,
                         userId: data.user_id,
                         isTyping: data.isTyping,
                     });
@@ -161,12 +201,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         );
 
         return () => {
-            conversations.data.forEach((con) => {
-                window.Echo.leave(`conversation.${con.id}`);
+            allConversationIds.forEach((conversationId) => {
+                window.Echo.leave(`conversation.${conversationId}`);
             });
             typing.setUsers({});
         };
-    }, [user, conversationIds]);
+    }, [user, allConversationIds, conversationIds]);
 
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };

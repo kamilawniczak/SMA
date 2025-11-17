@@ -106,11 +106,11 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addConversations = (conversationId: number) => {
-        dispatch(chatApi.util.invalidateTags(["Conversations"]));
+        dispatch(chatApi.util.invalidateTags(["Conversations", "ConversationIDs"]));
     };
 
     const updateConversationDetails = (conversationId: number, details: { name?: string; avatar?: string }) => {
-        dispatch(chatApi.util.invalidateTags(["Conversations"]));
+        dispatch(chatApi.util.invalidateTags(["Conversations", "ConversationIDs"]));
     };
 
     const removeConversation = (conversationId: number) => {
