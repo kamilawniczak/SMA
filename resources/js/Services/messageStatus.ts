@@ -20,13 +20,13 @@ async function apiPost(url: string, body?: any) {
 }
 
 export function markDelivered(messageId: number) {
-    return axios.patch(route("api.messages.delivered", { message: messageId }));
+    return axios.patch(route("api.v1.write.messages.delivered", { message: messageId }));
 }
 
 export function markConversationAsRead(conversationId: number, lastReadMessageId: number) {
     const key = `bulk-read-${conversationId}`;
     return runOnce(key, () =>
-        apiPost(route("api.conversations.read", { conversation: conversationId }), {
+        apiPost(route("api.v1.write.conversations.read", { conversation: conversationId }), {
             last_read_message_id: lastReadMessageId,
         }),
     );
