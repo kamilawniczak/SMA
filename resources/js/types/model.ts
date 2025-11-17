@@ -95,6 +95,19 @@ export enum UserSex {
 }
 
 export type ApiResponse<T> = {
+    success: boolean;
+    data: T;
+    message?: string;
+};
+
+export interface ApiErrorResponse {
+    success: boolean;
+    message: string;
+    errors?: { [key: string]: string[] };
+    debug?: any;
+}
+
+export type ApiInfiniteScrollResponse<T> = {
     data: T;
     count: number;
 };

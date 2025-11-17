@@ -1,10 +1,10 @@
 import waitForCsrfToken from "@/store/Utils";
-import { ApiResponse, Conversation, ConversationParticipant } from "@/types/model";
+import { ApiInfiniteScrollResponse, ApiResponse, Conversation, ConversationParticipant } from "@/types/model";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const chatApi = createApi({
     reducerPath: "chatApi",
-    tagTypes: ["Conversations", "Participants"],
+    tagTypes: ["Conversations", "Participants", "ConversationIDs"],
     baseQuery: fetchBaseQuery({
         baseUrl: "/api/v1/",
         prepareHeaders: async (headers, { getState }) => {
@@ -17,6 +17,17 @@ export const chatApi = createApi({
     }),
 
     endpoints: (builder) => ({
+        getAllConversationIds: builder.query<number[], void>({
+            query: () => ({
+                url: route("api.v1.read.conversations.ids"),
+                method: "GET",
+            }),
+
+            transformResponse: (response: ApiResponse<number[]>) => {
+                return response.data;
+            },
+            providesTags: ["ConversationIDs"],
+        }),
         getConversations: builder.infiniteQuery({
             infiniteQueryOptions: {
                 initialPageParam: 1,
@@ -27,7 +38,7 @@ export const chatApi = createApi({
             },
             query: (page) => {
                 return {
-                    url: route("api.conversations.index"),
+                    url: route("api.v1.read.conversations"),
                     method: "GET",
                     params: {
                         "page[number]": page.pageParam,
@@ -36,10 +47,16 @@ export const chatApi = createApi({
                     },
                 };
             },
+            transformResponse: (response: ApiResponse<Conversation[]>) => {
+                return response.data;
+            },
             providesTags: ["Conversations"],
         }),
 
-        getConversationParticipants: builder.query<ApiResponse<ConversationParticipant[]>, { conversationId: number }>({
+        getConversationParticipants: builder.query<
+            ApiInfiniteScrollResponse<ConversationParticipant[]>,
+            { conversationId: number }
+        >({
             query: ({ conversationId }) => ({
                 url: route("api.conversations.participants.index", {
                     conversation: conversationId,
@@ -95,4 +112,5 @@ export const {
     useGetPossibleParticipantsInfiniteQuery,
     useDeleteConversationMutation,
     useUpdateConversationMutation,
+    useGetAllConversationIdsQuery,
 } = chatApi;
