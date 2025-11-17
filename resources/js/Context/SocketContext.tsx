@@ -110,7 +110,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
                     if (data.message.conversation_id === currentConversationRef.current.id) {
                         messages.add([data.message]);
-                        markDelivered(data.message.id);
+                        markDelivered(data.message.conversation_id, data.message.id);
                     }
 
                     dispatch((dispatch, getState) => {
