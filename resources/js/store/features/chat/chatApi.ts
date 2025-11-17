@@ -17,7 +17,7 @@ export const chatApi = createApi({
     }),
 
     endpoints: (builder) => ({
-        getAllConversationIds: builder.query<number[], void>({
+        getAllConversationIds: builder.query({
             query: () => ({
                 url: route("api.v1.read.conversations.ids"),
                 method: "GET",
@@ -53,16 +53,16 @@ export const chatApi = createApi({
             providesTags: ["Conversations"],
         }),
 
-        getConversationParticipants: builder.query<
-            ApiInfiniteScrollResponse<ConversationParticipant[]>,
-            { conversationId: number }
-        >({
+        getConversationParticipants: builder.query({
             query: ({ conversationId }) => ({
-                url: route("api.conversations.participants.index", {
+                url: route("api.v1.read.conversations.participants", {
                     conversation: conversationId,
                 }),
                 method: "GET",
             }),
+            transformResponse: (response: ApiResponse<ApiInfiniteScrollResponse<ConversationParticipant[]>>) => {
+                return response.data;
+            },
             providesTags: (result, error, { conversationId }) => [{ type: "Participants", id: conversationId }],
         }),
 
@@ -75,7 +75,9 @@ export const chatApi = createApi({
                 },
             },
             query: (page) => ({
-                url: route("api.conversations.possible-participants", { conversation: page.queryArg.conversationId }),
+                url: route("api.v1.read.conversations.possible-participants", {
+                    conversation: page.queryArg.conversationId,
+                }),
                 method: "GET",
                 params: {
                     "page[number]": page.pageParam,
@@ -83,6 +85,9 @@ export const chatApi = createApi({
                     "filter[search]": page.queryArg.search,
                 },
             }),
+            transformResponse: (response: ApiResponse<ApiInfiniteScrollResponse<ConversationParticipant[]>>) => {
+                return response.data;
+            },
             providesTags: ["Conversations"],
         }),
 
