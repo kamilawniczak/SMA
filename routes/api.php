@@ -3,10 +3,10 @@
 use App\Http\Controllers\Api\V1\MessageController;
 use App\Http\Controllers\Api\V1\MessageStatus\BulkReadConversationController;
 use App\Http\Controllers\Api\V1\MessageStatus\MarkDeliveredController;
-use App\Http\Controllers\Api\V1\Read\QueryConversationParticipants;
-use App\Http\Controllers\Api\V1\Read\QueryConversations;
-use App\Http\Controllers\Api\V1\Read\QueryPossibleConversationParticipants;
-use App\Http\Controllers\Api\V1\Read\QueryUserConversationIds;
+use App\Http\Controllers\Api\V1\Read\Conversation\QueryConversationParticipants;
+use App\Http\Controllers\Api\V1\Read\Conversation\QueryConversations;
+use App\Http\Controllers\Api\V1\Read\Conversation\QueryPossibleConversationParticipants;
+use App\Http\Controllers\Api\V1\Read\Conversation\QueryUserConversationIds;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.')->middleware(['auth:sanctum'])->group(function () {
