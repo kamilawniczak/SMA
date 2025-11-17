@@ -4,7 +4,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const chatApi = createApi({
     reducerPath: "chatApi",
-    tagTypes: ["Conversations", "Participants", "ConversationIDs"],
+    tagTypes: ["Conversations", "Participants", "ConversationIDs", "Messages"],
     baseQuery: fetchBaseQuery({
         baseUrl: "/api/v1/",
         prepareHeaders: async (headers, { getState }) => {
@@ -91,31 +91,57 @@ export const chatApi = createApi({
             providesTags: ["Conversations"],
         }),
 
-        deleteConversation: builder.mutation<void, number>({
+        deleteConversation: builder.mutation<ApiResponse<null>, number>({
             query: (conversationId) => ({
-                url: `conversations/${conversationId}`,
+                url: route("api.v1.write.conversations.destroy", { conversation: conversationId }),
                 method: "DELETE",
             }),
-            invalidatesTags: ["Conversations"],
+            invalidatesTags: ["Conversations", "ConversationIDs"],
         }),
 
-        updateConversation: builder.mutation<Conversation, { id: number; data: FormData }>({
+        updateConversation: builder.mutation<ApiResponse<Conversation>, { id: number; data: FormData }>({
             query: ({ id, data }) => ({
-                url: `conversations/${id}`,
+                url: route("api.v1.write.conversations.update", { conversation: id }),
                 method: "POST",
                 body: data,
             }),
+        }),
 
-            invalidatesTags: (result, error, { id }) => [{ type: "Conversations", id }],
+        addParticipant: builder.mutation<
+            ApiResponse<ConversationParticipant>,
+            { conversationId: number; userId: number }
+        >({
+            query: ({ conversationId, userId }) => ({
+                url: route("api.v1.write.conversations.participants.store", { conversation: conversationId }),
+                method: "POST",
+                body: { user_id: userId },
+            }),
+            invalidatesTags: (result, error, { conversationId }) => [
+                "Conversations",
+                { type: "Participants", id: conversationId },
+            ],
+        }),
+
+        markConversationAsRead: builder.mutation<
+            ApiResponse<any>,
+            { conversationId: number; lastReadMessageId: number }
+        >({
+            query: ({ conversationId, lastReadMessageId }) => ({
+                url: route("api.v1.write.conversations.read", { conversation: conversationId }),
+                method: "POST",
+                body: { last_read_message_id: lastReadMessageId },
+            }),
         }),
     }),
 });
 
 export const {
+    useGetAllConversationIdsQuery,
     useGetConversationsInfiniteQuery,
     useGetConversationParticipantsQuery,
     useGetPossibleParticipantsInfiniteQuery,
     useDeleteConversationMutation,
     useUpdateConversationMutation,
-    useGetAllConversationIdsQuery,
+    useAddParticipantMutation,
+    useMarkConversationAsReadMutation,
 } = chatApi;

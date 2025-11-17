@@ -19,8 +19,8 @@ async function apiPost(url: string, body?: any) {
     });
 }
 
-export function markDelivered(conversationId: number, messageId: number) {
-    return axios.patch(route("api.v1.write.messages.delivered", { conversation: conversationId, message: messageId }));
+export function markDelivered(conversationId: number) {
+    return axios.post(route("api.v1.write.conversations.delivered", { conversation: conversationId }));
 }
 
 export function markConversationAsRead(conversationId: number, lastReadMessageId: number) {

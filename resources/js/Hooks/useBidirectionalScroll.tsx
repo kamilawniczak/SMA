@@ -73,7 +73,8 @@ export function useBidirectionalScroll<T extends { id: number }>({
         method: "get",
 
         onSuccess: (response) => {
-            const { data: newData, metadata, direction } = response.data;
+            const { data: newData, metadata, direction } = response.data.data.original;
+
             const transformedData = transformData ? transformData(newData) : newData;
 
             setIsInitialLoad(false);

@@ -77,7 +77,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     );
 
     const messages = useBidirectionalScroll<Message>({
-        url: route("api.conversations.messages.index", {
+        url: route("api.v1.read.conversations.messages.index", {
             conversation: currentConversationId,
         }),
         transformData: (messages) => messages.reverse(),
@@ -135,7 +135,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     dispatch(
                         chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
                             draft.pages.forEach((page) => {
-                                console.log(user.last_seen);
                                 page.data.forEach((conv: Conversation) => {
                                     if (conv.participants?.some((p) => p.id === user.id)) {
                                         conv.is_online = status;
