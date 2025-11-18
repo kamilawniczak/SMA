@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ConversationType;
+use App\QueryFilters\ConversationNameFilter;
 use App\Traits\Filterable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class Conversation extends Model
 {
@@ -37,6 +39,14 @@ class Conversation extends Model
     protected $appends = [
         'avatar_url',
     ];
+
+    public static function allowedFilters(): array
+    {
+        return [
+            AllowedFilter::custom('name', new ConversationNameFilter),
+            'description',
+        ];
+    }
 
     protected function canBeDeleted(): Attribute
     {
