@@ -1,4 +1,5 @@
 import waitForCsrfToken from "@/store/Utils";
+import { ApiInfiniteScrollResponse, ApiResponse, UserResource } from "@/types/model";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const userApi = createApi({
@@ -25,7 +26,7 @@ export const userApi = createApi({
                 },
             },
             query: (page) => ({
-                url: "users",
+                url: route("api.v1.read.users"),
                 method: "GET",
                 params: {
                     "page[number]": page.pageParam,
@@ -33,6 +34,7 @@ export const userApi = createApi({
                     "filter[search]": page.queryArg.search,
                 },
             }),
+            transformResponse: (response: ApiResponse<ApiInfiniteScrollResponse<UserResource>>) => response.data,
             providesTags: ["Users"],
         }),
     }),

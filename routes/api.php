@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Read\Conversation\QueryConversations;
 use App\Http\Controllers\Api\V1\Read\Conversation\QueryPossibleConversationParticipants;
 use App\Http\Controllers\Api\V1\Read\Conversation\QueryUserConversationIds;
 use App\Http\Controllers\Api\V1\Read\Message\QueryMessagesController;
+use App\Http\Controllers\Api\V1\Read\User\QueryUsersController;
 use App\Http\Controllers\Api\V1\Write\Conversation\BulkDeliveredController;
 use App\Http\Controllers\Api\V1\Write\Conversation\BulkReadController;
 use App\Http\Controllers\Api\V1\Write\Message\DestroyMessageController;
@@ -25,6 +26,10 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
                     ->name('api.v1.read.conversations.possible-participants');
                 Route::get('/messages', QueryMessagesController::class)->name('api.v1.read.conversations.messages.index');
             });
+        });
+        Route::prefix('users')->group(function () {
+            Route::get('/', QueryUsersController::class)
+                ->name('api.v1.read.users');
         });
     });
     Route::prefix('write')->group(function () {
