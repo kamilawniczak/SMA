@@ -1,10 +1,11 @@
 import waitForCsrfToken from "@/store/Utils";
 import { ApiInfiniteScrollResponse, ApiResponse, Conversation, ConversationParticipant } from "@/types/model";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import axios from "axios";
 
 export const chatApi = createApi({
     reducerPath: "chatApi",
-    tagTypes: ["Conversations", "Participants", "ConversationIDs", "Messages"],
+    tagTypes: ["Conversations", "Participants", "ConversationIDs", "Messages", "PossibleParticipants"],
     baseQuery: fetchBaseQuery({
         baseUrl: "/api/v1/",
         prepareHeaders: async (headers, { getState }) => {
@@ -88,7 +89,6 @@ export const chatApi = createApi({
             transformResponse: (response: ApiResponse<ApiInfiniteScrollResponse<ConversationParticipant[]>>) => {
                 return response.data;
             },
-            providesTags: ["Conversations"],
         }),
 
         deleteConversation: builder.mutation<ApiResponse<null>, number>({
@@ -107,19 +107,35 @@ export const chatApi = createApi({
             }),
         }),
 
-        addParticipant: builder.mutation<
-            ApiResponse<ConversationParticipant>,
-            { conversationId: number; userId: number }
-        >({
-            query: ({ conversationId, userId }) => ({
-                url: route("api.v1.write.conversations.participants.store", { conversation: conversationId }),
-                method: "POST",
-                body: { user_id: userId },
-            }),
-            invalidatesTags: (result, error, { conversationId }) => [
-                "Conversations",
-                { type: "Participants", id: conversationId },
-            ],
+        addParticipant: builder.mutation<ConversationParticipant, { conversationId: number; userId: number }>({
+            queryFn: async ({ conversationId, userId }) => {
+                try {
+                    const url = route("api.v1.write.conversations.participants.store", {
+                        conversation: conversationId,
+                    });
+                    const result = await axios.post(url, { user_id: userId });
+                    return { data: result.data.data as ConversationParticipant };
+                } catch (error: any) {
+                    return { error: { status: error.response?.status, data: error.response?.data || error.message } };
+                }
+            },
+            invalidatesTags: (result, error, { conversationId }) => [{ type: "Participants", id: conversationId }],
+        }),
+
+        removeParticipant: builder.mutation<ApiResponse<null>, { conversationId: number; participantId: number }>({
+            queryFn: async ({ conversationId, participantId }) => {
+                try {
+                    const url = route("api.v1.write.conversations.participants.destroy", {
+                        conversation: conversationId,
+                        participantToRemove: participantId,
+                    });
+                    const result = await axios.delete(url);
+                    return { data: result.data as ApiResponse<null> };
+                } catch (error: any) {
+                    return { error: { status: error.response?.status, data: error.response?.data || error.message } };
+                }
+            },
+            invalidatesTags: (result, error, { conversationId }) => [{ type: "Participants", id: conversationId }],
         }),
 
         markConversationAsRead: builder.mutation<
@@ -142,6 +158,7 @@ export const {
     useGetPossibleParticipantsInfiniteQuery,
     useDeleteConversationMutation,
     useUpdateConversationMutation,
-    useAddParticipantMutation,
     useMarkConversationAsReadMutation,
+    useAddParticipantMutation,
+    useRemoveParticipantMutation,
 } = chatApi;

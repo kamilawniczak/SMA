@@ -1,8 +1,9 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { Button } from "@/Components/ui/button";
+import { useAddParticipantMutation } from "@/store/features/chat/chatApi";
 import { User } from "@/types/model";
-import { useForm } from "@inertiajs/react";
 import { Loader2, UserPlus } from "lucide-react";
+import { toast } from "react-toastify";
 
 interface UserListItemProps {
     item: User;
@@ -13,17 +14,22 @@ interface UserListItemProps {
 }
 
 export function UserListItem({ item: user, extraItemProps: { conversationId, onUserAdded } }: UserListItemProps) {
-    const { post, processing, errors } = useForm({
-        user_id: user.id,
-    });
+    const [addParticipant, { isLoading, error }] = useAddParticipantMutation();
 
     const handleAddUser = () => {
-        if (processing) return;
+        if (isLoading) return;
 
-        post(route("conversations.participants.store", { conversation: conversationId }), {
-            onSuccess: () => onUserAdded(),
-            preserveScroll: true,
-        });
+        addParticipant({
+            conversationId: conversationId,
+            userId: user.id,
+        })
+            .then(() => {
+                onUserAdded();
+                toast.success(`User ${user.name} added successfully.`);
+            })
+            .catch((error) => {
+                toast.error(error.data?.message || "An error occurred.");
+            });
     };
 
     return (
@@ -33,12 +39,16 @@ export function UserListItem({ item: user, extraItemProps: { conversationId, onU
                     <AvatarImage src={user.avatar} alt={user.name} />
                     <AvatarFallback>{user.name[0]}</AvatarFallback>
                 </Avatar>
-                <span className="font-medium">{user.name}</span>
+                <div className="flex flex-col">
+                    <span className="font-medium">{user.name}</span>
+                    {error && "data" in error && (
+                        <p className="text-xs text-destructive">{(error.data as any).message}</p>
+                    )}
+                </div>
             </div>
-            <Button variant="ghost" size="icon" onClick={handleAddUser} disabled={processing} className="text-primary">
-                {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+            <Button variant="ghost" size="icon" onClick={handleAddUser} disabled={isLoading} className="text-primary">
+                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
             </Button>
-            {errors.user_id && <p className="text-xs text-destructive">{errors.user_id}</p>}
         </div>
     );
 }

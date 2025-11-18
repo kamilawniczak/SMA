@@ -3,11 +3,12 @@ import { Button } from "@/Components/ui/button";
 import { useChat } from "@/Context/ChatContext";
 import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import { cn } from "@/lib/utils";
-import { chatApi } from "@/store/features/chat/chatApi";
+import { chatApi, useRemoveParticipantMutation } from "@/store/features/chat/chatApi";
 import { useAppDispatch } from "@/store/hooks";
 import { ConversationParticipant } from "@/types/model";
-import { router, useForm, usePage } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 import { Loader2, LogOut, MessageSquarePlus } from "lucide-react";
+import { toast } from "react-toastify";
 
 interface ParticipantItemProps {
     participant: ConversationParticipant;
@@ -28,7 +29,7 @@ export function ParticipantItem({ participant }: ParticipantItemProps) {
         },
     });
 
-    const { delete: leaveGroup, processing: isLeaving } = useForm();
+    const [removeParticipant, { isLoading: isLeaving }] = useRemoveParticipantMutation();
 
     const conversation = conversations.data.find((c) => c.id === currentConversation.id);
     const isGroupConversation = conversation?.is_group;
@@ -41,12 +42,17 @@ export function ParticipantItem({ participant }: ParticipantItemProps) {
     const handleLeaveGroup = () => {
         if (isLeaving) return;
 
-        leaveGroup(
-            route("conversations.participants.destroy", {
-                conversation: currentConversation.id,
-                user: currentUser.id,
-            }),
-        );
+        removeParticipant({
+            conversationId: currentConversation.id,
+            participantId: currentUser.id,
+        })
+            .then(() => {
+                toast.success("You have left the group.");
+                router.visit(route("conversations.index"));
+            })
+            .catch((error) => {
+                toast.error(error.data?.message || "Failed to leave the group.");
+            });
     };
 
     const isCurrentUser = currentUser.id === participant.id;

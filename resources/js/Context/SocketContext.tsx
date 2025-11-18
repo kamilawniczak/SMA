@@ -91,7 +91,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                     },
                 )
                 .listen(".conversation.participant.added", (data: { conversation_id: number }) => {
-                    dispatch(chatApi.util.invalidateTags([{ type: "Participants", id: data.conversation_id }]));
+                    dispatch(
+                        chatApi.util.invalidateTags([
+                            { type: "Participants", id: data.conversation_id },
+                            "Conversations",
+                        ]),
+                    );
                 })
                 .listen(".participant.removed", (data: { conversation_id: number }) => {
                     dispatch(
