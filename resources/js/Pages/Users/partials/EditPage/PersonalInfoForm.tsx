@@ -81,10 +81,10 @@ export const PersonalInfoForm = ({ user }: { user: User }) => {
             <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
                 <div className="flex items-center mb-4 space-x-4">
                     <Avatar className="w-24 h-24">
-                        <AvatarImage src={avatarPreview || user.avatar || "/placeholder.svg"} />
+                        <AvatarImage src={avatarPreview || user.avatar} />
                         <AvatarFallback>
-                            {user.name?.charAt(0)}
-                            {user.surname?.charAt(0)}
+                            {user.name[0]}
+                            {user.surname[0]}
                         </AvatarFallback>
                     </Avatar>
                     <div>

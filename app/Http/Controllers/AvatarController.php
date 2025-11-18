@@ -44,10 +44,37 @@ class AvatarController extends Controller
 
     protected function getDefaultAvatarUrl($model): string
     {
-        $name = $model instanceof User
-            ? $model->name
-            : ($model->name ?: 'Group');
+        $fullName = 'Group';
 
-        return 'https://ui-avatars.com/api/?name='.urlencode($name).'&color=7F9CF5&background=EBF4FF&rounded=true';
+        if ($model instanceof User) {
+            $first = trim((string) ($model->name ?? ''));
+            $last = trim((string) ($model->surname ?? ''));
+            $fullName = trim($first.' '.$last);
+
+            if ($fullName === '') {
+                $fullName = $model->email ?? 'User';
+            }
+        } else {
+            $fullName = trim((string) ($model->name ?? ''));
+
+            if ($fullName === '' && method_exists($model, 'participants')) {
+                $names = $model->participants()
+                    ->limit(2)
+                    ->get()
+                    ->map(function ($u) {
+                        $first = trim((string) ($u->name ?? ''));
+                        $last = trim((string) ($u->surname ?? ''));
+
+                        return trim($first.' '.$last);
+                    })
+                    ->filter()
+                    ->values()
+                    ->all();
+
+                $fullName = $names ? implode(', ', $names) : 'Group';
+            }
+        }
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($fullName).'&color=7F9CF5&background=EBF4FF&rounded=true';
     }
 }

@@ -12,24 +12,18 @@ export const sidebarItems = [
     },
     {
         type: "item",
-        title: "Profile",
-        icon: UserRoundPen,
-        route: route("users.edit", 1),
-    },
-    {
-        type: "item",
         title: "Users",
         icon: Users,
         route: route("users.index"),
     },
     {
-        type: "separator",
+        type: "item",
+        title: "Profile",
+        icon: UserRoundPen,
+        route: route("users.edit", 1),
     },
     {
-        type: "item",
-        title: "Manage Users",
-        icon: Users,
-        route: route("admin.users.index"),
+        type: "separator",
     },
 ];
 export const usersDataTableRowMenu = (row: Row<any>): Option[] => [
