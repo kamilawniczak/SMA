@@ -67,7 +67,7 @@ class ConversationResource extends JsonResource
     /**
      * Get the content of the last message in the conversation.
      */
-    protected function getLastMessageContent(): ?string
+    protected function getLastMessageContent(): ?array
     {
         $lastMessage = $this->lastMessage;
 
@@ -75,7 +75,10 @@ class ConversationResource extends JsonResource
             return null;
         }
 
-        return $lastMessage->content ?: ($lastMessage->hasFiles() ? '[File Attachment]' : null);
+        return [
+            'id' => $this->lastMessage->id,
+            'content' => $this->lastMessage->content ?: '[File Attachment]',
+        ];
     }
 
     /**

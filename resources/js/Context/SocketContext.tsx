@@ -1,7 +1,7 @@
 import { markDelivered } from "@/Services/messageStatus";
 import { chatApi, useGetAllConversationIdsQuery } from "@/store/features/chat/chatApi";
 import { useAppDispatch } from "@/store/hooks";
-import { Message, MessageStatus, User } from "@/types/model";
+import { Conversation, Message, MessageStatus, User } from "@/types/model";
 import { usePage } from "@inertiajs/react";
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { useChat } from "./ChatContext";
@@ -20,7 +20,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         skip: !user,
     });
 
-    const { messages, conversations, currentConversation, typing } = useChat();
+    const { messages, conversations, currentConversation, typing, presenceActions } = useChat();
 
     const conversationIds = useMemo(() => {
         return conversations.data.map((c) => c.id);
@@ -38,20 +38,16 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
         presenceChannel
             .here((users: User[]) => {
-                users.forEach((onlineUser) => {
-                    if (onlineUser.id !== user.id) {
-                        conversations.updateStatusByUser(onlineUser, true);
-                    }
-                });
+                presenceActions.setInitial(users.filter((u) => u.id !== user.id));
             })
-            .joining((newUser: User) => {
-                if (newUser.id !== user.id) {
-                    conversations.updateStatusByUser(newUser, true);
+            .joining((joiningUser: User) => {
+                if (joiningUser.id !== user.id) {
+                    presenceActions.userJoined(joiningUser);
                 }
             })
             .leaving((leavingUser: User) => {
                 if (leavingUser.id !== user.id) {
-                    conversations.updateStatusByUser(leavingUser, false);
+                    presenceActions.userLeft(leavingUser);
                 }
             });
 
@@ -107,7 +103,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 })
                 .listen(".message.sent", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-                    console.log(data.message);
+
                     markDelivered(data.message.conversation_id);
 
                     if (data.message.conversation_id === currentConversationRef.current.id) {
@@ -134,7 +130,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                                             entry.originalArgs,
                                             (draft) => {
                                                 const content = data.message.content || "[File Attachment]";
-                                                let conversationToMove: any = null;
+                                                let conversationToMove: Conversation | null = null;
                                                 let itemIndex = -1;
 
                                                 for (let i = 0; i < draft.pages.length; i++) {
@@ -151,7 +147,10 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                                                 }
 
                                                 if (conversationToMove) {
-                                                    conversationToMove.last_message = content;
+                                                    conversationToMove.last_message = {
+                                                        id: data.message.id,
+                                                        content: content,
+                                                    };
                                                     if (
                                                         data.message.conversation_id !==
                                                         currentConversationRef.current.id
@@ -169,20 +168,71 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                         }
 
                         if (!wasConversationFoundInCache) {
-                            console.log(
-                                `[Socket] Conversation #${data.message.conversation_id} not in cache. Invalidating.`,
-                            );
                             dispatch(chatApi.util.invalidateTags(["Conversations"]));
                         }
                     });
                 })
                 .listen(".message.updated", (data: { message: Message }) => {
                     if (data.message.sender.id === user.id) return;
-                    messages.replace(data.message.id, data.message);
+
+                    if (data.message.conversation_id === currentConversationRef.current.id) {
+                        messages.replace(data.message.id, data.message);
+                    }
+
+                    dispatch((dispatch, getState) => {
+                        const state = getState();
+                        const { queries } = state[chatApi.reducerPath];
+
+                        for (const key in queries) {
+                            const entry = queries[key];
+                            if (entry?.endpointName === "getConversations" && entry.status === "fulfilled") {
+                                dispatch(
+                                    chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                                        const conversation = draft.pages
+                                            .flatMap((p) => p.data)
+                                            .find((c) => c.id === data.message.conversation_id) as Conversation;
+                                        if (conversation && conversation.last_message?.id === data.message.id) {
+                                            conversation.last_message = {
+                                                id: data.message.id,
+                                                content: data.message.content || "[File Attachment]",
+                                            };
+                                        }
+                                    }),
+                                );
+                            }
+                        }
+                    });
                 })
                 .listen(".message.deleted", (data: { messageId: number; conversationId: number }) => {
                     if (data.conversationId === currentConversationRef.current.id) {
                         messages.remove(data.messageId);
+                    }
+                    let shouldInvalidate = false;
+
+                    dispatch((dispatch, getState) => {
+                        const state = getState();
+                        const { queries } = state[chatApi.reducerPath];
+
+                        for (const key in queries) {
+                            const entry = queries[key];
+                            if (entry?.endpointName === "getConversations" && entry.status === "fulfilled") {
+                                dispatch(
+                                    chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                                        const conversation = draft.pages
+                                            .flatMap((p) => p.data)
+                                            .find((c) => c.id === data.conversationId) as Conversation;
+                                        if (conversation && conversation.last_message?.id === data.messageId) {
+                                            conversation.last_message = undefined;
+                                            shouldInvalidate = true;
+                                        }
+                                    }),
+                                );
+                            }
+                        }
+                    });
+
+                    if (shouldInvalidate) {
+                        dispatch(chatApi.util.invalidateTags(["Conversations"]));
                     }
                 })
                 .listen(".messages.delivered", (data: { deliverer_id: number; updated_message_ids: number[] }) => {

@@ -24,6 +24,7 @@ export function ParticipantItem({ participant }: ParticipantItemProps) {
         onSuccess: () => {
             dispatch(chatApi.util.invalidateTags(["Conversations"]));
             dispatch(chatApi.util.invalidateTags([{ type: "Participants", id: currentConversation.id }]));
+            router.visit(route("conversations.index"));
         },
     });
 
@@ -45,21 +46,9 @@ export function ParticipantItem({ participant }: ParticipantItemProps) {
                 conversation: currentConversation.id,
                 user: currentUser.id,
             }),
-            {
-                onSuccess: () => {
-                    dispatch(
-                        chatApi.util.invalidateTags([
-                            "Conversations",
-                            { type: "Participants", id: currentConversation.id },
-                        ]),
-                    );
-
-                    router.visit(route("conversations.index"));
-                },
-            },
         );
     };
-    console.log(conversations);
+
     const isCurrentUser = currentUser.id === participant.id;
 
     return (

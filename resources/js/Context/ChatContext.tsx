@@ -47,7 +47,14 @@ interface ChatContextType {
         setUsers: React.Dispatch<React.SetStateAction<{ [conversationId: number]: UserResource[] }>>;
         updateStatus: (status: TypingStatus) => void;
     };
+    onlineUsers: OnlineStatus;
+    presenceActions: {
+        setInitial: (users: User[]) => void;
+        userJoined: (user: User) => void;
+        userLeft: (user: User) => void;
+    };
 }
+type OnlineStatus = { [userId: number]: boolean };
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
@@ -62,6 +69,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const [typingUsers, setTypingUsers] = useState<{
         [conversationId: number]: UserResource[];
     }>({});
+
+    const [onlineUsers, setOnlineUsers] = useState<OnlineStatus>({});
 
     const dispatch = useAppDispatch();
 
@@ -162,9 +171,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                             const content = lastMessage.content || "[File Attachment]";
                             const conversation = draft.pages
                                 .flatMap((p) => p.data)
-                                .find((c) => c.id === conversationId);
+                                .find((c) => c.id === conversationId) as Conversation;
                             if (conversation) {
-                                conversation.last_message = content;
+                                conversation.last_message = { id: lastMessage.id, content: content };
                             }
                         }),
                     );
@@ -250,6 +259,26 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         [currentConversationId],
     );
 
+    const setInitialOnlineUsers = useCallback((users: User[]) => {
+        const statusMap: OnlineStatus = {};
+        users.forEach((user) => {
+            statusMap[user.id] = true;
+        });
+        setOnlineUsers(statusMap);
+    }, []);
+
+    const addUserOnline = useCallback((user: User) => {
+        setOnlineUsers((prev) => ({ ...prev, [user.id]: true }));
+    }, []);
+
+    const removeUserOnline = useCallback((user: User) => {
+        setOnlineUsers((prev) => {
+            const newStatus = { ...prev };
+            delete newStatus[user.id];
+            return newStatus;
+        });
+    }, []);
+
     return (
         <ChatContext.Provider
             value={{
@@ -280,6 +309,12 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                     handle: handleTyping,
                     setUsers: setTypingUsers,
                     updateStatus: updateTypingStatus,
+                },
+                onlineUsers,
+                presenceActions: {
+                    setInitial: setInitialOnlineUsers,
+                    userJoined: addUserOnline,
+                    userLeft: removeUserOnline,
                 },
             }}
         >

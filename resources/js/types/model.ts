@@ -3,7 +3,7 @@ export type Conversation = {
     name: string;
     avatar: string;
     description: string | null;
-    last_message: string;
+    last_message?: { id: number; content: string };
     unread_count: number;
     last_seen: string | null;
     is_group: boolean;
