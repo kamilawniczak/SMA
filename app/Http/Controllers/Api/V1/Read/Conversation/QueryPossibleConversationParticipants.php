@@ -20,11 +20,14 @@ class QueryPossibleConversationParticipants extends ApiController
         $currentUser = $request->user();
 
         $baseQuery = User::query()
-            ->whereDoesntHave('conversations', function ($q) use ($currentUser) {
-                $q->where('type', ConversationType::ONE_TO_ONE)
-                    ->whereHas('participants', function ($sub) use ($currentUser) {
-                        $sub->where('user_id', $currentUser->id);
+            ->whereHas('conversations', function ($query) use ($currentUser) {
+                $query->where('type', ConversationType::ONE_TO_ONE)
+                    ->whereHas('participants', function ($subQuery) use ($currentUser) {
+                        $subQuery->where('user_id', $currentUser->id);
                     });
+            })
+            ->whereDoesntHave('conversations', function ($query) use ($conversation) {
+                $query->where('conversations.id', $conversation->id);
             });
 
         $paginatedQuery = QueryBuilder::for($baseQuery)
