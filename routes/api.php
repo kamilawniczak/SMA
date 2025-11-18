@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\Read\Conversation\QueryPossibleConversationParti
 use App\Http\Controllers\Api\V1\Read\Conversation\QueryUserConversationIds;
 use App\Http\Controllers\Api\V1\Read\Message\QueryMessagesController;
 use App\Http\Controllers\Api\V1\Read\User\QueryUsersController;
+use App\Http\Controllers\Api\V1\Write\Conversation\AddParticipantController;
 use App\Http\Controllers\Api\V1\Write\Conversation\BulkDeliveredController;
 use App\Http\Controllers\Api\V1\Write\Conversation\BulkReadController;
+use App\Http\Controllers\Api\V1\Write\Conversation\RemoveParticipantController;
 use App\Http\Controllers\Api\V1\Write\Message\DestroyMessageController;
 use App\Http\Controllers\Api\V1\Write\Message\StoreMessageController;
 use App\Http\Controllers\Api\V1\Write\Message\UpdateMessageController;
@@ -34,7 +36,6 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     });
     Route::prefix('write')->group(function () {
         Route::prefix('conversations')->group(function () {
-
             Route::prefix('{conversation}')->group(function () {
                 Route::post('/read', BulkReadController::class)->name('api.v1.write.conversations.read');
                 Route::post('/delivered', BulkDeliveredController::class)->name('api.v1.write.conversations.delivered');
@@ -45,7 +46,10 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
                         Route::put('/', UpdateMessageController::class)->name('api.v1.write.conversations.messages.update');
                         Route::delete('/', DestroyMessageController::class)->name('api.v1.write.conversations.messages.destroy');
                     });
-
+                });
+                Route::prefix('participants')->group(function () {
+                    Route::post('/', AddParticipantController::class)->name('api.v1.write.conversations.participants.store');
+                    Route::delete('/{participantToRemove}', RemoveParticipantController::class)->name('api.v1.write.conversations.participants.destroy');
                 });
             });
         });

@@ -15,11 +15,6 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('conversations', ConversationController::class);
 
-    Route::post('/conversations/{conversation}/participants', [ConversationController::class, 'addParticipant'])
-        ->name('conversations.participants.store');
-    Route::delete('/conversations/{conversation}/participants/{user}', [ConversationController::class, 'removeParticipant'])
-        ->name('conversations.participants.destroy');
-
     Route::get('messages/files/{file}', FileController::class)
         ->name('messages.files.show');
 
