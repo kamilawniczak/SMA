@@ -1,10 +1,4 @@
-import {
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/Components/ui/form";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/Components/ui/form";
 import { Input } from "@/Components/ui/input";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react";
@@ -41,14 +35,12 @@ export function FormInputField<TFieldValues extends FieldValues>({
                     <FormLabel>{label}</FormLabel>
                     <FormControl>
                         <div className="relative">
-                            {Icon && (
-                                <Icon className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />
-                            )}
+                            {Icon && <Icon className="absolute left-3 top-2.5 h-5 w-5 text-zinc-500" />}
                             <Input
                                 type={type}
                                 placeholder={placeholder}
                                 className={cn(
-                                    "focus:border-[#00A3FF] transition-colors text-white",
+                                    "focus:border-[#00A3FF] transition-colors",
                                     Icon ? "pl-10" : "",
                                     className,
                                 )}

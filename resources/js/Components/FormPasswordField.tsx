@@ -39,7 +39,7 @@ export function FormPasswordField<TFieldValues extends FieldValues>({
                                 type={showPassword ? "text" : "password"}
                                 placeholder={placeholder}
                                 className={cn(
-                                    "focus:border-[#00A3FF] transition-colors text-white pr-10 pl-10",
+                                    "focus:border-[#00A3FF] transition-colors  pr-10 pl-10",
                                     className,
                                     inputProps?.className,
                                 )}
