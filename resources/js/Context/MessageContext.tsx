@@ -40,11 +40,38 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
     const canSubmit = inputValue?.trim()?.length > 0 || files.length > 0;
 
     const onDrop = (acceptedFiles: File[]) => {
-        if (files.length + acceptedFiles.length > 5) {
-            toast.error("You can only upload up to 5 files at a time.");
+        const MAX_FILES = 5;
+        const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+        const ALLOWED_TYPES = [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ];
+
+        if (files.length + acceptedFiles.length > MAX_FILES) {
+            toast.error(`You can only upload up to ${MAX_FILES} files at a time.`);
             return;
         }
-        setFiles((prev) => [...prev, ...acceptedFiles]);
+        const validFiles: File[] = [];
+
+        acceptedFiles.forEach((file) => {
+            if (file.size > MAX_SIZE) {
+                toast.error(`File "${file.name}" exceeds 5MB limit.`);
+                return;
+            }
+            if (!ALLOWED_TYPES.includes(file.type)) {
+                toast.error(`File "${file.name}" has invalid type. Allowed: jpeg, png, gif, pdf, doc, docx.`);
+                return;
+            }
+            validFiles.push(file);
+        });
+
+        if (validFiles.length > 0) {
+            setFiles((prev) => [...prev, ...validFiles]);
+        }
     };
 
     const removeFile = (index: number) => {

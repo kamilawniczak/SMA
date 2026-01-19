@@ -37,6 +37,10 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $attributes = [
+        'sex' => UserSex::MALE,
+    ];
+
     protected function casts(): array
     {
         return [

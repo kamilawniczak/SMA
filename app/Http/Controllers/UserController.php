@@ -26,6 +26,7 @@ class UserController extends Controller
      */
     public function edit(Request $request, User $user): Response
     {
+        $this->authorize('update', $user);
 
         return Inertia::render('Users/EditPage', [
             'user' => $user,

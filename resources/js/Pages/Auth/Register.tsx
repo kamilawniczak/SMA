@@ -9,7 +9,6 @@ import { useForm } from "react-hook-form";
 
 import { FormInputField } from "@/Components/FormInputField";
 import { FormPasswordField } from "@/Components/FormPasswordField";
-import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import PrimaryButton from "@/Components/PrimaryButton";
 import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import AuthLayout from "@/Layouts/AuthLayout";
@@ -82,6 +81,11 @@ export default function Register() {
                             label="Name"
                             placeholder="Enter your name"
                             Icon={User}
+                            inputProps={{
+                                className:
+                                    "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                                autoComplete: "name",
+                            }}
                         />
                         <FormInputField
                             control={form.control}
@@ -89,6 +93,11 @@ export default function Register() {
                             label="Surname"
                             placeholder="Enter your surname"
                             Icon={User}
+                            inputProps={{
+                                className:
+                                    "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                                autoComplete: "surname",
+                            }}
                         />
                     </div>
 
@@ -98,17 +107,27 @@ export default function Register() {
                         label="Email"
                         placeholder="Enter your email"
                         Icon={Mail}
+                        inputProps={{
+                            className:
+                                "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                            autoComplete: "email",
+                        }}
                     />
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                         <FormInputField
                             control={form.control}
                             name="phone"
                             label="Phone"
                             placeholder="Enter your phone"
                             Icon={Phone}
+                            inputProps={{
+                                className:
+                                    "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                                autoComplete: "tel",
+                            }}
                         />
-                        <FormSelectField
+                        {/* <FormSelectField
                             control={form.control}
                             name="sex"
                             label="Sex"
@@ -117,7 +136,7 @@ export default function Register() {
                                 { value: "male", label: "Male" },
                                 { value: "female", label: "Female" },
                             ]}
-                        />
+                        /> */}
                     </div>
 
                     <FormInputField
@@ -126,6 +145,11 @@ export default function Register() {
                         label="Address"
                         placeholder="Enter your address"
                         Icon={MapPin}
+                        inputProps={{
+                            className:
+                                "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                            autoComplete: "street-address",
+                        }}
                     />
 
                     <div className="grid grid-cols-2 gap-4">
@@ -134,12 +158,22 @@ export default function Register() {
                             name="password"
                             label="Password"
                             placeholder="Enter password"
+                            inputProps={{
+                                className:
+                                    "px-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                                autoComplete: "new-password",
+                            }}
                         />
                         <FormPasswordField
                             control={form.control}
                             name="password_confirmation"
                             label="Confirm Password"
                             placeholder="Confirm password"
+                            inputProps={{
+                                className:
+                                    "px-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                                autoComplete: "new-password",
+                            }}
                         />
                     </div>
 

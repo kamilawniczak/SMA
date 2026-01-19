@@ -62,6 +62,11 @@ export default function Login() {
                         label="Email"
                         placeholder="Enter your email"
                         Icon={Mail}
+                        inputProps={{
+                            className:
+                                "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                            autoComplete: "email",
+                        }}
                     />
 
                     <FormPasswordField
@@ -69,6 +74,11 @@ export default function Login() {
                         name="password"
                         label="Password"
                         placeholder="Enter your password"
+                        inputProps={{
+                            className:
+                                "pl-10 text-white bg-zinc-900 border-zinc-700 placeholder:text-zinc-500 focus:border-blue-500",
+                            autoComplete: "current-password",
+                        }}
                     />
                     <PrimaryButton type="submit" isLoading={isLoading}>
                         Login

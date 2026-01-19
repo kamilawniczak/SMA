@@ -37,7 +37,6 @@ class RegisteredUserController extends Controller
             'email' => $validatedData['email'],
             'phone' => $validatedData['phone'],
             'address' => $validatedData['address'],
-            'sex' => $validatedData['sex'],
             'last_seen' => now(),
             'password' => bcrypt($validatedData['password']),
         ]);

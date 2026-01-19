@@ -22,7 +22,7 @@ class CreateUserRequest extends FormRequest
             'email' => 'required|email|lowercase|unique:users,email',
             'phone' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
-            'sex' => ['required', new Enum(UserSex::class)],
+            // 'sex' => ['required', new Enum(UserSex::class)],
             'password' => ['required', 'confirmed', Password::defaults()],
             'password_confirmation' => 'required',
         ];

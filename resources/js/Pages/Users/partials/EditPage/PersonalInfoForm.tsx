@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 import { FormInputField } from "@/Components/FormInputField";
-import { FormSelectField } from "@/Components/FormSelectFieldProps";
 import PrimaryButton from "@/Components/PrimaryButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
 import { Button } from "@/Components/ui/button";
@@ -132,7 +131,7 @@ export const PersonalInfoForm = ({ user }: { user: User }) => {
                         disabled: isLoading,
                     }}
                 />
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                     <FormInputField
                         control={form.control}
                         name="phone"
@@ -144,7 +143,7 @@ export const PersonalInfoForm = ({ user }: { user: User }) => {
                             disabled: isLoading,
                         }}
                     />
-                    <FormSelectField
+                    {/* <FormSelectField
                         control={form.control}
                         name="sex"
                         label="Sex"
@@ -157,7 +156,7 @@ export const PersonalInfoForm = ({ user }: { user: User }) => {
                         selectProps={{
                             disabled: isLoading,
                         }}
-                    />
+                    /> */}
                 </div>
                 <FormInputField
                     control={form.control}

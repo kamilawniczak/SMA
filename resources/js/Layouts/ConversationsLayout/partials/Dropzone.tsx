@@ -21,9 +21,24 @@ export default function Dropzone({ children, className }: DropzoneProps) {
         onDrop,
         noClick: true,
         maxSize: 5242880, // 5MB
+        accept: {
+            "image/jpeg": [".jpg", ".jpeg"],
+            "image/png": [".png"],
+            "image/gif": [".gif"],
+            "application/pdf": [".pdf"],
+            "application/msword": [".doc"],
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+        },
 
-        onDropRejected: (rejectedFiles) => {
-            toast.error("File size exceeds the limit of 5MB");
+        onDropRejected: (fileRejections) => {
+            const error = fileRejections[0]?.errors[0];
+            if (error?.code === "file-too-large") {
+                toast.error("Each file must not exceed 5MB.");
+            } else if (error?.code === "file-invalid-type") {
+                toast.error("Only jpeg, png, gif, pdf, doc, docx files are allowed.");
+            } else {
+                toast.error(error?.message || "File upload failed");
+            }
         },
     });
 

@@ -147,6 +147,7 @@ export default function MessageInput() {
                         type="file"
                         ref={fileInputRef}
                         multiple
+                        accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx"
                         className="hidden"
                         onChange={(e) => {
                             const fileList = e.target.files;
