@@ -29,7 +29,7 @@ class Conversation extends Model
         'created_by',
     ];
 
-    protected function cast(): array
+    protected function casts(): array
     {
         return [
             'type' => ConversationType::class,
@@ -57,13 +57,13 @@ class Conversation extends Model
                     return false;
                 }
 
-                $isParticipant = $this->relationLoaded('participants') && $this->participants->contains($user);
+                $isParticipant = $this->participants->contains($user);
 
                 if (! $isParticipant) {
                     return false;
                 }
 
-                if ($this->type === ConversationType::ONE_TO_ONE->value) {
+                if ($this->type === ConversationType::ONE_TO_ONE) {
                     return true;
                 }
 
@@ -140,7 +140,7 @@ class Conversation extends Model
      */
     public function isCreator(User $user): bool
     {
-        if ($this->type === ConversationType::ONE_TO_ONE->value) {
+        if ($this->type === ConversationType::ONE_TO_ONE) {
             return true;
         }
 

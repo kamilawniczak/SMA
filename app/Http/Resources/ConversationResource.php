@@ -27,7 +27,7 @@ class ConversationResource extends JsonResource
     public function toArray($request): array
     {
         $otherParticipant = $this->getOtherParticipant($this->currentUserId);
-        if ($this->type === ConversationType::ONE_TO_ONE->value) {
+        if ($this->type === ConversationType::ONE_TO_ONE) {
 
             $name = $otherParticipant ? "{$otherParticipant->name} {$otherParticipant->surname}" : 'Unknown User';
             $avatar = $otherParticipant ? $otherParticipant->avatar_url : null;
@@ -47,7 +47,7 @@ class ConversationResource extends JsonResource
             'unread_count' => $this->getUnreadMessageCount(),
             'last_seen' => $this->getLastSeen($otherParticipant),
             'participants' => $this->participants,
-            'is_group' => $this->type === ConversationType::ONE_TO_MANY->value,
+            'is_group' => $this->type === ConversationType::ONE_TO_MANY,
             'can_be_deleted' => $this->can_be_deleted,
             'created_by' => $creator,
             'is_online' => false,
