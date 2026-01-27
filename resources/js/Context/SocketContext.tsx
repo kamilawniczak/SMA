@@ -24,7 +24,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
     const conversationIds = useMemo(() => {
         return conversations.data.map((c) => c.id);
-    }, [conversations.data.length]);
+    }, [conversations.data]);
 
     const currentConversationRef = useRef(currentConversation);
     useEffect(() => {
@@ -83,11 +83,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 .listen(
                     ".conversation.updated",
                     (data: { conversation_id: number; name: string; avatar_url: string }) => {
-                        conversations.updateCache((conversation) => {
-                            if (!conversation || conversation.id !== data.conversation_id) return;
-                            conversation.name = data.name;
-                            conversation.avatar = data.avatar_url;
-                        });
+                        dispatch(
+                            chatApi.util.invalidateTags([
+                                { type: "Participants", id: data.conversation_id },
+                                "Conversations",
+                            ]),
+                        );
                     },
                 )
                 .listen(".conversation.participant.added", (data: { conversation_id: number }) => {
@@ -269,7 +270,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             });
             typing.setUsers({});
         };
-    }, [user, allConversationIds, conversationIds]);
+    }, [user, allConversationIds, conversationIds, currentConversation.id]);
 
     return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
 };

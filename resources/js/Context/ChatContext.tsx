@@ -123,7 +123,13 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const removeConversation = (conversationId: number) => {
-        dispatch(chatApi.util.invalidateTags(["Conversations", { type: "Participants", id: conversationId }]));
+        dispatch(
+            chatApi.util.invalidateTags([
+                "Conversations",
+                { type: "Participants", id: conversationId },
+                "ConversationIDs",
+            ]),
+        );
         dispatch(userApi.util.invalidateTags(["Users"]));
 
         if (currentConversationId === conversationId) {

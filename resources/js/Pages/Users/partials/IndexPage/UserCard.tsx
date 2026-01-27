@@ -19,7 +19,7 @@ export default function UserCard({ item: user }: UserCardProps) {
         url: route("conversations.store"),
         method: "post",
         onSuccess: () => {
-            dispatch(chatApi.util.invalidateTags(["Conversations"]));
+            dispatch(chatApi.util.invalidateTags(["Conversations", "ConversationIDs"]));
         },
     });
 

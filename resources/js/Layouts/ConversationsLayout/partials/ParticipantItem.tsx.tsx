@@ -49,6 +49,7 @@ export function ParticipantItem({ participant }: ParticipantItemProps) {
             .then(() => {
                 toast.success("You have left the group.");
                 router.visit(route("conversations.index"));
+                dispatch(chatApi.util.invalidateTags(["Conversations"]));
             })
             .catch((error) => {
                 toast.error(error.data?.message || "Failed to leave the group.");
