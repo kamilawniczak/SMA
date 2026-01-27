@@ -153,13 +153,17 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                                                 }
 
                                                 if (conversationToMove) {
+                                                    const isDuplicateMessage =
+                                                        conversationToMove.last_message?.id === data.message.id;
+
                                                     conversationToMove.last_message = {
                                                         id: data.message.id,
                                                         content: content,
                                                     };
                                                     if (
                                                         data.message.conversation_id !==
-                                                        currentConversationRef.current.id
+                                                            currentConversationRef.current.id &&
+                                                        !isDuplicateMessage
                                                     ) {
                                                         conversationToMove.unread_count =
                                                             (conversationToMove.unread_count || 0) + 1;
