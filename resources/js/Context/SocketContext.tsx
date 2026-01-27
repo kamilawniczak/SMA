@@ -73,7 +73,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             window.Echo.leave(userChannelName);
         };
-    }, [user]);
+    }, [user, currentConversation]);
 
     useEffect(() => {
         if (!user || !allConversationIds.length) return;
