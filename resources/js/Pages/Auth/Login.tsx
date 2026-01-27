@@ -12,6 +12,10 @@ import { FormPasswordField } from "@/Components/FormPasswordField";
 import PrimaryButton from "@/Components/PrimaryButton";
 import { useInertiaRequest } from "@/Hooks/useInertiaRequest";
 import AuthLayout from "@/Layouts/AuthLayout";
+import { chatApi } from "@/store/features/chat/chatApi";
+import { userApi } from "@/store/features/users/usersApi";
+import { useAppDispatch } from "@/store/hooks";
+import { useEffect } from "react";
 import { toast } from "react-toastify";
 
 const loginSchema = z.object({
@@ -41,6 +45,13 @@ export default function Login() {
             toast.error("Login failed. Please check your credentials.");
         },
     });
+
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+        dispatch(chatApi.util.resetApiState());
+        dispatch(userApi.util.resetApiState());
+    }, []);
 
     const onSubmit = (values: LoginInput) => {
         execute(values);
