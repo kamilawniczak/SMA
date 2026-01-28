@@ -7,6 +7,7 @@ import { User } from "@/types/model";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "@inertiajs/react";
 import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
 import * as z from "zod";
 
 const passwordChangeSchema = z
@@ -34,10 +35,11 @@ export const PasswordChangeForm = ({ user }: { user: User }) => {
 
     const { execute, fieldErrors, isLoading } = useAction<PasswordChangeInputs, any>((values) => {
         return new Promise((resolve) => {
-            router.put(route("profile.updatePassword", user.id), values, {
+            router.put(route("password.update", user.id), values, {
                 onSuccess: (page) => {
                     resolve({ data: page.props });
                     form.reset();
+                    toast.success("Password updated successfully");
                 },
                 onError: (errors) => {
                     resolve({ fieldErrors: errors });

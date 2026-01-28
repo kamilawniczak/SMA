@@ -16,12 +16,13 @@ class PasswordController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+            'currentPassword' => ['required', 'current_password'],
+            'newPassword' => ['required', Password::defaults()],
+            'confirmNewPassword' => ['required', 'same:newPassword'],
         ]);
 
         $request->user()->update([
-            'password' => Hash::make($validated['password']),
+            'password' => Hash::make($validated['newPassword']),
         ]);
 
         return back();

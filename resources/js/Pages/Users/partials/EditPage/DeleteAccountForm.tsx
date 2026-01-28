@@ -27,7 +27,7 @@ export function DeleteAccountForm({ user }: { user: User }) {
     const { execute, fieldErrors, isLoading } = useAction<DeleteAccountInputs, any>((values) => {
         return new Promise((resolve) => {
             router.post(
-                route("profile.destroy", { profile: user.id }),
+                route("users.destroy", { user: user.id }),
                 { ...values, _method: "delete" },
                 {
                     onSuccess: (page) => {
