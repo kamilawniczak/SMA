@@ -91,11 +91,9 @@ class ConversationResource extends JsonResource
 
     /**
      * Get the last seen timestamp of the specified user in ISO 8601 format.
-     *
-     * @param  User  $name
      */
-    protected function getLastSeen(User $user): ?string
+    protected function getLastSeen(?User $user): ?string
     {
-        return $user->last_seen?->toIso8601String() ?: null;
+        return $user?->last_seen?->toIso8601String() ?: null;
     }
 }
