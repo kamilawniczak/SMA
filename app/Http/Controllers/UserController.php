@@ -63,6 +63,7 @@ class UserController extends Controller
         $request->validated();
 
         Auth::logout();
+
         $user->delete();
 
         $request->session()->invalidate();
