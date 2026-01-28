@@ -278,6 +278,30 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const removeUserOnline = useCallback((user: User) => {
+        dispatch((dispatch, getState) => {
+            const state = getState();
+            const { queries } = state[chatApi.reducerPath];
+
+            for (const key in queries) {
+                const entry = queries[key];
+                if (entry?.endpointName === "getConversations" && entry.status === "fulfilled") {
+                    dispatch(
+                        chatApi.util.updateQueryData("getConversations", entry.originalArgs, (draft) => {
+                            draft.pages.forEach((page) => {
+                                const conversation = page.data.find(
+                                    (c) => !c.is_group && c.participants.some((p) => p.id === user.id),
+                                );
+                                if (conversation) {
+                                    conversation.is_online = false;
+                                    conversation.last_seen = new Date().toISOString();
+                                }
+                            });
+                        }),
+                    );
+                }
+            }
+        });
+
         setOnlineUsers((prev) => {
             const newStatus = { ...prev };
             delete newStatus[user.id];

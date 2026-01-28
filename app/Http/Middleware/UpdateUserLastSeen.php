@@ -11,11 +11,11 @@ class UpdateUserLastSeen
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // if (Auth::check()) {
-        //     $user = Auth::user();
-        //     $user->last_seen = now();
-        //     $user->saveQuietly();
-        // }
+        if (Auth::check()) {
+            $user = Auth::user();
+            $user->last_seen = now();
+            $user->saveQuietly();
+        }
 
         return $next($request);
     }

@@ -7,7 +7,7 @@ import { useAppDispatch } from "@/store/hooks";
 import { RootState } from "@/store/store";
 import { usePage } from "@inertiajs/react";
 import { useEffect } from "react";
-import Message from "./partials/Message"; // Upewnij się, że ścieżka do Message jest poprawna
+import Message from "./partials/Message";
 
 export default function ShowConservation({ conversationId }: { conversationId: number }) {
     const { messages, currentConversation } = useChat();
