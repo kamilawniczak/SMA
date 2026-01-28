@@ -1,5 +1,3 @@
-// @/Components/Message.tsx (lub odpowiednia ścieżka w Twoim projekcie)
-
 import { cn } from "@/lib/utils";
 import MessageStatus from "./MessageStatus";
 

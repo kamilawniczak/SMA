@@ -71,7 +71,7 @@ export default function ConversationItem({ item: conversation }: ConversationIte
                     <AvatarImage
                         src={conversation.avatar}
                         className="object-cover w-full h-full"
-                        key={conversation.avatar} // Klucz do wymuszenia re-renderu przy zmianie URL
+                        key={conversation.avatar}
                     />
                     <AvatarFallback>{conversation.name?.[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
