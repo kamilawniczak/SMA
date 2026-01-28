@@ -56,15 +56,14 @@ class UserController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(DeleteAccountRequest $request, User $profile): RedirectResponse
+    public function destroy(DeleteAccountRequest $request, User $user): RedirectResponse
     {
-        $this->authorize('delete', $profile);
+        $this->authorize('delete', $user);
 
         $request->validated();
 
         Auth::logout();
-
-        $profile->delete();
+        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
